@@ -3,6 +3,8 @@
 **Deadline:** Working, deployed version by **Wednesday evening** (Nerdy on-site Thursday). True submission Sunday — Wednesday is your interview-ready build, not your final polish.
 **Platform decision:** Web stack (fast deploy, zero toolchain risk, iPad-friendly), per dabbled-level RN experience + preference for game mechanics and playful UI. Sources: original Nerdy PRD + 7/27 kickoff transcript.
 
+**Companion docs:** [PLANNING.md](PLANNING.md) (decision log) · [STORY.md](STORY.md) (narrative canon — premise, characters, arc, voice rules) · [ARCHITECTURE.md](ARCHITECTURE.md) (how it's built, and the scaling story) · [CUSTOM_DESIGN_SYSTEM.md](CUSTOM_DESIGN_SYSTEM.md) (art direction process).
+
 ---
 
 ## Source prompt (Nerdy, verbatim)
@@ -45,7 +47,7 @@ From the transcript (binding additions the PRD doesn't state):
 - **User:** one child, K-5 band, likely on an iPad → touch-first, big targets, minimal text, audio cues, responsive web.
 - **Scope discipline:** ONE arithmetic domain done deeply beats four done shallowly (e.g., addition/subtraction fluency K-2, or multiplication mastery grades 3-4). Procedural problem generation = zero content risk.
 - **Your opinion (example stances — pick/adapt one):** "Math games reward speed and streaks, which teaches guessing; mine rewards *demonstrated mastery* — you level up only when the model believes you know it." Back it with a lightweight mastery model (per-skill state: e.g., simplified Bayesian Knowledge Tracing or a 3-strikes-to-mastery ladder with spaced review).
-- **Core loop:** short session → adaptive problem selection → immediate feedback with *why* → visible mastery progress (map/creature/garden — pick one metaphor and commit) → earned unlocks tied to mastery, not grind.
+- **Core loop:** short session → adaptive problem selection → immediate feedback with *why* → visible mastery progress (map/creature/garden — pick one metaphor and commit) → earned unlocks tied to mastery, not grind. → *Decided: the trade-route map, with mastered strategies as usable tools. Full fiction, characters, and beats in [STORY.md](STORY.md).*
 
 ## Competitive stance: what we keep and reject from Prodigy (market leader)
 

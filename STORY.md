@@ -7,7 +7,7 @@ as literals scattered through components. This document explains *why* a line ex
 what it's allowed to say; `src/content/` holds the line itself. When the two disagree,
 this document is the canon and the code is the bug.
 
-Related: [PLANNING.md](PLANNING.md) Step 3 (fiction decision) · [PRD_K5_Math_Game.md](PRD_K5_Math_Game.md) (product framing)
+Related: [PLANNING.md](PLANNING.md) Step 3 (fiction decision) · [PRD.md](PRD.md) (product framing)
 
 ---
 

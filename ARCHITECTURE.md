@@ -1,7 +1,7 @@
 # ARCHITECTURE.md — Isle Multiply
 
 How the game is built, why it's built this way, and how it would scale to 1M
-interactions/minute. Companion to [PRD_K5_Math_Game.md](PRD_K5_Math_Game.md)
+interactions/minute. Companion to [PRD.md](PRD.md)
 (what and why), [PLANNING.md](PLANNING.md) (decision log), and
 [STORY.md](STORY.md) (narrative canon).
 

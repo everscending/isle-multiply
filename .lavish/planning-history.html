@@ -1,0 +1,1409 @@
+<title>K-5 Math Game — Design Process Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/daisyui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/themes.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4/dist/index.global.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .table :where(td) { color: var(--color-base-content); }
+  :where(.grid, .flex) > * { min-width: 0; }
+  :where(p, h1, h2, h3, h4, h5, h6, li, dd, blockquote, figcaption, td, th, .badge, .label) { overflow-wrap: anywhere; }
+  :where(img, svg, video, canvas, iframe) { max-width: 100%; height: auto; }
+</style>
+
+<div data-theme="luxury" class="min-h-screen bg-base-100 text-base-content">
+  <main class="mx-auto max-w-6xl p-6 lg:p-10 space-y-10">
+
+    <!-- Header -->
+    <header class="space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-primary font-semibold">Gauntlet Week 4 — Nerdy Hiring Partner Project</p>
+          <h1 class="text-4xl font-bold mt-1">K-5 Math Game</h1>
+          <p class="text-base-content/60 mt-1">Design process tracker — 8 sequential decision steps. A step isn't done until its <span class="font-mono text-sm">Decision</span> block is filled in.</p>
+        </div>
+        <div class="flex gap-3">
+          <div class="stat bg-base-200 rounded-box px-5 py-3 w-auto">
+            <div class="stat-title text-xs">Interview-ready</div>
+            <div class="stat-value text-lg text-warning">Wed eve</div>
+            <div class="stat-desc">Nerdy on-site Thu/Fri</div>
+          </div>
+          <div class="stat bg-base-200 rounded-box px-5 py-3 w-auto">
+            <div class="stat-title text-xs">Final submission</div>
+            <div class="stat-value text-lg text-error">Sunday</div>
+            <div class="stat-desc">GitLab + link + demo</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress overview -->
+      <ul class="steps steps-vertical sm:steps-horizontal w-full text-xs">
+        <li class="step step-primary">1. Learning</li>
+        <li class="step">2. Core loop</li>
+        <li class="step">3. Fiction</li>
+        <li class="step">4. Structure</li>
+        <li class="step">5. UX skeleton</li>
+        <li class="step">6. Art direction</li>
+        <li class="step">7. Juice</li>
+        <li class="step">8. Kid-lens QA</li>
+      </ul>
+    </header>
+
+    <!-- Blocking decisions -->
+    <section class="card card-border bg-base-200 border-success/40">
+      <div class="card-body">
+        <h2 class="card-title text-success">✓ THE GAME IS DECIDED — Ten Islands, grades 4-5 multiplication</h2>
+        <p class="text-sm text-base-content/70">Chosen 7/27 evening: the Ten Islands structure, pivoted up to <span class="font-semibold">grades 4-5</span> (fluent readers → story-driven progression works) teaching <span class="font-semibold">multiplicative reasoning</span> with grade-3 drop-back. Full overview below; PLANNING.md is rewritten clean. Steps 1-4 decided; Step 5 greyboxes next.</p>
+        <p class="text-xs text-base-content/60 mt-2">Everything below the overview section is the design-history trail (K-2 addition → treasure map → Bridge Builder → three rounds of packages) — kept because the "why nots" are interview material.</p>
+      </div>
+    </section>
+
+    <!-- GAME OVERVIEW -->
+    <section class="card card-border bg-base-100 border-2 border-success">
+      <div class="card-body">
+        <h2 class="card-title text-success">Game overview — Ten Islands</h2>
+        <p class="text-sm text-base-content/70"><span class="font-semibold">Elevator pitch:</span> After the Great Storm, the archipelago's trade route went quiet. You're a new courier captain, restoring it island by island — and every island teaches its trade through a different minigame that <span class="italic">is</span> one multiplication strategy. Master the strategy, wake the island, take its tool, sail on. The map is your progress; the tools are your power; the fog is your curiosity.</p>
+
+        <div class="grid lg:grid-cols-3 gap-2 mt-3">
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs text-success uppercase tracking-wide">Act 1 — arrival</p>
+            <p class="text-xs mt-1 text-base-content/80">Cold open mid-sail. The parrot hands you a first tiny order (2 crates of 3). You deliver it, the harbor's first lamp flickers on, and a letter washes up: another island needs help. No title screen, no tutorial, no login.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs text-success uppercase tracking-wide">Act 2 — the route</p>
+            <p class="text-xs mt-1 text-base-content/80">Island by island: help with the local trade (the minigame), wake the island (lights, music, harbor traffic — the mastery celebration), earn its signature tool, and watch the next silhouette appear through thinning fog. Old islands stay lit and keep animating — your wake is a glowing trail.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs text-success uppercase tracking-wide">Act 3 — the payoff</p>
+            <p class="text-xs mt-1 text-base-content/80">The route complete: every island lit, boats trading between them on their own, your full tool rack on display. The fogged final island (the area model) stays visible as the sequel hook.</p>
+          </div>
+        </div>
+
+        <p class="font-semibold text-sm mt-4">The skill ladder — what each skill is and why it's taught <span class="badge badge-ghost badge-sm">pedagogy for grown-ups</span></p>
+        <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100 mt-1">
+          <table class="table table-xs">
+            <thead><tr><th>#</th><th>Skill</th><th>What it actually is</th><th>Why it's on the ladder</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="font-semibold whitespace-nowrap">Equal groups</td><td>"3 × 4" understood as <span class="italic">3 bags of 4 things</span> — multiplication defined as repeated grouping, not a symbol.</td><td>The foundation. Kids who skip this see × as arbitrary and try to memorize 100 facts blind.</td></tr>
+              <tr><td>2</td><td class="font-semibold whitespace-nowrap">Arrays</td><td>The same groups arranged in a grid: 3 rows of 4.</td><td>Rotate the grid 90° and 3×4 <span class="italic">becomes</span> 4×3 before anyone states a rule. Seed of the area model.</td></tr>
+              <tr><td>3</td><td class="font-semibold whitespace-nowrap">Skip counting</td><td>Counting in jumps: 5, 10, 15, 20… (×2, ×5, ×10 tables).</td><td>These tables have audible patterns, becoming <span class="font-semibold">anchor facts</span> — landmarks harder facts are derived from, not memorized.</td></tr>
+              <tr><td>4</td><td class="font-semibold whitespace-nowrap">Square facts</td><td>4×4, 6×6, 7×7…</td><td>Unusually memorable (symmetry) — more anchors.</td></tr>
+              <tr><td>5</td><td class="font-semibold whitespace-nowrap">The Mirror</td><td>a×b = b×a, always (commutativity).</td><td>Cuts the fact table nearly in half. 7×2 looks scary; 2×7 is skip counting you already own.</td></tr>
+              <tr class="bg-success/10"><td>6</td><td class="font-semibold whitespace-nowrap">The Split</td><td>7×8 = (7×5) + (7×3) — break a hard fact into two anchor facts (distributive property).</td><td><span class="font-semibold">The keystone.</span> Makes every unmemorized fact derivable, and it's literally how multi-digit multiplication works later (23×4 = 20×4 + 3×4).</td></tr>
+              <tr><td>7</td><td class="font-semibold whitespace-nowrap">Division, backwards</td><td>24 ÷ 6 asked as "6 × ? = 24" (missing factor).</td><td>Zero new facts to learn — division is multiplication read in reverse.</td></tr>
+              <tr><td>8</td><td class="font-semibold whitespace-nowrap">Area model <span class="badge badge-ghost badge-xs">stretch</span></td><td>23×4 drawn as a rectangle cut into 20×4 and 3×4.</td><td>The grades 4-5 core standard; the payoff of arrays + Split combined. The fogged final island.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="font-semibold text-sm mt-4">The islands — each mechanic IS its skill</p>
+        <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100 mt-1">
+          <table class="table table-xs">
+            <thead><tr><th>Island</th><th>Teaches</th><th>The verb — what the kid does</th><th>Tool earned</th></tr></thead>
+            <tbody>
+              <tr><td class="font-semibold whitespace-nowrap">Harbor of Groups</td><td>Equal groups + arrays</td><td>Drag loose cargo into equal crates; arrange crates into dock rows. "3 crates of 4" is seen, then priced as 3×4.</td><td><span class="font-semibold">Crate-Grid</span> — snaps any quantity into an array view</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Rhythm Reef</td><td>Skip counting</td><td>Hop dock posts to a drumbeat, landing in 2s/5s/10s — the beat is the times table.</td><td><span class="font-semibold">Skip-Drum</span> — counts any row in jumps</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Splitwood Mills</td><td>The Split (+ Mirror, Squares)</td><td>Saw a too-big order (7×8) into two easy sub-orders (7×5 + 7×3), solve each with anchors, join them.</td><td><span class="font-semibold">The Splitter</span>; <span class="font-semibold">Mirror</span> earned mid-island</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Fairshare Cove</td><td>Division as missing factor</td><td>Deal a shipment equally among waiting customers — filling the rows answers "6 × ? = 24".</td><td><span class="font-semibold">Back-Spyglass</span> — flips ÷ into ×</td></tr>
+              <tr class="opacity-60"><td class="font-semibold whitespace-nowrap">Fogged island</td><td>Area model</td><td><span class="italic">(stretch)</span> Build warehouse floors as rectangles split into tens and ones.</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-2 mt-4">
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs uppercase tracking-wide">Four nested loops</p>
+            <ul class="text-xs mt-1 space-y-0.5 text-base-content/80">
+              <li><span class="font-semibold">~30s:</span> one delivery (one problem, one payoff)</li>
+              <li><span class="font-semibold">~4 min:</span> one leg of the route → arrive at harbor (session end)</li>
+              <li><span class="font-semibold">Per skill:</span> island wakes + tool earned (the mastery celebration)</li>
+              <li><span class="font-semibold">The game:</span> the route restored, map fully lit</li>
+            </ul>
+          </div>
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs uppercase tracking-wide">Engine (unchanged, under everything)</p>
+            <ul class="text-xs mt-1 space-y-0.5 text-base-content/80">
+              <li>Mastered = 4 of last 5 at tier + one spaced re-check</li>
+              <li>Struggle → drop-back down the skill graph, in fiction ("supplies from an earlier island")</li>
+              <li>Spiral review = warm-up cargo checks from old islands; demotion = a tool showing "worn," never removed</li>
+              <li>Wrong answer = shipment visibly short; customer waits; nothing lost</li>
+            </ul>
+          </div>
+        </div>
+
+        <div role="alert" class="alert alert-soft alert-warning mt-3 text-xs py-2 items-start">
+          <span><span class="font-semibold">Left to decide:</span> Step 5 greyboxes (island shell, chart, harbor arrival) → Step 6 art direction (Paperlight's "one painterly glow" maps naturally onto island-waking) → names (game, parrot, islands) → whether the stretch island makes v1. Voice-over is no longer required — they can read.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIRECTION REVIEW -->
+    <section class="card card-border bg-base-200 border-primary">
+      <div class="card-body">
+        <h2 class="card-title text-primary">Direction review — is this actually a compelling game?</h2>
+        <p class="text-sm text-base-content/70">Honest answer: the <span class="font-semibold">learning engine</span> is strong and defensible. The <span class="font-semibold">game on top of it</span> is generic. Here's the problem and two ways out.</p>
+
+        <!-- Side by side -->
+        <div class="grid lg:grid-cols-2 gap-3 mt-3">
+          <div class="rounded-box border border-warning/50 bg-base-100 p-3">
+            <p class="font-semibold text-sm text-warning">Direction A — what's decided now</p>
+            <p class="text-xs text-base-content/60 mt-0.5">Mastered skill → a map fragment appears</p>
+            <svg viewBox="0 0 300 90" class="w-full h-20 my-2">
+              <rect x="10" y="25" width="70" height="40" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+              <text x="45" y="43" text-anchor="middle" font-size="10" fill="var(--color-base-content)" opacity="0.7">master</text>
+              <text x="45" y="56" text-anchor="middle" font-size="10" fill="var(--color-base-content)" opacity="0.7">make-10</text>
+              <path d="M84 45 h30" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+              <polygon points="114,40 126,45 114,50" fill="var(--color-base-content)" opacity="0.5"/>
+              <path d="M135 28 l55 -6 l8 46 l-58 5 z" fill="none" stroke="var(--color-warning)" stroke-width="2"/>
+              <text x="167" y="52" text-anchor="middle" font-size="9" fill="var(--color-warning)">map piece</text>
+              <text x="245" y="41" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.45">decoration —</text>
+              <text x="245" y="53" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.45">not math</text>
+            </svg>
+            <p class="text-xs"><span class="font-semibold">The problem:</span> a map fragment has nothing to do with addition. Swap the subject to spelling and this fiction works identically — that's the tell. Your PRD's own stance says <span class="italic">"the game state IS the mastery model, not a wrapper around it"</span> and rejects Prodigy for <span class="italic">"rewards decoupled from mastery."</span> This is a wrapper. An honest, earned one — but still decoration. Collect-pieces-toward-a-picture is also one of edtech's most common reward shapes.</p>
+          </div>
+
+          <div class="rounded-box border-2 border-success bg-base-100 p-3">
+            <p class="font-semibold text-sm text-success">Direction B — proposed</p>
+            <p class="text-xs text-base-content/60 mt-0.5">Mastered skill → a <span class="font-semibold">tool you can use</span></p>
+            <svg viewBox="0 0 300 90" class="w-full h-20 my-2">
+              <rect x="10" y="25" width="70" height="40" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+              <text x="45" y="43" text-anchor="middle" font-size="10" fill="var(--color-base-content)" opacity="0.7">master</text>
+              <text x="45" y="56" text-anchor="middle" font-size="10" fill="var(--color-base-content)" opacity="0.7">make-10</text>
+              <path d="M84 45 h30" stroke="var(--color-success)" stroke-width="2"/>
+              <polygon points="114,40 126,45 114,50" fill="var(--color-success)"/>
+              <rect x="134" y="27" width="58" height="36" rx="6" fill="none" stroke="var(--color-success)" stroke-width="2.5"/>
+              <text x="163" y="49" text-anchor="middle" font-size="10" fill="var(--color-success)" font-weight="bold">make-10</text>
+              <text x="163" y="20" text-anchor="middle" font-size="8" fill="var(--color-success)">TOOL</text>
+              <path d="M196 45 h26" stroke="var(--color-success)" stroke-width="2"/>
+              <polygon points="222,40 234,45 222,50" fill="var(--color-success)"/>
+              <text x="268" y="41" text-anchor="middle" font-size="9" fill="var(--color-success)">use it on</text>
+              <text x="268" y="53" text-anchor="middle" font-size="9" fill="var(--color-success)">8 + 5</text>
+            </svg>
+            <p class="text-xs"><span class="font-semibold">Why it's better:</span> your 7-node ladder isn't a list of <span class="italic">facts</span> — it's a list of <span class="italic">strategies</span> (count-on, doubles, near-doubles, make-10). That IS the K-2 curriculum. So mastering make-10 awards <span class="font-semibold">the make-10 tool</span>, which the kid then uses on harder problems. Mastery changes what you can <span class="italic">do</span>, not what you can <span class="italic">see</span> — the reward becomes inseparable from the math, and the stance stops being a claim and becomes literally true.</p>
+          </div>
+        </div>
+
+        <div role="alert" class="alert alert-soft alert-info mt-3 text-xs py-2 items-start">
+          <span><span class="font-semibold">And it fixes the demo problem.</span> Drop-back and spiral review — your genuinely strong work — are invisible in a 3-minute video because they only show across many sessions. "Here's a hard problem before I had this tool, here it is after" demos in 60 seconds. Closest relative is DragonBox, not Prodigy.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUN PRIMER -->
+    <section class="card card-border bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">What actually makes this fun — the six hooks</h2>
+        <p class="text-sm text-base-content/70">Game-design fundamentals, plainly. Every package below is built from these, and they're what Step 7 "juice" is really about.</p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-2">
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">1. Everything responds</p>
+            <p class="text-xs text-base-content/70 mt-0.5">Nothing is ever inert. Tap a thing → it squashes, tilts, makes a sound. This single habit separates "a website with math on it" from "a game" more than any other.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">2. Anticipation → payoff</p>
+            <p class="text-xs text-base-content/70 mt-0.5">A beat of tension before every reward. The pause before the bridge holds; the wobble before the tin snaps full. Instant rewards feel cheap; a half-second of "will it?" makes them land.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">3. Earned power</p>
+            <p class="text-xs text-base-content/70 mt-0.5">The best reward is a new <span class="italic">ability</span>, not a new decoration. Kids re-play to use a new tool. This is the whole argument for Direction B.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">4. Always a visible next goal</p>
+            <p class="text-xs text-base-content/70 mt-0.5">The kid should never wonder what to do. Something on screen is always visibly one step from finishing.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">5. Failure is safe and informative</p>
+            <p class="text-xs text-base-content/70 mt-0.5">A wrong answer shows <span class="italic">why</span> — the bridge falls a plank short, visibly. Nothing is taken away. Kids experiment only where it's safe to be wrong.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">6. Small surprises</p>
+            <p class="text-xs text-base-content/70 mt-0.5">One unexpected thing per session — a rare visual, a character reaction. Cheap to build, disproportionate to how alive the game feels.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 3 PACKAGES -->
+    <section class="card card-border bg-base-100 border-primary">
+      <div class="card-body">
+        <h2 class="card-title text-primary">Round 3 — progression-first packages</h2>
+
+        <div role="alert" class="alert alert-soft alert-error text-xs py-2 items-start">
+          <span><span class="font-semibold">Your critique, answered honestly: you're right.</span> Every package so far was one verb repeated with bigger numbers. The mastery engine delivers "steady progression" — but <span class="italic">invisibly</span>, in state the kid never sees. "Innovative mechanic<span class="font-semibold">s</span>" (plural) was not met. The test any design must now pass: <span class="font-semibold">what does session 10 look like vs. session 1?</span> If the answer is "same scene, harder sums," it fails.</span>
+        </div>
+
+        <div class="rounded-box bg-base-200 p-3 mt-2">
+          <p class="font-semibold text-sm">Where learning progression actually lives — two axes the designs were missing</p>
+          <div class="grid sm:grid-cols-2 gap-2 mt-2 text-xs">
+            <div class="rounded-box bg-base-100 p-2">
+              <p class="font-semibold">Axis 1 — Representation (how math looks)</p>
+              <p class="text-base-content/70 mt-0.5">Real K-2 teaching moves <span class="font-semibold">concrete → structured → abstract</span>: first count actual objects, then work in organized groups (ten-frames), then use bare numerals. This is the CRA model schools actually use — and none of the packages dramatized it.</p>
+            </div>
+            <div class="rounded-box bg-base-100 p-2">
+              <p class="font-semibold">Axis 2 — Task type (what you do with it)</p>
+              <p class="text-base-content/70 mt-0.5"><span class="font-semibold">Compose</span> a total (3+5=?), find a <span class="font-semibold">missing addend</span> (3+?=8), <span class="font-semibold">compare</span> two quantities, <span class="font-semibold">decompose</span> a number into parts. Each is a different mental act — and naturally a different game mechanic. Every package so far used only "compose."</p>
+            </div>
+          </div>
+          <p class="text-xs text-base-content/60 mt-2">Each Round 3 package makes one of these axes (or the skill ladder itself) the visible spine of the game. The mastery engine and tool-per-strategy idea carry over into all three.</p>
+        </div>
+
+        <div class="space-y-3 mt-3">
+          <!-- R3-G -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">G. Ten Islands</p>
+              <span class="badge badge-primary badge-soft badge-sm">every skill = a new game</span>
+              <span class="badge badge-ghost badge-sm">build: moderate (shared shell + 4 micro-mechanics)</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <path d="M18 96 q14 -50 44 -62 q40 -18 78 -2 q38 14 62 44" stroke="var(--color-base-content)" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+                <ellipse cx="24" cy="96" rx="17" ry="10" fill="var(--color-success)" opacity="0.85"/>
+                <text x="24" y="99" text-anchor="middle" font-size="8" fill="var(--color-success-content)">count-on</text>
+                <ellipse cx="72" cy="34" rx="17" ry="10" fill="var(--color-success)" opacity="0.85"/>
+                <text x="72" y="37" text-anchor="middle" font-size="8" fill="var(--color-success-content)">doubles</text>
+                <ellipse cx="140" cy="26" rx="17" ry="10" fill="var(--color-primary)" opacity="0.9"/>
+                <text x="140" y="29" text-anchor="middle" font-size="8" fill="var(--color-primary-content)">make-10</text>
+                <ellipse cx="196" cy="72" rx="17" ry="10" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+                <text x="196" y="75" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.5">summit</text>
+                <path d="M96 76 l10 -8 l10 8 z" fill="var(--color-secondary)"/>
+                <rect x="103" y="60" width="2.5" height="10" fill="var(--color-secondary)"/>
+                <path d="M105 60 l9 4 l-9 4 z" fill="var(--color-secondary)" opacity="0.8"/>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The game:</span> an archipelago where <span class="font-semibold">each island IS one skill node from the Step 1 ladder, with its own mechanic that embodies that strategy.</span> Count-On Cove: hop a character along stones, counting up from the bigger number. Doubles Mirror Lake: build one half of a pattern, the lake reflects it — doubles as literal symmetry. Make-10 Factory: pack conveyor items into crates of ten, leftovers become the "ones." Summit Island: a capstone where problems mix and you choose your tool.</p>
+                <p><span class="font-semibold">The progression, on screen:</span> mastering a skill doesn't award a token — <span class="font-semibold">it reveals the next island</span>, which plays differently. The world map is literally the curriculum map. Session 10 looks nothing like session 1 because you're in a different game.</p>
+                <p><span class="font-semibold">Spiral review in fiction:</span> the boat ride between islands is the warm-up — a couple of quick problems from islands you've already cleared, framed as "supplies for the trip." Drop-back = sailing back to repair something on an earlier island.</p>
+                <p><span class="font-semibold">Why it answers the prompt:</span> "innovative mechanics" — four distinct ones, each pedagogically matched to its strategy. "Steady progression" — visible as geography. "Reward mastery" — mastery is the only way land appears.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off / scope honesty:</span> 4 micro-mechanics in a shared shell. Each is small (one interaction, one payoff), but this is the most build of the three. V1 = 4 islands, not 7 — the remaining ladder nodes become variants within islands (near-doubles lives on Mirror Lake as "reflect, then adjust one").</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- R3-H -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">H. The Growing World</p>
+              <span class="badge badge-primary badge-soft badge-sm">the math itself grows up</span>
+              <span class="badge badge-ghost badge-sm">build: easy-moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <rect x="6" y="20" width="60" height="66" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.35" stroke-width="1.5"/>
+                <circle cx="22" cy="40" r="6" fill="var(--color-error)" opacity="0.8"/>
+                <circle cx="38" cy="36" r="6" fill="var(--color-error)" opacity="0.8"/>
+                <circle cx="30" cy="54" r="6" fill="var(--color-error)" opacity="0.8"/>
+                <circle cx="48" cy="52" r="6" fill="var(--color-error)" opacity="0.8"/>
+                <text x="36" y="78" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.6">count things</text>
+                <rect x="80" y="20" width="60" height="66" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.35" stroke-width="1.5"/>
+                <g stroke="var(--color-primary)" stroke-opacity="0.5">
+                  <rect x="88" y="32" width="44" height="26" fill="none"/>
+                  <line x1="99" y1="32" x2="99" y2="58"/><line x1="110" y1="32" x2="110" y2="58"/><line x1="121" y1="32" x2="121" y2="58"/>
+                  <line x1="88" y1="45" x2="132" y2="45"/>
+                </g>
+                <circle cx="93.5" cy="38.5" r="4" fill="var(--color-primary)"/>
+                <circle cx="104.5" cy="38.5" r="4" fill="var(--color-primary)"/>
+                <circle cx="115.5" cy="38.5" r="4" fill="var(--color-primary)"/>
+                <text x="110" y="78" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.6">work in tens</text>
+                <rect x="154" y="20" width="60" height="66" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.35" stroke-width="1.5"/>
+                <text x="184" y="52" text-anchor="middle" font-size="16" fill="var(--color-primary)" font-weight="bold">8+5</text>
+                <text x="184" y="78" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.6">just numbers</text>
+                <path d="M68 52 h8" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                <path d="M142 52 h8" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                <text x="110" y="108" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.55">the same task, growing up (CRA)</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The game:</span> you tend a small world (a treehouse village works well) with one recurring cast. The mechanic <span class="font-semibold">evolves through three ages as mastery deepens</span>. Age 1 — concrete: real objects; drag 5 apples and 3 apples into a basket, counting each. Age 2 — structured: objects <span class="italic">snap into ten-frames on their own</span>; you now think in groups and gaps ("how many more to fill the frame?"). Age 3 — abstract: bare numerals; you split and recombine numbers directly (8+5 → 8+2+3), the objects appearing only when you ask "show me."</p>
+                <p><span class="font-semibold">The progression, on screen:</span> the world visibly matures with the math — sprout → sapling → tree village; characters grow up alongside. The kid can <span class="italic">feel</span> that they used to need apples and now they don't. That moment — realizing you can do it without the objects — is the actual point of K-2 math, made into the game's emotional arc.</p>
+                <p><span class="font-semibold">Why it answers the prompt:</span> this is the <span class="font-semibold">strongest pedagogy story of anything proposed in any round</span> — it's the CRA model (concrete → representational → abstract) that real curricula follow, as gameplay. "Foundational concepts made intuitive" is nearly a description of it.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off:</span> variety comes in three big steps rather than every session — a kid deep in Age 2 still sees similar rounds day to day. Less minute-to-minute novelty than G or I; the strongest interview story of the three.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- R3-I -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">I. The Puzzle Vault</p>
+              <span class="badge badge-primary badge-soft badge-sm">variety every 30 seconds</span>
+              <span class="badge badge-ghost badge-sm">build: moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <rect x="60" y="8" width="100" height="104" rx="10" fill="none" stroke="var(--color-primary)" stroke-width="3"/>
+                <circle cx="110" cy="34" r="13" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>
+                <line x1="110" y1="34" x2="110" y2="25" stroke="var(--color-primary)" stroke-width="2.5"/>
+                <rect x="80" y="58" width="26" height="14" rx="3" fill="var(--color-secondary)" opacity="0.8"/>
+                <rect x="114" y="58" width="26" height="14" rx="3" fill="none" stroke="var(--color-secondary)" stroke-width="2" stroke-dasharray="3 3"/>
+                <text x="127" y="68" text-anchor="middle" font-size="9" fill="var(--color-secondary)">?</text>
+                <path d="M84 92 l14 -8 l14 8" stroke="var(--color-primary)" stroke-width="2.5" fill="none"/>
+                <circle cx="132" cy="88" r="7" fill="var(--color-primary)" opacity="0.6"/>
+                <circle cx="146" cy="88" r="7" fill="var(--color-primary)" opacity="0.6"/>
+                <text x="36" y="40" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.55">each lock =</text>
+                <text x="36" y="52" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.55">a different</text>
+                <text x="36" y="64" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.55">puzzle type</text>
+                <circle cx="185" cy="20" r="2.5" fill="var(--color-warning)"/>
+                <circle cx="196" cy="30" r="2" fill="var(--color-warning)"/>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The game:</span> a kid-friendly ruins/temple crawl — big doors, glowing runes, treasure rooms. Every door has <span class="font-semibold">locks, and each lock type is a different task type from Axis 2</span>, with its own mechanic. Compose lock: drag weight-stones onto a platform to total the rune number. Missing-addend lock: a flap covers part of a gem row — dial in how many are hidden. Balance lock: two pans, make them equal. Decompose lock: split one big crystal into exactly the slots the door has.</p>
+                <p><span class="font-semibold">The progression, on screen:</span> new skill mastery unlocks <span class="font-semibold">new lock types AND deeper rooms</span> — early doors have one compose lock; later doors chain three different locks in a row. A session = one room, and because locks vary, <span class="font-semibold">no two consecutive problems feel the same even within a session</span> — the only package in any round with variety at the 30-second scale.</p>
+                <p><span class="font-semibold">Why it answers the prompt:</span> missing-addend and decompose aren't reskins — they're genuinely different mental acts (and they're the actual bridge to subtraction, answering the Step 1 open question for free). "Innovative mechanics" plural, inside every session.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off:</span> 4 lock mechanics to build (each small), and the temple fiction is more genre-familiar than G or H. The lock mechanics port cleanly onto any theme, though — including G's islands.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-3 rounded-box border border-base-content/10 bg-base-100">
+          <table class="table table-xs">
+            <thead><tr><th>Package</th><th>Progression axis made visible</th><th>Session 10 vs session 1</th><th>Variety rhythm</th><th>Build</th></tr></thead>
+            <tbody>
+              <tr><td class="font-semibold whitespace-nowrap">G. Ten Islands</td><td>The skill ladder itself — each node is a new place + mechanic</td><td>Different island, different game</td><td>New mechanic per skill mastered</td><td>Moderate</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">H. Growing World</td><td>Representation: concrete → ten-frames → numerals (CRA)</td><td>Same world, visibly grown up; objects gone, numerals remain</td><td>Three big evolutions</td><td>Easy-mod</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">I. Puzzle Vault</td><td>Task type: compose / missing-addend / balance / decompose</td><td>Deeper rooms, more lock types chained</td><td>Different puzzle every 30s</td><td>Moderate</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div role="alert" class="alert alert-soft alert-info mt-3 text-xs py-2 items-start">
+          <span><span class="font-semibold">My recommendation: G. Ten Islands — with I's lock types as the long-term roadmap.</span> Ten Islands answers your critique most directly (every mastered skill visibly changes the game), it's the best demo (sail the map, show two islands playing completely differently), and each island mechanic is pedagogically <span class="italic">matched</span> to its strategy rather than generic. If instead you want the deepest single idea for the interview, H's "the math grows up with you" is the strongest pedagogy story on the board. And these compose: islands are the structure, and later islands can introduce vault-style lock types as the task-type axis. Pick one and I'll rewrite Steps 2-4 and build the UX progression mock.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND 2 PACKAGES -->
+    <section class="card card-border bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title text-base-content/70">Round 2 — six fun-first packages <span class="badge badge-ghost badge-sm">superseded — one-mechanic designs</span></h2>
+        <div role="alert" class="alert alert-soft alert-warning text-xs py-2 items-start">
+          <span><span class="font-semibold">What I got wrong in round 1.</span> I optimized those for <span class="italic">elegance</span> — math and visual being the same object — and under-weighted what actually delights a 5-7 year old: <span class="font-semibold">spectacle, character, silliness, and big physical cause-and-effect</span>. Bridge Builder is a lovely design object and a slightly quiet game. These six lead with the fun and keep the strong idea (mastered strategy = a tool you use) underneath. Summary table at the bottom if you'd rather compare than read.</span>
+        </div>
+        <p class="text-xs text-base-content/60">The missing seventh hook: <span class="font-semibold">every action should cause something bigger than itself.</span> A chomp, a launch, a crash. Kids replay for the reaction, not the checkmark.</p>
+
+        <div class="space-y-3 mt-3">
+          <!-- R2-1 -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">A. Monster Snacks</p>
+              <span class="badge badge-primary badge-soft badge-sm">warmest + funniest</span>
+              <span class="badge badge-ghost badge-sm">build: easy</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <path d="M108 30 q52 -14 84 22 q16 40 -22 56 q-46 14 -66 -18 z" fill="var(--color-primary)" opacity="0.85"/>
+                <circle cx="146" cy="52" r="9" fill="white"/><circle cx="149" cy="53" r="4.5" fill="#222"/>
+                <circle cx="176" cy="50" r="9" fill="white"/><circle cx="179" cy="51" r="4.5" fill="#222"/>
+                <path d="M132 82 q26 20 50 2 q-24 -6 -50 -2 z" fill="#4a1f2b"/>
+                <path d="M138 84 l5 8 l6 -7" fill="white"/>
+                <text x="196" y="26" font-size="15" fill="var(--color-primary)" font-weight="bold">13!</text>
+                <rect x="6" y="60" width="76" height="34" rx="5" fill="none" stroke="var(--color-secondary)" stroke-width="2"/>
+                <g fill="var(--color-secondary)">
+                  <circle cx="19" cy="70" r="5"/><circle cx="33" cy="70" r="5"/><circle cx="47" cy="70" r="5"/><circle cx="61" cy="70" r="5"/><circle cx="75" cy="70" r="5"/>
+                  <circle cx="19" cy="84" r="5"/><circle cx="33" cy="84" r="5"/><circle cx="47" cy="84" r="5"/>
+                </g>
+                <text x="44" y="108" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.55">snack tray = ten-frame</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The game:</span> a big goofy monster is hungry and orders an exact number of snacks — "THIRTEEN!" You combine snack trays to make exactly that, then shove them in its mouth.</p>
+                <p><span class="font-semibold">The payoff:</span> an enormous chomp. It gulps, its belly bulges, it burps, it changes color, it does a happy wiggle. Get it wrong and it politely spits one back out with a raised eyebrow — funny, never scolding.</p>
+                <p><span class="font-semibold">Tools:</span> kitchen gear. Make-10 = a <span class="font-semibold">ten-tray</span> that snaps a full tray in one motion (the tray literally <span class="italic">is</span> a ten-frame). Doubles = a copy machine that clones a tray. Near-doubles = "one extra sprinkle."</p>
+                <p><span class="font-semibold">Why it's fun:</span> feeding things is a top-tier kid pleasure, the monster is a character with moods, and every answer causes a big physical reaction. Easiest of the three to build and the easiest to make adorable.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off:</span> hungry-creature games are common in the market — the ten-tray tooling is what makes it not just another one.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- R2-2 -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">B. Blast Off</p>
+              <span class="badge badge-primary badge-soft badge-sm">most spectacle</span>
+              <span class="badge badge-ghost badge-sm">build: moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <circle cx="30" cy="18" r="2" fill="var(--color-base-content)" opacity="0.4"/>
+                <circle cx="70" cy="10" r="1.5" fill="var(--color-base-content)" opacity="0.3"/>
+                <circle cx="186" cy="22" r="2" fill="var(--color-base-content)" opacity="0.35"/>
+                <circle cx="176" cy="16" r="13" fill="var(--color-secondary)" opacity="0.75"/>
+                <text x="176" y="40" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.6">target: 13</text>
+                <path d="M96 34 q12 -22 24 0 v40 h-24 z" fill="var(--color-primary)"/>
+                <polygon points="96,74 86,92 96,88" fill="var(--color-primary)" opacity="0.7"/>
+                <polygon points="120,74 130,92 120,88" fill="var(--color-primary)" opacity="0.7"/>
+                <path d="M102 88 q6 22 12 0 q-6 10 -12 0" fill="var(--color-warning)"/>
+                <g stroke="var(--color-base-content)" stroke-opacity="0.3">
+                  <line x1="42" y1="100" x2="56" y2="100"/><line x1="42" y1="86" x2="56" y2="86"/>
+                  <line x1="42" y1="72" x2="56" y2="72"/><line x1="42" y1="58" x2="56" y2="58"/>
+                  <line x1="42" y1="44" x2="56" y2="44"/>
+                </g>
+                <rect x="49" y="58" width="7" height="46" fill="var(--color-primary)" opacity="0.75"/>
+                <text x="24" y="76" font-size="9" fill="var(--color-base-content)" opacity="0.55">fuel</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The game:</span> a planet sits at a distance. Load exactly the right fuel — combine fuel cells to hit the number — then hit the big red button.</p>
+                <p><span class="font-semibold">The payoff:</span> <span class="font-semibold">a 3-2-1 countdown</span> and a full-screen launch: rumble, smoke, stars streaking, landing bounce. Undershoot and the rocket sputters, hangs, and floats gently back down on a little parachute — visibly short by exactly the amount you missed by.</p>
+                <p><span class="font-semibold">Tools:</span> boosters. Make-10 = a <span class="font-semibold">ten-canister</span> that bundles ten cells at once. Doubles = twin engines that mirror your fuel. Count-on = single cells you tap in one by one.</p>
+                <p><span class="font-semibold">Why it's fun:</span> the countdown is anticipation-then-payoff <span class="italic">built into the theme</span> — the single strongest juice hook, for free, on every problem. The fuel gauge is a vertical number line, so the math stays visible. Most visually spectacular of the three and the best demo video.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off:</span> more animation work than Monster Snacks, and space themes skew slightly older.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- R2-3 -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">C. Knock-It-Down</p>
+              <span class="badge badge-primary badge-soft badge-sm">most viscerally satisfying</span>
+              <span class="badge badge-ghost badge-sm">build: moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <path d="M8 74 q10 -16 26 0 z" fill="var(--color-primary)"/>
+                <rect x="8" y="74" width="30" height="16" rx="3" fill="var(--color-primary)" opacity="0.8"/>
+                <path d="M38 66 q30 -30 62 -6" stroke="var(--color-primary)" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+                <rect x="150" y="62" width="18" height="16" fill="var(--color-secondary)" opacity="0.85"/>
+                <rect x="170" y="62" width="18" height="16" fill="var(--color-secondary)" opacity="0.7"/>
+                <rect x="160" y="46" width="18" height="16" fill="var(--color-secondary)" opacity="0.85"/>
+                <rect x="150" y="78" width="18" height="16" fill="var(--color-secondary)" opacity="0.6"/>
+                <rect x="170" y="78" width="18" height="16" fill="var(--color-secondary)" opacity="0.75"/>
+                <circle cx="196" cy="40" r="3" fill="var(--color-warning)"/>
+                <circle cx="140" cy="36" r="2.5" fill="var(--color-warning)"/>
+                <line x1="0" y1="96" x2="220" y2="96" stroke="var(--color-base-content)" stroke-opacity="0.35" stroke-width="2"/>
+                <g stroke="var(--color-base-content)" stroke-opacity="0.25">
+                  <line x1="60" y1="96" x2="60" y2="104"/><line x1="90" y1="96" x2="90" y2="104"/>
+                  <line x1="120" y1="96" x2="120" y2="104"/><line x1="150" y1="96" x2="150" y2="104"/>
+                </g>
+                <text x="110" y="116" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.55">distance = the number line</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The game:</span> a wobbly tower of cakes/crates sits at distance 13. Load the launcher with exactly that much power and let fly.</p>
+                <p><span class="font-semibold">The payoff:</span> a genuine physics crash — the stack topples, pieces bounce and scatter, confetti. Undershoot and the shot plops down short, <span class="italic">visibly</span> in the gap between where it landed and the tower, which is the miss size made literal. Nothing scolds; you just reload.</p>
+                <p><span class="font-semibold">Tools:</span> ammo. Make-10 = a <span class="font-semibold">ten-charge</span> that packs a full ten. Doubles = a double-shot that mirrors your last charge. Count-on = single pebbles.</p>
+                <p><span class="font-semibold">Why it's fun:</span> knocking things over is close to universal at this age, and the ground distance is a number line the kid reads without being taught. Aim-and-fire is the most re-playable loop of the three — kids will fire again just to watch it.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off:</span> needs simple physics/tumble animation, which is the fiddliest part. Keep targets friendly (cakes, crates, jelly) so nothing reads as violent.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- R2-4 -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">D. Potion Lab</p>
+              <span class="badge badge-primary badge-soft badge-sm">transformation + goo</span>
+              <span class="badge badge-ghost badge-sm">build: easy-moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <path d="M74 30 h56 v22 l26 46 a30 20 0 0 1 -108 0 l26 -46 z" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>
+                <path d="M62 76 a30 20 0 0 0 80 22 a30 24 0 0 0 12 -20 z" fill="var(--color-secondary)" opacity="0.55"/>
+                <circle cx="88" cy="80" r="5" fill="var(--color-secondary)" opacity="0.8"/>
+                <circle cx="108" cy="70" r="7" fill="var(--color-secondary)" opacity="0.6"/>
+                <circle cx="124" cy="82" r="4" fill="var(--color-secondary)" opacity="0.8"/>
+                <circle cx="100" cy="52" r="4" fill="var(--color-secondary)" opacity="0.45"/>
+                <circle cx="116" cy="40" r="3" fill="var(--color-secondary)" opacity="0.3"/>
+                <g fill="var(--color-primary)">
+                  <circle cx="16" cy="24" r="5"/><circle cx="30" cy="24" r="5"/><circle cx="44" cy="24" r="5"/>
+                  <circle cx="16" cy="38" r="5"/><circle cx="30" cy="38" r="5"/>
+                </g>
+                <text x="30" y="56" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.55">5 drops</text>
+                <text x="186" y="60" text-anchor="middle" font-size="14" fill="var(--color-primary)" font-weight="bold">13</text>
+                <text x="186" y="74" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.55">recipe</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The game:</span> a recipe calls for exactly 13 drops. Combine ingredient vials to hit it, then yank the lever.</p>
+                <p><span class="font-semibold">The payoff:</span> the cauldron bubbles, glows, and <span class="font-semibold">transforms something</span> — a plain frog becomes a tiny dragon, a pebble becomes a glowing crystal. Miss and you get a comedy fizzle: purple smoke, a sad <span class="italic">bloop</span>, and the frog briefly grows one silly extra eye before shaking it off.</p>
+                <p><span class="font-semibold">Tools:</span> lab gear. Make-10 = a <span class="font-semibold">ten-scoop ladle</span> that measures a full ten in one pour. Doubles = a mirror flask that clones your last pour. Count-on = a single dropper.</p>
+                <p><span class="font-semibold">Why it's fun:</span> bubbling goo and transformation are close to irresistible at this age, and a <span class="italic">different creature every time</span> gives you the "small surprises" hook for almost free — the strongest replay driver of the six.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off:</span> the transformation art is the fun, so it's the one package where weak art really hurts. Needs a handful of before/after creature pairs.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- R2-5 -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">E. Critter Round-Up</p>
+              <span class="badge badge-primary badge-soft badge-sm">funniest characters</span>
+              <span class="badge badge-ghost badge-sm">build: easy-moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <rect x="112" y="34" width="98" height="62" rx="4" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>
+                <line x1="112" y1="65" x2="210" y2="65" stroke="var(--color-primary)" stroke-opacity="0.35"/>
+                <line x1="132" y1="34" x2="132" y2="96" stroke="var(--color-primary)" stroke-opacity="0.35"/>
+                <line x1="152" y1="34" x2="152" y2="96" stroke="var(--color-primary)" stroke-opacity="0.35"/>
+                <line x1="172" y1="34" x2="172" y2="96" stroke="var(--color-primary)" stroke-opacity="0.35"/>
+                <line x1="191" y1="34" x2="191" y2="96" stroke="var(--color-primary)" stroke-opacity="0.35"/>
+                <g fill="var(--color-primary)" opacity="0.85">
+                  <ellipse cx="122" cy="50" rx="7" ry="6"/><ellipse cx="142" cy="50" rx="7" ry="6"/>
+                  <ellipse cx="162" cy="50" rx="7" ry="6"/><ellipse cx="181" cy="50" rx="7" ry="6"/><ellipse cx="200" cy="50" rx="7" ry="6"/>
+                  <ellipse cx="122" cy="81" rx="7" ry="6"/><ellipse cx="142" cy="81" rx="7" ry="6"/>
+                </g>
+                <text x="161" y="26" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.6">pen holds 10</text>
+                <ellipse cx="40" cy="70" rx="9" ry="8" fill="var(--color-secondary)"/>
+                <circle cx="44" cy="67" r="1.8" fill="#222"/>
+                <ellipse cx="66" cy="86" rx="9" ry="8" fill="var(--color-secondary)" opacity="0.8"/>
+                <circle cx="70" cy="83" r="1.8" fill="#222"/>
+                <path d="M52 74 q22 -6 46 -14" stroke="var(--color-base-content)" stroke-opacity="0.3" stroke-dasharray="3 3" fill="none"/>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The game:</span> 13 fuzzy critters have escaped and are wandering, wobbling, and sitting on things. Herd exactly the right number into the pen before the whistle.</p>
+                <p><span class="font-semibold">The payoff:</span> every critter you pen does a little celebratory hop and a squeak; a full pen sets off a group cheer and the gate swings shut with a satisfying <span class="italic">clunk</span>. Get it wrong and one critter simply strolls back out with an innocent look — pure comedy, zero scolding.</p>
+                <p><span class="font-semibold">Tools:</span> herding gear. Make-10 = a <span class="font-semibold">ten-pen</span> that fills to exactly ten and latches (a pen-shaped ten-frame). Doubles = a herding dog that mirrors your last group. Count-on = a nudge stick, one critter at a time.</p>
+                <p><span class="font-semibold">Why it's fun:</span> living things with personality carry enormous charm per unit of art — each critter having its own idle wiggle makes the screen feel alive. Grouping into pens-of-ten is also the most literal make-10 visual of all six packages.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off:</span> wandering critters need light movement logic; keep it to simple idle wobbles rather than real pathfinding.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- R2-6 -->
+          <div class="rounded-box border-2 border-primary bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">F. Marble Machine</p>
+              <span class="badge badge-primary badge-soft badge-sm">chain-reaction spectacle</span>
+              <span class="badge badge-ghost badge-sm">build: moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 120" class="w-full lg:w-56 h-32">
+                <circle cx="16" cy="24" r="7" fill="var(--color-primary)"/>
+                <rect x="24" y="32" width="46" height="6" rx="3" fill="var(--color-primary)" transform="rotate(12 24 32)"/>
+                <rect x="70" y="52" width="46" height="6" rx="3" fill="var(--color-primary)" transform="rotate(-9 70 52)"/>
+                <rect x="112" y="60" width="40" height="6" rx="3" fill="none" stroke="var(--color-success)" stroke-width="2" stroke-dasharray="5 4" transform="rotate(14 112 60)"/>
+                <g fill="var(--color-secondary)" opacity="0.75">
+                  <rect x="158" y="60" width="5" height="20"/><rect x="167" y="58" width="5" height="22"/><rect x="176" y="62" width="5" height="18"/>
+                </g>
+                <path d="M188 86 h26 l-4 16 h-18 z" fill="none" stroke="var(--color-primary)" stroke-width="2"/>
+                <circle cx="200" cy="76" r="4" fill="var(--color-warning)"/>
+                <circle cx="150" cy="40" r="2.5" fill="var(--color-warning)"/>
+                <circle cx="176" cy="44" r="2" fill="var(--color-warning)"/>
+                <text x="110" y="112" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.55">track length = the sum</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p class="text-base-content/70"><span class="font-semibold">Honest framing:</span> this is Bridge Builder's skeleton with the payoff it was missing. Same "span an exact distance" clarity, but instead of a character quietly walking across, you get a <span class="font-semibold">five-second chain reaction</span>. Included so you can judge whether the problem was the structure or just the flatness.</p>
+                <p><span class="font-semibold">The game:</span> a gap in a marble track. Add exactly the right track length, then release the marble.</p>
+                <p><span class="font-semibold">The payoff:</span> the marble rolls, hits dominoes, rings a bell, tips a bucket, splashes, sets off a spinner, and lands in the cup. Come up short and the marble rolls to the end of your track and stops with a comic <span class="italic">plink</span>, sitting right at the gap it couldn't cross.</p>
+                <p><span class="font-semibold">Tools:</span> track pieces. Make-10 = a <span class="font-semibold">ten-ramp</span>, a single long piece. Doubles = a mirrored piece matching your last. Count-on = one short segment at a time.</p>
+                <p><span class="font-semibold">Why it's fun:</span> chain reactions are pure earned spectacle — kids build them in real life for exactly this feeling. Track length is a number line without needing to be labelled one.</p>
+                <p class="text-base-content/60"><span class="font-semibold">Trade-off:</span> the cascade is scripted animation, not real physics, so it's the same 4-5 beats each time — needs 2-3 variations to stay surprising.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto mt-3 rounded-box border border-base-content/10 bg-base-100">
+          <table class="table table-xs">
+            <thead><tr><th>Package</th><th>Fun flavor</th><th>Make-10 tool</th><th>Build</th></tr></thead>
+            <tbody>
+              <tr><td class="font-semibold whitespace-nowrap">A. Monster Snacks</td><td>Character comedy, feeding</td><td>Ten-tray</td><td>Easy</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">B. Blast Off</td><td>Countdown + spectacle</td><td>Ten-canister</td><td>Moderate</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">C. Knock-It-Down</td><td>Destruction, aim-and-fire</td><td>Ten-charge</td><td>Moderate</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">D. Potion Lab</td><td>Transformation, surprise</td><td>Ten-scoop ladle</td><td>Easy-mod</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">E. Critter Round-Up</td><td>Living characters, charm</td><td>Ten-pen</td><td>Easy-mod</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">F. Marble Machine</td><td>Chain-reaction cascade</td><td>Ten-ramp</td><td>Moderate</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div role="alert" class="alert alert-soft alert-info mt-3 text-xs py-2 items-start">
+          <span><span class="font-semibold">My ranking, now that there are six.</span> <span class="font-semibold">1) Blast Off</span> — the countdown hands you anticipation-before-payoff on every problem for free, and it makes the best demo video. <span class="font-semibold">2) Critter Round-Up</span> — the most charm per hour of art, and pens-of-ten is the clearest make-10 visual of all six. <span class="font-semibold">3) Potion Lab</span> — the best replay hook, since a different creature every time is built-in novelty. Pick any one and I'll rewrite Steps 2-4 and build the UX progression mock.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PACKAGES -->
+    <section class="card card-border bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title text-base-content/70">Round 1 — four elegance-first packages <span class="badge badge-ghost badge-sm">superseded</span></h2>
+        <p class="text-sm text-base-content/70">Kept for reference. Each bundles theme + mechanic + hook, all built on Direction B.</p>
+
+        <div class="space-y-3 mt-3">
+          <!-- P1 -->
+          <div class="rounded-box border-2 border-success bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-success">1. Bridge Builder</p>
+              <span class="badge badge-success badge-soft badge-sm">recommended</span>
+              <span class="badge badge-ghost badge-sm">build: moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 100" class="w-full lg:w-56 h-24">
+                <rect x="0" y="62" width="46" height="38" fill="var(--color-base-content)" opacity="0.25"/>
+                <rect x="174" y="62" width="46" height="38" fill="var(--color-base-content)" opacity="0.25"/>
+                <circle cx="30" cy="52" r="9" fill="var(--color-primary)"/>
+                <rect x="46" y="60" width="22" height="5" fill="var(--color-primary)"/>
+                <rect x="68" y="60" width="22" height="5" fill="var(--color-primary)"/>
+                <rect x="90" y="60" width="22" height="5" fill="var(--color-primary)" opacity="0.45"/>
+                <rect x="112" y="60" width="22" height="5" fill="none" stroke="var(--color-primary)" stroke-dasharray="3 3"/>
+                <rect x="134" y="60" width="22" height="5" fill="none" stroke="var(--color-primary)" stroke-dasharray="3 3"/>
+                <text x="110" y="40" text-anchor="middle" font-size="12" fill="var(--color-primary)" font-weight="bold">8 + 5</text>
+                <text x="110" y="88" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.5">gap = the problem</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The world:</span> a landscape of ravines. You're a builder getting a character across ever-wider gaps.</p>
+                <p><span class="font-semibold">A tool is:</span> a way to span a gap. Count-on = stepping stones (slow, always works). Doubles = a mirrored two-span that builds both halves at once. Make-10 = a single ten-plank girder that snaps into place. Bigger gaps <span class="italic">require</span> better tools — count-on physically can't reach.</p>
+                <p><span class="font-semibold">The hook:</span> you can see the gap is too wide before you start. Earning the make-10 girder and watching it clear a ravine you failed last session is the payoff.</p>
+                <p><span class="font-semibold">Why it's strong:</span> the number line is literally the bridge, so the math and the visual are the same object. Uses number-line-hop + drag-and-combine, both already chosen. Wrong answers are safe and self-explaining — the bridge falls one plank short, and the kid <span class="italic">sees</span> the miss.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- P2 -->
+          <div class="rounded-box border border-primary/50 bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold text-primary">2. The Little Bakery</p>
+              <span class="badge badge-primary badge-soft badge-sm">warmest / most kid-appealing</span>
+              <span class="badge badge-ghost badge-sm">build: easy</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 100" class="w-full lg:w-56 h-24">
+                <rect x="20" y="20" width="150" height="60" rx="8" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>
+                <line x1="50" y1="20" x2="50" y2="80" stroke="var(--color-primary)" stroke-opacity="0.3"/>
+                <line x1="80" y1="20" x2="80" y2="80" stroke="var(--color-primary)" stroke-opacity="0.3"/>
+                <line x1="110" y1="20" x2="110" y2="80" stroke="var(--color-primary)" stroke-opacity="0.3"/>
+                <line x1="140" y1="20" x2="140" y2="80" stroke="var(--color-primary)" stroke-opacity="0.3"/>
+                <line x1="20" y1="50" x2="170" y2="50" stroke="var(--color-primary)" stroke-opacity="0.3"/>
+                <circle cx="35" cy="35" r="9" fill="var(--color-primary)"/>
+                <circle cx="65" cy="35" r="9" fill="var(--color-primary)"/>
+                <circle cx="95" cy="35" r="9" fill="var(--color-primary)"/>
+                <circle cx="125" cy="35" r="9" fill="var(--color-primary)"/>
+                <circle cx="155" cy="35" r="9" fill="var(--color-primary)"/>
+                <circle cx="35" cy="65" r="9" fill="var(--color-primary)"/>
+                <circle cx="65" cy="65" r="9" fill="var(--color-primary)"/>
+                <circle cx="95" cy="65" r="9" fill="none" stroke="var(--color-primary)" stroke-dasharray="3 3"/>
+                <text x="192" y="55" font-size="10" fill="var(--color-base-content)" opacity="0.5">tin = 10</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The world:</span> a tiny bakery. Customers order, you bake, the shop grows.</p>
+                <p><span class="font-semibold">The insight:</span> <span class="font-semibold">a muffin tin IS a ten-frame.</span> The standard classroom tool for teaching make-10 is already a baking object — the pedagogy and the theme are the same picture, with no translation.</p>
+                <p><span class="font-semibold">A tool is:</span> a piece of equipment. Make-10 = a tin that snaps full when you land exactly ten. Doubles = a two-tray oven. Near-doubles = a "one extra" piping bag.</p>
+                <p><span class="font-semibold">The hook:</span> customers with faces and preferences; the shop visibly fills in with equipment you earned. Very warm, very re-playable, and easy to make beautiful.</p>
+                <p><span class="font-semibold">Trade-off:</span> the strongest theme-to-pedagogy fit of the four and the cheapest to build — but "cooking game" is more common in the market than Bridge Builder.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- P3 -->
+          <div class="rounded-box border border-base-content/25 bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold">3. Inventor's Workshop</p>
+              <span class="badge badge-ghost badge-sm">most literal "tools"</span>
+              <span class="badge badge-ghost badge-sm">build: moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 100" class="w-full lg:w-56 h-24">
+                <rect x="12" y="18" width="60" height="64" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.45" stroke-width="2"/>
+                <text x="42" y="14" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.55">belt</text>
+                <circle cx="30" cy="36" r="8" fill="var(--color-primary)"/>
+                <rect x="46" y="28" width="16" height="16" rx="3" fill="var(--color-primary)"/>
+                <polygon points="30,56 38,70 22,70" fill="var(--color-primary)" opacity="0.8"/>
+                <rect x="46" y="56" width="16" height="16" rx="3" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.3" stroke-dasharray="3 3"/>
+                <rect x="92" y="26" width="116" height="48" rx="6" fill="none" stroke="var(--color-primary)" stroke-width="2"/>
+                <text x="150" y="46" text-anchor="middle" font-size="12" fill="var(--color-primary)" font-weight="bold">9 + 6</text>
+                <text x="150" y="63" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.5">pick a tool to solve it</text>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The world:</span> a young inventor's workshop, blueprints and brass.</p>
+                <p><span class="font-semibold">A tool is:</span> a literal gadget on your belt. Make-10 = a magnet that snaps loose units into a ten-bundle. Doubles = a mirror. Count-on = a hop-stick.</p>
+                <p><span class="font-semibold">The hook:</span> the belt fills up visibly, and the kid <span class="italic">chooses which gadget to use</span> on each problem — that choice is real strategy, which is unusually meaty for K-2.</p>
+                <p><span class="font-semibold">Trade-off:</span> the most explicit expression of the idea and the best interview story, but choosing-a-tool adds a UI layer, and "steampunk inventor" reads slightly older than K-2.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- P4 -->
+          <div class="rounded-box border border-base-content/25 bg-base-200 p-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <p class="font-semibold">4. Lighthouse Keeper</p>
+              <span class="badge badge-ghost badge-sm">calmest / most distinctive art</span>
+              <span class="badge badge-ghost badge-sm">build: easy-moderate</span>
+            </div>
+            <div class="grid lg:grid-cols-[auto_1fr] gap-3 mt-2 items-start">
+              <svg viewBox="0 0 220 100" class="w-full lg:w-56 h-24">
+                <path d="M86 82 l8 -46 h32 l8 46 z" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                <rect x="92" y="20" width="36" height="18" rx="3" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>
+                <circle cx="110" cy="29" r="5" fill="var(--color-primary)"/>
+                <path d="M128 24 l72 -14 v38 z" fill="var(--color-primary)" opacity="0.28"/>
+                <path d="M92 24 l-72 -14 v38 z" fill="var(--color-primary)" opacity="0.12"/>
+                <path d="M0 84 q30 -6 60 0 t60 0 t60 0 t40 0" stroke="var(--color-base-content)" stroke-opacity="0.3" fill="none" stroke-width="2"/>
+                <circle cx="186" cy="70" r="4" fill="var(--color-primary)" opacity="0.7"/>
+              </svg>
+              <div class="text-xs space-y-1">
+                <p><span class="font-semibold">The world:</span> you keep a lighthouse; ships need guiding home through fog before dark.</p>
+                <p><span class="font-semibold">A tool is:</span> a lens. Each mastered strategy adds a lens that throws light <span class="italic">further</span> — count-on reaches nearby boats, make-10 reaches the horizon. Beam distance = how large a sum you can handle.</p>
+                <p><span class="font-semibold">The hook:</span> a ship in trouble is an urgent, kind goal — you're helping someone, not scoring points. Distance is a beautifully legible progress metaphor with no scoreboard.</p>
+                <p><span class="font-semibold">Trade-off:</span> the most visually distinctive and furthest from anything in the market (great for the "designer's opinion" squint test) — but the tool-to-math link is looser than Bridge Builder or Bakery.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div role="alert" class="alert alert-soft alert-warning mt-3 text-xs py-2 items-start">
+          <span><span class="font-semibold">Bridge Builder was chosen, then reconsidered</span> — too quiet for the age group. See Round 2 above. Steps 2-4 below still describe Bridge Builder and will be rewritten once you pick from Round 2.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Steps detail -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold">The 8 steps</h2>
+      <div role="alert" class="alert alert-soft alert-warning text-xs py-2">
+        <span>Steps 2-4 below still describe <span class="font-semibold">Bridge Builder</span> (superseded) and will be rewritten after your Round 3 pick. <span class="font-semibold">Step 1 is unaffected</span> — domain, skill ladder, and mastery rule stand under every package. The tool-per-strategy idea (Direction B) also carries over unchanged.</span>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="card card-border bg-base-100">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 1 — Learning design <span class="text-base-content/50 font-normal text-base">(the starting point)</span></h3>
+            <span class="badge badge-success badge-soft">decided</span>
+          </div>
+          <p class="text-sm text-base-content/70">Pedagogy is the content. Everything else serves this.</p>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Pick the arithmetic domain and grade band (e.g., addition fluency K-2, multiplication 3-4)</li>
+            <li>☐ Define the skill graph — the prerequisite chain within the domain</li>
+            <li>☐ Define "mastered" operationally (e.g., N correct across M sessions, including spaced re-checks)</li>
+          </ul>
+          <div class="mt-3 rounded-box bg-base-200 p-3 text-sm space-y-3">
+            <p><span class="font-semibold">Decision — Domain/band:</span> <span class="badge badge-success badge-soft badge-xs align-middle">decided</span> Addition fluency, K-2 <span class="text-base-content/50 text-xs">(open: include subtraction too? PRD's own example bundles add/sub — defaulting to addition-only unless you say otherwise)</span></p>
+
+            <div>
+              <p class="font-semibold">Decision — Skill graph: <span class="badge badge-success badge-soft badge-xs align-middle">decided — Option A</span></p>
+              <div class="rounded-box border border-success/40 bg-base-100 p-2 mt-1">
+                <p class="font-semibold text-success text-xs">Option A — Lean ladder <span class="badge badge-success badge-soft badge-xs">chosen</span></p>
+                <p class="text-xs mt-1">~7 nodes: Count-on (+1/+2) → Sums to 5 → Sums to 10 → Doubles → Near-doubles → Make-10 strategy → Sums to 20</p>
+                <p class="text-xs text-base-content/50 mt-1">Still a real graph — doubles and make-10 both gate off sums-to-10, so prerequisite drop-back has branches to fall to.</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="font-semibold">Decision — Mastery rule: <span class="badge badge-success badge-soft badge-xs align-middle">decided</span></p>
+              <p class="text-xs mt-1">3-strikes-style ladder (buildable in hours, no BKT math needed): a skill is <span class="font-semibold">mastered</span> when the child gets 4 of the last 5 problems right at its current difficulty tier, <span class="font-semibold">confirmed</span> by one correct spaced re-check in a later session. During spiral review, 2 misses on a mastered skill demotes it one tier and re-triggers the ladder.</p>
+            </div>
+          </div>
+          <div role="alert" class="alert alert-soft alert-success mt-2 text-xs py-2">
+            <span>Step 1 decided: Addition fluency K-2, lean 7-node skill ladder, 4-of-5 + spaced-recheck mastery rule. Only the subtraction-scope note above remains open.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="card card-border bg-base-100">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 2 — Core loop and mechanics</h3>
+            <span class="badge badge-warning badge-soft">reopened — pending Round 3 pick</span>
+          </div>
+          <p class="text-sm text-base-content/70">What the kid literally does every 30 seconds.</p>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Choose the interaction verb (tap answer chip = quiz-with-decoration; drag quantities = the math itself)</li>
+            <li>☐ Define the session shape: how a 3-5 minute session starts, flows, ends</li>
+            <li>☐ Wire the loop to mastery: progress gated by demonstrated mastery, not time (prerequisite drop-back + spiral review live here)</li>
+          </ul>
+
+          <div class="mt-3">
+            <p class="font-semibold text-sm">Exploring — 10 loop mechanics (can combine more than one)</p>
+            <div class="grid sm:grid-cols-2 gap-2 mt-1">
+              <div class="rounded-box border-2 border-success bg-base-200 p-2">
+                <p class="font-semibold text-xs">1. Tap-the-chip <span class="badge badge-ghost badge-xs">multiple choice</span> <span class="badge badge-success badge-soft badge-xs align-middle">chosen</span></p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <rect x="10" y="25" width="50" height="40" rx="10" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.35" stroke-width="2"/>
+                  <text x="35" y="50" text-anchor="middle" font-size="18" fill="var(--color-base-content)" opacity="0.6">4</text>
+                  <rect x="75" y="20" width="50" height="50" rx="12" fill="none" stroke="var(--color-primary)" stroke-width="3"/>
+                  <text x="100" y="52" text-anchor="middle" font-size="20" fill="var(--color-primary)" font-weight="bold">5</text>
+                  <path d="M85 32 l6 6 l10 -12" stroke="var(--color-primary)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="140" y="25" width="50" height="40" rx="10" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.35" stroke-width="2"/>
+                  <text x="165" y="50" text-anchor="middle" font-size="18" fill="var(--color-base-content)" opacity="0.6">6</text>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Zero-friction for pre-readers, keeps pace at ~30s/problem, cheapest to build. Least "the math IS the interaction" — easy to guess-spam.</p>
+              </div>
+              <div class="rounded-box border-2 border-success bg-base-200 p-2">
+                <p class="font-semibold text-xs text-primary">2. Drag-and-combine <span class="badge badge-primary badge-soft badge-xs">strong fit</span> <span class="badge badge-success badge-soft badge-xs align-middle">chosen</span></p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <circle cx="20" cy="28" r="6" fill="var(--color-primary)"/>
+                  <circle cx="36" cy="24" r="6" fill="var(--color-primary)"/>
+                  <circle cx="28" cy="42" r="6" fill="var(--color-primary)"/>
+                  <circle cx="20" cy="62" r="6" fill="var(--color-secondary)"/>
+                  <circle cx="36" cy="68" r="6" fill="var(--color-secondary)"/>
+                  <line x1="58" y1="47" x2="80" y2="47" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                  <polygon points="80,41 94,47 80,53" fill="var(--color-base-content)" opacity="0.5"/>
+                  <path d="M105 30 q40 -14 80 0 l-8 28 a44 18 0 0 1 -64 0 z" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>
+                  <circle cx="122" cy="42" r="5" fill="var(--color-primary)"/>
+                  <circle cx="136" cy="38" r="5" fill="var(--color-primary)"/>
+                  <circle cx="150" cy="42" r="5" fill="var(--color-primary)"/>
+                  <circle cx="129" cy="52" r="5" fill="var(--color-secondary)"/>
+                  <circle cx="144" cy="52" r="5" fill="var(--color-secondary)"/>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Kid drags two counted groups together, confirms the merged total. Visualizes composing numbers directly — best match for "innovative mechanics" judging criterion.</p>
+              </div>
+              <div class="rounded-box border-2 border-success bg-base-200 p-2">
+                <p class="font-semibold text-xs text-primary">3. Number-line hop <span class="badge badge-primary badge-soft badge-xs">strong fit</span> <span class="badge badge-success badge-soft badge-xs align-middle">chosen</span></p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <line x1="10" y1="70" x2="190" y2="70" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-width="2"/>
+                  <line x1="10" y1="65" x2="10" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.3"/>
+                  <line x1="60" y1="65" x2="60" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.3"/>
+                  <line x1="110" y1="65" x2="110" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.3"/>
+                  <line x1="140" y1="65" x2="140" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.3"/>
+                  <line x1="190" y1="65" x2="190" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.3"/>
+                  <path d="M60 55 q40 -38 80 0" stroke="var(--color-primary)" stroke-width="2" stroke-dasharray="4 4" fill="none"/>
+                  <circle cx="60" cy="55" r="10" fill="var(--color-primary)"/>
+                  <circle cx="57" cy="52" r="1.5" fill="var(--color-primary-content)"/>
+                  <circle cx="63" cy="52" r="1.5" fill="var(--color-primary-content)"/>
+                  <circle cx="140" cy="66" r="4" fill="var(--color-primary)"/>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Character hops tile-by-tile to the answer; a wrong hop replays the correct trail as the "why" explanation. Doubles as the visible-progress map metaphor.</p>
+              </div>
+              <div class="rounded-box border border-base-content/20 bg-base-200 p-2">
+                <p class="font-semibold text-xs">4. Balance-the-scale</p>
+                <svg viewBox="0 0 200 100" class="w-full h-16 mt-1">
+                  <polygon points="100,90 90,78 110,78" fill="var(--color-base-content)" opacity="0.4"/>
+                  <line x1="30" y1="32" x2="170" y2="32" stroke="var(--color-base-content)" stroke-width="3"/>
+                  <line x1="100" y1="32" x2="100" y2="78" stroke="var(--color-base-content)" opacity="0.4" stroke-width="2"/>
+                  <line x1="30" y1="32" x2="30" y2="55" stroke="var(--color-base-content)" opacity="0.5"/>
+                  <path d="M12 55 h36 l-6 18 a18 10 0 0 1 -24 0 z" fill="none" stroke="var(--color-primary)" stroke-width="2"/>
+                  <rect x="20" y="45" width="10" height="10" fill="var(--color-primary)"/>
+                  <rect x="32" y="45" width="10" height="10" fill="var(--color-primary)"/>
+                  <line x1="170" y1="32" x2="170" y2="55" stroke="var(--color-base-content)" opacity="0.5"/>
+                  <path d="M152 55 h36 l-6 18 a18 10 0 0 1 -24 0 z" fill="none" stroke="var(--color-primary)" stroke-width="2"/>
+                  <text x="170" y="65" text-anchor="middle" font-size="11" fill="var(--color-primary)" font-weight="bold">4+1</text>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Drag weights onto a pan until it balances the shown equation. Teaches equivalence; the "snap to balance" moment is a natural juice payoff for Step 7.</p>
+              </div>
+              <div class="rounded-box border border-warning/40 bg-base-200 p-2 sm:col-span-2">
+                <p class="font-semibold text-xs text-warning">5. Fast-tap arcade drill <span class="badge badge-warning badge-soft badge-xs">flag</span></p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <circle cx="55" cy="52" r="26" fill="none" stroke="var(--color-warning)" stroke-width="3"/>
+                  <line x1="55" y1="52" x2="55" y2="34" stroke="var(--color-warning)" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="55" y1="52" x2="68" y2="60" stroke="var(--color-warning)" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="47" y="18" width="16" height="6" rx="2" fill="var(--color-warning)"/>
+                  <circle cx="125" cy="30" r="6" fill="var(--color-warning)" opacity="0.85"/>
+                  <circle cx="150" cy="45" r="6" fill="var(--color-warning)" opacity="0.6"/>
+                  <circle cx="118" cy="60" r="6" fill="var(--color-warning)" opacity="0.4"/>
+                  <circle cx="148" cy="70" r="6" fill="var(--color-warning)" opacity="0.25"/>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Timed rapid-fire taps for automaticity — high adrenaline, but rewarding speed directly conflicts with the product stance ("mastery, not speed/streaks/grind"). If used at all, keep it a side-mode that never gates mastery or unlocks.</p>
+              </div>
+              <div class="rounded-box border-2 border-success bg-base-200 p-2">
+                <p class="font-semibold text-xs text-primary">6. Ten-frame fill <span class="badge badge-primary badge-soft badge-xs">strong fit</span> <span class="badge badge-success badge-soft badge-xs align-middle">chosen</span></p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <rect x="20" y="15" width="150" height="60" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.3" stroke-width="2"/>
+                  <line x1="50" y1="15" x2="50" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.2"/>
+                  <line x1="80" y1="15" x2="80" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.2"/>
+                  <line x1="110" y1="15" x2="110" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.2"/>
+                  <line x1="140" y1="15" x2="140" y2="75" stroke="var(--color-base-content)" stroke-opacity="0.2"/>
+                  <line x1="20" y1="45" x2="170" y2="45" stroke="var(--color-base-content)" stroke-opacity="0.2"/>
+                  <circle cx="35" cy="30" r="8" fill="var(--color-primary)"/>
+                  <circle cx="65" cy="30" r="8" fill="var(--color-primary)"/>
+                  <circle cx="95" cy="30" r="8" fill="var(--color-primary)"/>
+                  <circle cx="125" cy="30" r="8" fill="var(--color-primary)"/>
+                  <circle cx="155" cy="30" r="8" fill="var(--color-primary)"/>
+                  <circle cx="35" cy="60" r="8" fill="var(--color-primary)"/>
+                  <circle cx="65" cy="60" r="8" fill="var(--color-primary)"/>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Kid fills a 2x5 ten-frame to build a number. Directly visualizes the make-10 strategy already in the Step 1 skill ladder — same picture doubles as the "why" explanation on a miss.</p>
+              </div>
+              <div class="rounded-box border border-base-content/20 bg-base-200 p-2">
+                <p class="font-semibold text-xs">7. Match-the-pair</p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <rect x="10" y="18" width="36" height="50" rx="6" fill="var(--color-base-content)" opacity="0.15"/>
+                  <rect x="55" y="18" width="36" height="50" rx="6" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>
+                  <text x="73" y="47" text-anchor="middle" font-size="13" fill="var(--color-primary)" font-weight="bold">3+2</text>
+                  <rect x="100" y="18" width="36" height="50" rx="6" fill="none" stroke="var(--color-primary)" stroke-width="2.5"/>
+                  <text x="118" y="47" text-anchor="middle" font-size="16" fill="var(--color-primary)" font-weight="bold">5</text>
+                  <rect x="145" y="18" width="36" height="50" rx="6" fill="var(--color-base-content)" opacity="0.15"/>
+                  <path d="M91 43 h9" stroke="var(--color-primary)" stroke-width="2" stroke-dasharray="3 3"/>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Flip cards to match an equation with its answer. Genre kids already love; doubles as spaced-repetition fact recall without feeling like a drill.</p>
+              </div>
+              <div class="rounded-box border border-base-content/20 bg-base-200 p-2">
+                <p class="font-semibold text-xs">8. Sort-into-bins</p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <circle cx="60" cy="18" r="9" fill="var(--color-primary)" opacity="0.85"/>
+                  <text x="60" y="22" text-anchor="middle" font-size="9" fill="var(--color-primary-content)">7</text>
+                  <circle cx="140" cy="18" r="9" fill="var(--color-secondary)" opacity="0.85"/>
+                  <text x="140" y="22" text-anchor="middle" font-size="9" fill="var(--color-secondary-content)">12</text>
+                  <path d="M60 30 v18" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+                  <path d="M140 30 v18" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-dasharray="3 3"/>
+                  <path d="M20 52 h70 l-8 25 h-54 z" fill="none" stroke="var(--color-primary)" stroke-width="2"/>
+                  <text x="55" y="70" text-anchor="middle" font-size="10" fill="var(--color-primary)">under 10</text>
+                  <path d="M110 52 h70 l-8 25 h-54 z" fill="none" stroke="var(--color-secondary)" stroke-width="2"/>
+                  <text x="145" y="70" text-anchor="middle" font-size="10" fill="var(--color-secondary)">10 or more</text>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Drag falling answers into the correct bin (e.g. under-10 vs. 10-or-more). Fast categorization mini-game — a good change-of-pace mechanic inside spiral-review moments.</p>
+              </div>
+              <div class="rounded-box border-2 border-success bg-base-200 p-2">
+                <p class="font-semibold text-xs">9. Stack-the-blocks <span class="badge badge-success badge-soft badge-xs align-middle">chosen</span></p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <rect x="15" y="55" width="24" height="16" fill="var(--color-primary)"/>
+                  <rect x="15" y="39" width="24" height="16" fill="var(--color-primary)"/>
+                  <rect x="45" y="55" width="24" height="16" fill="var(--color-secondary)"/>
+                  <rect x="45" y="39" width="24" height="16" fill="var(--color-secondary)"/>
+                  <rect x="45" y="23" width="24" height="16" fill="var(--color-secondary)"/>
+                  <line x1="75" y1="47" x2="98" y2="47" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                  <polygon points="98,41 112,47 98,53" fill="var(--color-base-content)" opacity="0.5"/>
+                  <rect x="130" y="55" width="30" height="16" fill="var(--color-primary)"/>
+                  <rect x="130" y="39" width="30" height="16" fill="var(--color-primary)"/>
+                  <rect x="130" y="23" width="30" height="16" fill="var(--color-secondary)"/>
+                  <rect x="130" y="7" width="30" height="16" fill="var(--color-secondary)"/>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Stack a block tower per addend; the merged tower height is the sum. Satisfying physical build-up payoff, reinforces sum magnitude intuitively.</p>
+              </div>
+              <div class="rounded-box border border-base-content/20 bg-base-200 p-2 sm:col-span-2">
+                <p class="font-semibold text-xs">10. Cover-up reveal</p>
+                <svg viewBox="0 0 200 90" class="w-full h-16 mt-1">
+                  <circle cx="30" cy="45" r="9" fill="var(--color-primary)"/>
+                  <circle cx="55" cy="45" r="9" fill="var(--color-primary)"/>
+                  <circle cx="80" cy="45" r="9" fill="var(--color-primary)"/>
+                  <rect x="98" y="28" width="56" height="34" rx="6" fill="var(--color-base-content)" opacity="0.15"/>
+                  <text x="126" y="50" text-anchor="middle" font-size="18" fill="var(--color-base-content)" opacity="0.6">?</text>
+                  <text x="180" y="50" text-anchor="middle" font-size="14" fill="var(--color-primary)" font-weight="bold">= 5</text>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Part of a group is hidden under a flap; the kid figures out the covered amount. Teaches missing-addend reasoning directly and is the natural visual bridge into subtraction later.</p>
+              </div>
+            </div>
+            <p class="text-xs text-base-content/50 mt-1">A combo that fits the mastery stance well: #2 as the core answer-input verb, #3 or #6 reused specifically for the wrong-answer "why" explanation (satisfies "feedback that teaches"); #6's ten-frame is literally the make-10 node from the Step 1 skill ladder made visible.</p>
+          </div>
+
+          <div class="mt-3">
+            <p class="font-semibold text-sm">Exploring — 10 session-shape examples (3-5 min target)</p>
+            <div role="alert" class="alert alert-soft alert-warning mt-1 mb-2 text-xs py-2">
+              <span><span class="font-semibold">Fixed the Step 2 / Step 3 overlap you flagged:</span> these are now theme-neutral structures (a fixed-goal ramp, a fill-a-container, a track-to-checkpoint...). Whatever fiction Step 3 picks reskins one of these — the structure doesn't presuppose a creature, garden, or boss fight anymore.</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1.5 mt-1 text-xs">
+              <p><span class="font-semibold">1. Fixed-goal ramp</span> — problems accumulate toward one visible target; ends at the goal (~8-10 correct) or a soft 4-min timer, whichever first. <span class="text-base-content/50">(e.g. reskin: feed a creature, fill a jar)</span></p>
+              <p><span class="font-semibold">2. Fill-the-container</span> — each correct fills one slot of a fixed-size container (~10-12 slots); ends when it's full. <span class="text-base-content/50">(e.g. reskin: plant a garden bed, tile a mosaic)</span></p>
+              <p><span class="font-semibold">3. Advance-to-checkpoint</span> — session = a fixed distance along a track (~10 steps); ends at the next checkpoint. <span class="text-base-content/50">(e.g. reskin: hop a number-line path, hike a trail)</span></p>
+              <p><span class="font-semibold">4. Themed-round bursts</span> — 1-3 short rounds of 4-5 problems; each round completion is a natural stop point instead of one long grind. <span class="text-base-content/50">(e.g. reskin: open a chest, clear a storm cell)</span></p>
+              <p><span class="font-semibold">5. Adaptive streak-free ramp</span> — flat ~8 problems, difficulty adapts live to the mastery signal; ends on a recap of what leveled up, not a score.</p>
+              <p><span class="font-semibold">6. Escalating gauntlet</span> — 5 problems of rising difficulty gate a single clear "win." One clean pass, no drawn-out grind. <span class="text-base-content/50">(e.g. reskin: guard a gate, cross a bridge)</span></p>
+              <p><span class="font-semibold">7. Set-collection</span> — each correct answer awards one piece toward a themed set; ends when the set completes or after ~10 problems. <span class="text-base-content/50">(e.g. reskin: constellation pieces, mosaic tiles)</span></p>
+              <p><span class="font-semibold">8. Warm-up + challenge split</span> — 2-3 easy spiral-review problems open the session (confidence + re-check), then 5-6 new-frontier problems; ends with a "what's next" preview.</p>
+              <p><span class="font-semibold">9. Beat-based scene</span> — one problem = one beat of a short scene (e.g. one plank per correct answer to cross something); ends when the scene resolves (~8-10 beats).</p>
+              <p><span class="font-semibold">10. Generous soft-timer</span> — loose 4-min session timer, no per-problem clock; a gentle cue signals "one more, then wrap up," and the session always closes on a completed problem, never mid-question.</p>
+            </div>
+          </div>
+
+          <!-- Session shape fit vs. chosen fiction -->
+          <div class="mt-4 rounded-box border border-primary/40 bg-base-200 p-3">
+            <p class="font-semibold text-sm text-primary">Which session shapes fit the treasure-map fiction?</p>
+            <div role="alert" class="alert alert-soft alert-warning mt-1 mb-2 text-xs py-2 items-start">
+              <span><span class="font-semibold">First — these 10 aren't all competing choices.</span> Sorting them against the fiction exposed that the list mixes two different things: <span class="font-semibold">spines</span> (the actual arc of a sitting — pick exactly one) and <span class="font-semibold">modifiers</span> (policies that layer onto any spine — pick any). Also note the fiction runs on a slower clock than a session: mastery needs 4-of-5 <span class="italic">plus</span> a spaced re-check, so a fragment won't be earned every session. The session needs its own smaller payoff.</span>
+            </div>
+
+            <p class="text-xs font-semibold mb-1">Spines — pick one</p>
+            <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100">
+              <table class="table table-xs">
+                <thead><tr><th>Shape</th><th>Fit</th><th>In the fiction</th></tr></thead>
+                <tbody>
+                  <tr class="bg-success/10">
+                    <td class="font-semibold whitespace-nowrap">3. Advance-to-checkpoint</td>
+                    <td><span class="badge badge-success badge-soft badge-xs">best</span></td>
+                    <td>Session = one leg of the expedition. Arriving at the dig site is the per-session payoff; a fragment is recovered only when the skill actually masters — the two clocks stay separate and both read naturally.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">6. Escalating gauntlet</td>
+                    <td><span class="badge badge-primary badge-soft badge-xs">strong</span></td>
+                    <td>A fragment is guarded — 5 rising-difficulty problems to claim it. Great for the demo video, but implies every session ends in a fragment, which collides with the mastery clock.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">1. Fixed-goal ramp</td>
+                    <td><span class="badge badge-primary badge-soft badge-xs">strong</span></td>
+                    <td>Generic and safe — "fill the lantern to keep exploring." Works, but adds nothing the fiction wouldn't already give you.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">9. Beat-based scene</td>
+                    <td><span class="badge badge-warning badge-soft badge-xs">costly</span></td>
+                    <td>Fits an explorer story beautifully, but scripted scenes are authored content — exactly the content-pipeline risk the PRD rules out.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">2. Fill-the-container · 7. Set-collection</td>
+                    <td><span class="badge badge-error badge-soft badge-xs">wrong tier</span></td>
+                    <td>These <span class="italic">are</span> the map board — they describe the progress screen across all sessions, not the shape of one sitting. Using them as the session spine duplicates the mastery artifact.</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">4. Themed-round bursts</td>
+                    <td><span class="badge badge-ghost badge-xs">weak</span></td>
+                    <td>Round boundaries compete with the leg/checkpoint rhythm without adding fiction.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="text-xs font-semibold mt-3 mb-1">Modifiers — layer onto whichever spine you pick</p>
+            <ul class="text-xs space-y-1">
+              <li><span class="font-semibold">8. Warm-up + challenge split</span> — this is where spiral review lives. In fiction: "re-check your compass against landmarks you already know" before pushing into new territory. <span class="badge badge-success badge-soft badge-xs">recommended</span></li>
+              <li><span class="font-semibold">5. Adaptive streak-free ramp</span> — not a shape at all; it's the difficulty policy the mastery model already implies. Effectively mandatory. <span class="badge badge-success badge-soft badge-xs">recommended</span></li>
+              <li><span class="font-semibold">10. Generous soft-timer</span> — the wrap-up rule. Guarantees a session never ends mid-question, which Step 8's "wrong answers feel safe" wants anyway. <span class="badge badge-success badge-soft badge-xs">recommended</span></li>
+            </ul>
+
+            <div role="alert" class="alert alert-soft alert-info mt-2 text-xs py-2 items-start">
+              <span><span class="font-semibold">Recommendation:</span> spine <span class="font-semibold">#3 Advance-to-checkpoint</span> + modifiers <span class="font-semibold">#8, #5, #10</span>. That gives three nested clocks: a per-session payoff (reach the dig site), a per-skill payoff (fragment placed), and a domain payoff (map complete → treasure) — so the demo has a visible win at every timescale.</span>
+            </div>
+          </div>
+
+          <div class="mt-3 rounded-box border-2 border-success bg-base-200 p-3 space-y-3">
+            <p class="font-semibold text-success">Final spec — Bridge Builder</p>
+
+            <div>
+              <p class="text-sm font-semibold">Decision — Interaction verb: <span class="badge badge-success badge-soft badge-xs align-middle">decided — ONE verb</span></p>
+              <p class="text-xs mt-1"><span class="font-semibold">Drag a span-piece into the gap.</span> That's the whole verb. There are no answer chips — completing the span <span class="italic">is</span> answering.</p>
+              <div class="rounded-box bg-base-100 p-2 mt-2">
+                <svg viewBox="0 0 420 130" class="w-full h-36">
+                  <rect x="0" y="72" width="70" height="58" fill="var(--color-base-content)" opacity="0.22"/>
+                  <rect x="350" y="72" width="70" height="58" fill="var(--color-base-content)" opacity="0.22"/>
+                  <text x="210" y="18" text-anchor="middle" font-size="16" fill="var(--color-primary)" font-weight="bold">8 + 5</text>
+                  <g stroke="var(--color-base-content)" stroke-opacity="0.28">
+                    <line x1="70" y1="66" x2="70" y2="76"/><line x1="90" y1="66" x2="90" y2="76"/>
+                    <line x1="110" y1="66" x2="110" y2="76"/><line x1="130" y1="66" x2="130" y2="76"/>
+                    <line x1="150" y1="66" x2="150" y2="76"/><line x1="170" y1="66" x2="170" y2="76"/>
+                    <line x1="190" y1="66" x2="190" y2="76"/><line x1="210" y1="66" x2="210" y2="76"/>
+                    <line x1="230" y1="66" x2="230" y2="76"/><line x1="250" y1="66" x2="250" y2="76"/>
+                    <line x1="270" y1="66" x2="270" y2="76"/><line x1="290" y1="66" x2="290" y2="76"/>
+                    <line x1="310" y1="66" x2="310" y2="76"/><line x1="330" y1="66" x2="330" y2="76"/>
+                  </g>
+                  <rect x="70" y="66" width="160" height="7" rx="2" fill="var(--color-primary)"/>
+                  <text x="150" y="90" text-anchor="middle" font-size="10" fill="var(--color-primary)">8 — already spanned</text>
+                  <rect x="230" y="66" width="100" height="7" rx="2" fill="none" stroke="var(--color-success)" stroke-width="2" stroke-dasharray="5 4"/>
+                  <text x="280" y="90" text-anchor="middle" font-size="10" fill="var(--color-success)">you build 5</text>
+                  <circle cx="45" cy="56" r="11" fill="var(--color-primary)"/>
+                  <circle cx="41" cy="53" r="1.8" fill="var(--color-primary-content)"/>
+                  <circle cx="49" cy="53" r="1.8" fill="var(--color-primary-content)"/>
+                  <text x="370" y="112" text-anchor="middle" font-size="10" fill="var(--color-base-content)" opacity="0.55">goal</text>
+                </svg>
+                <p class="text-xs text-base-content/60">The tick marks make the gap a number line. It is the math and the picture at the same time.</p>
+              </div>
+            </div>
+
+            <div>
+              <p class="text-sm font-semibold">The toolbelt — mastered strategies become abilities</p>
+              <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100 mt-1">
+                <table class="table table-xs">
+                  <thead><tr><th>Tool</th><th>Unlocked by</th><th>What it does on 8 + 5</th></tr></thead>
+                  <tbody>
+                    <tr><td class="font-semibold whitespace-nowrap">Stepping stones</td><td>free at start</td><td>Place 1-unit planks one at a time. Always works, always slow — the safety net that's never taken away.</td></tr>
+                    <tr><td class="font-semibold whitespace-nowrap">Mirror span</td><td>Doubles</td><td>Duplicates an existing span exactly. Turns 6+6 into one gesture.</td></tr>
+                    <tr><td class="font-semibold whitespace-nowrap">Mirror ±1</td><td>Near-doubles</td><td>Mirror, then trim or extend by one. Handles 6+7.</td></tr>
+                    <tr class="bg-success/10"><td class="font-semibold whitespace-nowrap">Ten-girder</td><td>Make-10</td><td>Pulls 2 units off the 5 to complete a 10-span, then drops the remaining 3. The strategy performed as a physical action.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="text-xs text-base-content/60 mt-1">Wider gaps make stepping stones impractical, so better tools are <span class="italic">wanted</span>, never forced. Nothing is ever locked behind a paywall of patience.</p>
+            </div>
+
+            <div role="alert" class="alert alert-soft alert-success text-xs py-2 items-start">
+              <span><span class="font-semibold">This fixes the 5-mechanic scope problem.</span> Bridge Builder collapses them into one verb with tool variants: drag-and-combine <span class="italic">is</span> placing a span, number-line hop <span class="italic">is</span> the character walking across, ten-frame fill <span class="italic">is</span> the ten-girder, stack-the-blocks <span class="italic">is</span> the support pier. Tap-the-chip is cut. One interaction to build and polish instead of five — consistent with "one thing done deeply."</span>
+            </div>
+
+            <div>
+              <p class="text-sm font-semibold">Wrong answers teach, and cost nothing</p>
+              <p class="text-xs mt-1">The character walks out and stops <span class="font-semibold">one plank short</span>, right at the visible gap. No buzzer, no red X, nothing removed — the kid sees the size of the miss and adjusts. That's "feedback that teaches" as a physical fact rather than a text explanation.</p>
+            </div>
+
+            <div>
+              <p class="text-sm font-semibold">Decision — Session shape: <span class="badge badge-success badge-soft badge-xs align-middle">decided</span></p>
+              <p class="text-xs mt-1">Spine <span class="font-semibold">Advance-to-checkpoint</span> — a session is one leg of a journey, crossing 3-4 ravines to reach the next camp. Modifiers: warm-up + challenge split (spiral review = re-crossing an easy old ravine to start), adaptive ramp (gap widths follow the mastery model), generous soft-timer (never ends mid-bridge).</p>
+              <p class="text-xs text-base-content/60 mt-1">Three nested clocks: cross a ravine (~30s) → reach camp (per session) → earn a new tool (per skill mastered).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 3 — Theme and fiction</h3>
+            <span class="badge badge-warning badge-soft">reopened — pending Round 3 pick</span>
+          </div>
+          <p class="text-sm text-base-content/70">The meaning-maker: <span class="italic">when a kid masters a skill, what does the world do?</span> (Creature evolves / garden grows / map lights up / constellation completes.) One metaphor, total commitment. Theme serves mechanic — never the reverse.</p>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Choose the world metaphor</li>
+            <li>☐ Define the mastery artifact (the thing that visibly changes/ignites)</li>
+            <li>☐ Name the mascot/companion, if any</li>
+          </ul>
+
+          <div class="mt-3">
+            <p class="font-semibold text-sm">Exploring — 10 world metaphor options</p>
+            <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1.5 mt-1 text-xs">
+              <p><span class="font-semibold">1. Sprouting garden</span> — mastering a skill blooms a flower/tree in your plot; the garden fills in over sessions.</p>
+              <p><span class="font-semibold">2. Growing creature companion</span> <span class="badge badge-warning badge-soft badge-xs align-middle">genre-common</span> — a critter evolves stages per mastered skill; closest to what Prodigy/most competitors already do.</p>
+              <p><span class="font-semibold">3. Constellation / night sky</span> — each mastered skill lights a star, wiring into a constellation as the domain fills in.</p>
+              <p><span class="font-semibold">4. Underwater reef</span> — a coral reef grows more vibrant and populated with sea creatures as skills are mastered.</p>
+              <p><span class="font-semibold">5. Treehouse / tiny village</span> — kid constructs or expands a treehouse/village, adding a room or building per mastered skill.</p>
+              <p><span class="font-semibold">6. Balloon ascent</span> — mastering skills lifts a hot-air balloon through cloud layers toward a summit; progress reads as literal altitude.</p>
+              <p><span class="font-semibold">7. Music box / growing song</span> — each mastered skill adds an instrument to a tune, building a fuller song. Ties naturally into the Step 7 sound pass.</p>
+              <p><span class="font-semibold">8. Storm-to-sunshine map</span> — mastering skills clears clouds off a map region, revealing color and sunshine underneath.</p>
+              <p><span class="font-semibold">9. Mosaic / stained-glass window</span> — each mastered skill fills in one tile of a large image, gradually revealing the whole picture.</p>
+              <p><span class="font-semibold">10. Expedition trail</span> — kid hikes a map from camp to camp, mastering skills to advance and collect badges along the way.</p>
+            </div>
+            <p class="text-xs text-base-content/50 mt-1">CUSTOM_DESIGN_SYSTEM.md's own example list already names creature/garden/map/constellation — #1, #3, #6, #9, and #10 lean furthest from those defaults and from Prodigy's wizard theme.</p>
+          </div>
+
+          <!-- Mosaic narrative deep-dive -->
+          <div class="mt-4 rounded-box border border-primary/40 bg-base-200 p-3">
+            <p class="font-semibold text-sm text-primary">Deep-dive — #9 Mosaic: 5 narrative arcs</p>
+            <p class="text-xs text-base-content/70 mt-1">The shared skeleton: <span class="font-semibold">one mastered skill = one piece placed</span>. Since the Step 1 ladder has 7 nodes, an arc needs a payoff that reads at 7 pieces, not 700.</p>
+
+            <div class="overflow-x-auto mt-2 rounded-box border border-base-content/10 bg-base-100">
+              <table class="table table-xs">
+                <thead>
+                  <tr><th>Arc</th><th>A piece is…</th><th>Completion payoff</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">1. Torn map <span class="badge badge-primary badge-soft badge-xs">yours</span></td>
+                    <td>A fragment of a treasure map, edges burnt</td>
+                    <td>Assembled map reveals the dig site — final scene opens the chest</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">2. Star chart</td>
+                    <td>One star pinned to a dark sky chart</td>
+                    <td>Completed constellation "wakes" and the sky-creature it traces animates off the chart</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">3. Lighthouse window</td>
+                    <td>One restored pane of a cracked stained-glass lamp</td>
+                    <td>Whole window lights; the beam sweeps out and a ship finds harbor</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">4. Faded mural</td>
+                    <td>One panel of a town mural restored from grey to color</td>
+                    <td>Color floods the whole wall; the painted townsfolk start moving</td>
+                  </tr>
+                  <tr>
+                    <td class="font-semibold whitespace-nowrap">5. Cracked relic</td>
+                    <td>One shard fitted back into a broken artifact</td>
+                    <td>Relic seals, hums, and opens — revealing the next region</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div role="alert" class="alert alert-soft alert-warning mt-2 text-xs py-2 items-start">
+              <span><span class="font-semibold">Design tension this surfaces —</span> your stance says mastery is a <span class="italic">living state</span> (spiral review can demote a skill), but a collected-pieces fiction implies pieces are permanent. If a demotion literally removes a map fragment the kid earned, that's a harsh fail state and breaks Step 8's "wrong answers feel safe."<br><span class="font-semibold">Suggested resolution:</span> pieces are never taken away — a demoted skill's piece <span class="italic">dims / loses its shine</span> and the next correct answer re-brightens it. Mastery stays living, the artifact never regresses.</span>
+            </div>
+
+            <div role="alert" class="alert alert-soft alert-info mt-2 text-xs py-2 items-start">
+              <span><span class="font-semibold">Demo-video consideration —</span> a single 7-piece mosaic only pays off after mastering the entire ladder, which won't happen inside a 2-3 min demo. Consider <span class="font-semibold">one small artifact per skill node</span> (7 small mosaics, ~4-6 pieces each) that then slot into one master piece — so a completion beat is reachable in the first session, and the big payoff still exists for the interview narrative.</span>
+            </div>
+          </div>
+
+          <div class="mt-3 rounded-box border-2 border-success bg-base-200 p-3 space-y-3">
+            <p class="font-semibold text-success">Final spec — Bridge Builder</p>
+
+            <div>
+              <p class="text-sm font-semibold">Decision — Fiction: <span class="badge badge-success badge-soft badge-xs align-middle">decided</span></p>
+              <p class="text-xs mt-1">A wandering <span class="font-semibold">bridge builder</span> crossing a landscape of ravines. You aren't collecting treasure — you're getting somewhere, and each valley is wider than the last. The world is quiet and warm: cliffs, rope, timber, weather.</p>
+            </div>
+
+            <div>
+              <p class="text-sm font-semibold">Decision — Mastery artifact: <span class="badge badge-success badge-soft badge-xs align-middle">decided</span> the <span class="font-semibold">toolbelt</span></p>
+              <p class="text-xs mt-1">Mastering a strategy adds a tool you can <span class="italic">use</span>, not a token you look at. The belt is always visible along one edge — it's simultaneously the progress display and the control panel, which is the whole point of Direction B.</p>
+              <p class="text-xs mt-1"><span class="font-semibold">Secondary artifact, free of charge:</span> the bridges you build stay built. Zooming out shows the route you've crossed — a progress view that's a <span class="italic">byproduct of play</span>, not a separate collectible screen to design.</p>
+            </div>
+
+            <div>
+              <p class="text-sm font-semibold">How demotion reads in fiction <span class="badge badge-ghost badge-xs align-middle">carried over from the fragment-dimming fix</span></p>
+              <p class="text-xs mt-1">Tools are <span class="font-semibold">never removed</span>. A demoted strategy's tool shows a small <span class="italic">worn / needs-a-tune-up</span> state, and the game routes problems its way to re-sharpen it. Mastery stays a living state, and the kid never loses something they earned — satisfying Step 8's "wrong answers feel safe."</p>
+            </div>
+
+            <div>
+              <p class="text-sm font-semibold">Mascot <span class="badge badge-warning badge-soft badge-xs align-middle">recommend: none</span></p>
+              <p class="text-xs mt-1">The walking character already carries the emotional feedback (hesitating at a gap, celebrating a crossing). Adding a separate advice-giving companion is a build cost and a "genre-default" tell. Recommend cutting it — say so if you'd rather have one.</p>
+            </div>
+
+            <div role="alert" class="alert alert-soft alert-info text-xs py-2 items-start">
+              <span><span class="font-semibold">Demo pacing is solved by construction.</span> The old treasure-map plan needed all 7 fragments before anything paid off. Here every ravine crossing is a payoff (~30s), so a demo video shows a full loop immediately — and "watch me clear a gap I couldn't cross before I earned the ten-girder" is a 60-second story.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 4 — Structure and scope</h3>
+            <span class="badge badge-warning badge-soft">reopened — structure follows the pick</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Choose structure: single screen / linear level map / small hub (<span class="font-semibold">not</span> open world — 2.5 days)</li>
+            <li>☐ Define first-run experience (60 seconds, no login, no reading required)</li>
+            <li>☐ Define what a returning kid sees</li>
+          </ul>
+
+          <div class="mt-3 rounded-box border border-primary/40 bg-base-200 p-3">
+            <p class="font-semibold text-sm text-primary">What the three structures actually mean</p>
+            <p class="text-xs text-base-content/70 mt-1">Structure = <span class="font-semibold">how many distinct places the app has, and how the kid moves between them.</span> Boxes below are screens; arrows are navigation.</p>
+
+            <div class="grid sm:grid-cols-3 gap-3 mt-3">
+              <div class="rounded-box border-2 border-success bg-base-100 p-2">
+                <p class="font-semibold text-xs">Single screen</p>
+                <svg viewBox="0 0 160 100" class="w-full h-24 mt-1">
+                  <rect x="20" y="15" width="120" height="70" rx="8" fill="none" stroke="var(--color-success)" stroke-width="3"/>
+                  <text x="80" y="42" text-anchor="middle" font-size="11" fill="var(--color-base-content)" opacity="0.75">map board</text>
+                  <text x="80" y="60" text-anchor="middle" font-size="11" fill="var(--color-base-content)" opacity="0.75">+ problem</text>
+                  <circle cx="140" cy="15" r="7" fill="var(--color-success)" opacity="0.4"/>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">One place. Play and progress share a view; the session-end beat is an overlay, not a destination. Zero navigation for the kid to learn.</p>
+              </div>
+
+              <div class="rounded-box border border-base-content/20 bg-base-100 p-2">
+                <p class="font-semibold text-xs">Linear level map</p>
+                <svg viewBox="0 0 160 100" class="w-full h-24 mt-1">
+                  <rect x="8" y="10" width="60" height="34" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                  <text x="38" y="31" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.7">level map</text>
+                  <rect x="92" y="10" width="60" height="34" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                  <text x="122" y="31" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.7">play</text>
+                  <path d="M68 24 h18" stroke="var(--color-base-content)" stroke-opacity="0.6" stroke-width="2"/>
+                  <polygon points="86,20 94,24 86,28" fill="var(--color-base-content)" opacity="0.6"/>
+                  <path d="M122 44 v14 h-84 v-14" stroke="var(--color-base-content)" stroke-opacity="0.6" stroke-width="2" fill="none"/>
+                  <polygon points="34,48 38,40 42,48" fill="var(--color-base-content)" opacity="0.6"/>
+                  <circle cx="30" cy="80" r="6" fill="var(--color-base-content)" opacity="0.5"/>
+                  <line x1="36" y1="80" x2="54" y2="80" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-width="2"/>
+                  <circle cx="60" cy="80" r="6" fill="var(--color-base-content)" opacity="0.5"/>
+                  <line x1="66" y1="80" x2="84" y2="80" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-width="2"/>
+                  <circle cx="90" cy="80" r="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-width="2"/>
+                  <line x1="96" y1="80" x2="114" y2="80" stroke="var(--color-base-content)" stroke-opacity="0.25" stroke-width="2"/>
+                  <circle cx="120" cy="80" r="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.25" stroke-width="2"/>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">Two places, fixed order. A path of level nodes; tap the next unlocked one, play it, return. The Candy Crush shape.</p>
+              </div>
+
+              <div class="rounded-box border border-base-content/20 bg-base-100 p-2">
+                <p class="font-semibold text-xs">Small hub</p>
+                <svg viewBox="0 0 160 100" class="w-full h-24 mt-1">
+                  <rect x="55" y="8" width="50" height="26" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                  <text x="80" y="25" text-anchor="middle" font-size="9" fill="var(--color-base-content)" opacity="0.7">hub</text>
+                  <path d="M66 34 l-32 24" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                  <path d="M80 34 v22" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                  <path d="M94 34 l32 24" stroke="var(--color-base-content)" stroke-opacity="0.5" stroke-width="2"/>
+                  <rect x="6" y="60" width="50" height="26" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-width="2"/>
+                  <text x="31" y="77" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.6">play</text>
+                  <rect x="57" y="60" width="46" height="26" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-width="2"/>
+                  <text x="80" y="77" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.6">map</text>
+                  <rect x="104" y="60" width="50" height="26" rx="6" fill="none" stroke="var(--color-base-content)" stroke-opacity="0.4" stroke-width="2"/>
+                  <text x="129" y="77" text-anchor="middle" font-size="8" fill="var(--color-base-content)" opacity="0.6">extras</text>
+                </svg>
+                <p class="text-xs mt-1 text-base-content/70">A home base with 2-3 destinations the kid chooses between in any order. Most freedom, most screens to design and build.</p>
+              </div>
+            </div>
+
+            <div role="alert" class="alert alert-soft alert-warning mt-3 text-xs py-2 items-start">
+              <span><span class="font-semibold">Why not the linear level map:</span> it adds a level-select screen whose only job is navigation. In Bridge Builder the landscape already <span class="italic">is</span> the level sequence — you walk to the next ravine. A separate map screen would be furniture duplicating something the world does for free.</span>
+            </div>
+          </div>
+
+          <div class="mt-3 rounded-box border-2 border-success bg-base-200 p-3 space-y-2">
+            <p class="font-semibold text-success">Final spec — Bridge Builder</p>
+            <p class="text-sm"><span class="font-semibold">Decision — Structure:</span> <span class="badge badge-success badge-soft badge-xs align-middle">decided</span> <span class="font-semibold">Single screen.</span> The ravine fills the view, the toolbelt runs along one edge, and the character walks in from the left. Crossing scrolls to the next ravine — no navigation, no menus, no screen the kid has to learn.</p>
+            <p class="text-xs">Everything else is an <span class="font-semibold">overlay on that one screen</span>: the new-tool moment, the camp/session-end beat, and the zoomed-out route view. Build cost is one screen plus three overlays instead of the PRD's three separate screens — the saved hours go into Step 7 juice, which is where the design system actually shows.</p>
+
+            <div>
+              <p class="text-sm font-semibold mt-1">First-run experience <span class="badge badge-success badge-soft badge-xs align-middle">60s, no reading</span></p>
+              <p class="text-xs mt-1">Cold open on a <span class="font-semibold">tiny gap, 2 units wide</span>, character already standing at the edge, one stepping-stone plank glowing gently in the belt. No title screen, no tutorial text, no name entry. The kid drags the obvious thing, the character walks across, and they've understood the entire game in about eight seconds. Name picker (if any) comes <span class="italic">after</span> the first successful crossing, never before.</p>
+            </div>
+
+            <div>
+              <p class="text-sm font-semibold">What a returning kid sees</p>
+              <p class="text-xs mt-1">The character standing at the next uncrossed ravine, with the route they already built visible behind them and their earned tools in the belt. Resume is instant and the progress is legible without reading a word.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 5 — UX skeleton</h3>
+            <span class="badge badge-ghost">not started</span>
+          </div>
+          <p class="text-sm text-base-content/70">Greybox the three screens with zero art — boxes and placeholder text. If the flow doesn't work in grey, no aesthetic saves it.</p>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Play screen wireframe</li>
+            <li>☐ Progress screen wireframe</li>
+            <li>☐ Session-end screen wireframe</li>
+          </ul>
+          <div class="mt-3 rounded-box bg-base-200 p-3 text-sm">
+            <p><span class="font-semibold">Decision:</span> <span class="text-base-content/40">— (link or screenshot of greyboxes)</span></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 6 — Art direction and design system</h3>
+            <span class="badge badge-ghost">not started</span>
+          </div>
+          <p class="text-sm text-base-content/70">Now the fiction tells us whether the parked candidate fits.</p>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Confirm or replace <span class="font-semibold">Paperlight</span> (CUSTOM_DESIGN_SYSTEM_OPTION1.md) against the chosen fiction</li>
+            <li>☐ Finalize tokens: palette, type, shape language, shadow/press rules (CUSTOM_DESIGN_SYSTEM.md process)</li>
+            <li>☐ Ratify the glow budget (or equivalent signature-effect rule)</li>
+            <li>☐ Build the component set: button, card, answer chip, progress artifact, mascot</li>
+          </ul>
+          <div class="mt-3 rounded-box bg-base-200 p-3 text-sm">
+            <p><span class="font-semibold">Decision — Direction:</span> <span class="text-base-content/40">—</span></p>
+          </div>
+          <div role="alert" class="alert alert-soft alert-warning mt-2 text-xs py-2">
+            <span>Gated on Step 3 — do not adopt Paperlight until the fiction is chosen.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 7 -->
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 7 — Juice</h3>
+            <span class="badge badge-ghost">not started</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Squash-and-stretch on every interaction; one easing family</li>
+            <li>☐ Mastery moment (glow/celebration beat)</li>
+            <li>☐ Sound pass (tap, correct, mastery)</li>
+            <li>☐ Session-end beat</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Step 8 -->
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 8 — Kid-lens validation</h3>
+            <span class="badge badge-ghost">not started</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Usable by a 6-year-old without reading (audio/icon support)</li>
+            <li>☐ Touch targets ≥ 64px on iPad</li>
+            <li>☐ Wrong answers feel safe (no harsh fail states)</li>
+            <li>☐ Squint test vs. a shadcn template — would a stranger see a designer's opinion?</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Timeline -->
+    <section class="card card-border bg-base-200">
+      <div class="card-body">
+        <h2 class="card-title">Suggested timeline against Wednesday</h2>
+        <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100 mt-2">
+          <table class="table">
+            <thead>
+              <tr><th>When</th><th>Target</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="font-semibold whitespace-nowrap">Monday night</td><td>Steps 1–3 decided, Step 4 sketched</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Tuesday AM</td><td>Steps 4–5 done fast, Step 6 confirmed → build all day</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Tuesday PM</td><td>Core loop playable end-to-end, deployed</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Wednesday</td><td>Step 7 polish, Step 8 validation, README + demo video + portal submission</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>

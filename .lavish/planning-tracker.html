@@ -1,0 +1,312 @@
+<title>Isle Multiply — Design Process Tracker</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/daisyui.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daisyui@5.5.19/themes.css">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.2.4/dist/index.global.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  .table :where(td) { color: var(--color-base-content); }
+  :where(.grid, .flex) > * { min-width: 0; }
+  :where(p, h1, h2, h3, h4, h5, h6, li, dd, blockquote, figcaption, td, th, .badge, .label) { overflow-wrap: anywhere; }
+  :where(img, svg, video, canvas, iframe) { max-width: 100%; height: auto; }
+</style>
+
+<div data-theme="luxury" class="min-h-screen bg-base-100 text-base-content">
+  <main class="mx-auto max-w-6xl p-6 lg:p-10 space-y-10">
+
+    <!-- Header -->
+    <header class="space-y-4">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p class="text-xs uppercase tracking-widest text-primary font-semibold">Gauntlet Week 4 — Nerdy Hiring Partner Project</p>
+          <h1 class="text-4xl font-bold mt-1">Isle Multiply</h1>
+          <p class="text-base-content/60 mt-1">A trade-route restoration adventure teaching <span class="font-semibold text-base-content">multiplicative reasoning, grades 4-5</span>. Design tracker — Steps 1-4 decided; Step 5 next.</p>
+        </div>
+        <div class="flex gap-3">
+          <div class="stat bg-base-200 rounded-box px-5 py-3 w-auto">
+            <div class="stat-title text-xs">Interview-ready</div>
+            <div class="stat-value text-lg text-warning">Wed eve</div>
+            <div class="stat-desc">Nerdy on-site Thu/Fri</div>
+          </div>
+          <div class="stat bg-base-200 rounded-box px-5 py-3 w-auto">
+            <div class="stat-title text-xs">Final submission</div>
+            <div class="stat-value text-lg text-error">Sunday</div>
+            <div class="stat-desc">GitLab + link + demo</div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="steps steps-vertical sm:steps-horizontal w-full text-xs">
+        <li class="step step-primary">1. Learning</li>
+        <li class="step step-primary">2. Core loop</li>
+        <li class="step step-primary">3. Fiction</li>
+        <li class="step step-primary">4. Structure</li>
+        <li class="step step-primary">5. UX skeleton</li>
+        <li class="step">6. Art direction</li>
+        <li class="step">7. Juice</li>
+        <li class="step">8. Kid-lens QA</li>
+      </ul>
+    </header>
+
+    <!-- GAME OVERVIEW -->
+    <section class="card card-border bg-base-100 border-2 border-success">
+      <div class="card-body">
+        <h2 class="card-title text-success">Game overview</h2>
+        <p class="text-sm text-base-content/70"><span class="font-semibold">Elevator pitch:</span> After the Great Storm, the archipelago's trade route went quiet. You're a new courier captain, restoring it island by island — and every island teaches its trade through a different minigame that <span class="italic">is</span> one multiplication strategy. Master the strategy, wake the island, take its tool, sail on. The map is your progress; the tools are your power; the fog is your curiosity.</p>
+
+        <div class="grid lg:grid-cols-3 gap-2 mt-3">
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs text-success uppercase tracking-wide">Act 1 — arrival</p>
+            <p class="text-xs mt-1 text-base-content/80">Cold open mid-sail. The parrot hands you a first tiny order (2 crates of 3). You deliver it, the harbor's first lamp flickers on, and a letter washes up: another island needs help. No title screen, no tutorial, no login.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs text-success uppercase tracking-wide">Act 2 — the route</p>
+            <p class="text-xs mt-1 text-base-content/80">Island by island: help with the local trade (the minigame), wake the island (lights, music, harbor traffic — the mastery celebration), earn its signature tool, and watch the next silhouette appear through thinning fog. Old islands stay lit and keep animating — your wake is a glowing trail.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs text-success uppercase tracking-wide">Act 3 — the payoff</p>
+            <p class="text-xs mt-1 text-base-content/80">The route complete: every island lit, boats trading between them on their own, your full tool rack on display. The fogged final island (the area model) stays visible as the sequel hook.</p>
+          </div>
+        </div>
+
+        <p class="font-semibold text-sm mt-4">The skill ladder — what each skill is and why it's taught <span class="badge badge-ghost badge-sm">pedagogy for grown-ups</span></p>
+        <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100 mt-1">
+          <table class="table table-xs">
+            <thead><tr><th>#</th><th>Skill</th><th>What it actually is</th><th>Why it's on the ladder</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td class="font-semibold whitespace-nowrap">Equal groups</td><td>"3 × 4" understood as <span class="italic">3 bags of 4 things</span> — multiplication defined as repeated grouping, not a symbol.</td><td>The foundation. Kids who skip this see × as arbitrary and try to memorize 100 facts blind.</td></tr>
+              <tr><td>2</td><td class="font-semibold whitespace-nowrap">Arrays</td><td>The same groups arranged in a grid: 3 rows of 4.</td><td>Rotate the grid 90° and 3×4 <span class="italic">becomes</span> 4×3 before anyone states a rule. Seed of the area model.</td></tr>
+              <tr><td>3</td><td class="font-semibold whitespace-nowrap">Skip counting</td><td>Counting in jumps: 5, 10, 15, 20… (×2, ×5, ×10 tables).</td><td>These tables have audible patterns, becoming <span class="font-semibold">anchor facts</span> — landmarks harder facts are derived from, not memorized.</td></tr>
+              <tr><td>4</td><td class="font-semibold whitespace-nowrap">Square facts</td><td>4×4, 6×6, 7×7…</td><td>Unusually memorable (symmetry) — more anchors.</td></tr>
+              <tr><td>5</td><td class="font-semibold whitespace-nowrap">The Mirror</td><td>a×b = b×a, always (commutativity).</td><td>Cuts the fact table nearly in half. 7×2 looks scary; 2×7 is skip counting you already own.</td></tr>
+              <tr class="bg-success/10"><td>6</td><td class="font-semibold whitespace-nowrap">The Split</td><td>7×8 = (7×5) + (7×3) — break a hard fact into two anchor facts (distributive property).</td><td><span class="font-semibold">The keystone.</span> Makes every unmemorized fact derivable, and it's literally how multi-digit multiplication works later (23×4 = 20×4 + 3×4).</td></tr>
+              <tr><td>7</td><td class="font-semibold whitespace-nowrap">Division, backwards</td><td>24 ÷ 6 asked as "6 × ? = 24" (missing factor).</td><td>Zero new facts to learn — division is multiplication read in reverse.</td></tr>
+              <tr><td>8</td><td class="font-semibold whitespace-nowrap">Area model <span class="badge badge-ghost badge-xs">stretch</span></td><td>23×4 drawn as a rectangle cut into 20×4 and 3×4.</td><td>The grades 4-5 core standard; the payoff of arrays + Split combined. The fogged final island.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-base-content/60 mt-1">Graph shape: 1→2→{3,4} → 5 → 6 → 7; {2,6}→8. Prerequisite drop-back has real branches to walk down.</p>
+
+        <p class="font-semibold text-sm mt-4">The islands — each mechanic IS its skill</p>
+        <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100 mt-1">
+          <table class="table table-xs">
+            <thead><tr><th>Island</th><th>Teaches</th><th>The verb — what the kid does</th><th>Tool earned</th></tr></thead>
+            <tbody>
+              <tr><td class="font-semibold whitespace-nowrap">Harbor of Groups</td><td>Equal groups + arrays</td><td>Drag loose cargo into equal crates; arrange crates into dock rows. "3 crates of 4" is seen, then priced as 3×4.</td><td><span class="font-semibold">Crate-Grid</span> — snaps any quantity into an array view</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Rhythm Reef</td><td>Skip counting</td><td>Hop dock posts to a drumbeat, landing in 2s/5s/10s — the beat is the times table.</td><td><span class="font-semibold">Skip-Drum</span> — counts any row in jumps</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Splitwood Mills</td><td>The Split (+ Mirror, Squares)</td><td>Saw a too-big order (7×8) into two easy sub-orders (7×5 + 7×3), solve each with anchors, join them.</td><td><span class="font-semibold">The Splitter</span>; <span class="font-semibold">Mirror</span> earned mid-island</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Fairshare Cove</td><td>Division as missing factor</td><td>Deal a shipment equally among waiting customers — filling the rows answers "6 × ? = 24".</td><td><span class="font-semibold">Back-Spyglass</span> — flips ÷ into ×</td></tr>
+              <tr class="opacity-60"><td class="font-semibold whitespace-nowrap">Fogged island</td><td>Area model</td><td><span class="italic">(stretch)</span> Build warehouse floors as rectangles split into tens and ones.</td><td>—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-2 mt-4">
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs uppercase tracking-wide">Four nested loops</p>
+            <ul class="text-xs mt-1 space-y-0.5 text-base-content/80">
+              <li><span class="font-semibold">~30s:</span> one delivery (one problem, one payoff)</li>
+              <li><span class="font-semibold">~4 min:</span> one leg of the route → arrive at harbor (session end)</li>
+              <li><span class="font-semibold">Per skill:</span> island wakes + tool earned (the mastery celebration)</li>
+              <li><span class="font-semibold">The game:</span> the route restored, map fully lit</li>
+            </ul>
+          </div>
+          <div class="rounded-box bg-base-200 p-3">
+            <p class="font-semibold text-xs uppercase tracking-wide">Engine (under everything)</p>
+            <ul class="text-xs mt-1 space-y-0.5 text-base-content/80">
+              <li>Mastered = 4 of last 5 at tier + one spaced re-check</li>
+              <li>Struggle → drop-back down the skill graph, in fiction ("supplies from an earlier island")</li>
+              <li>Spiral review = warm-up cargo checks from old islands; demotion = a tool showing "worn," never removed</li>
+              <li>Wrong answer = shipment visibly short; customer waits; nothing lost</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUN PRIMER -->
+    <section class="card card-border bg-base-100">
+      <div class="card-body">
+        <h2 class="card-title">What makes it fun — the six hooks</h2>
+        <p class="text-sm text-base-content/70">Game-design fundamentals, plainly. The design leans on all six, and they're what Step 7 "juice" is really about.</p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-2">
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">1. Everything responds</p>
+            <p class="text-xs text-base-content/70 mt-0.5">Nothing is ever inert. Tap a crate → it squashes, tilts, thunks. This single habit separates "a website with math on it" from "a game."</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">2. Anticipation → payoff</p>
+            <p class="text-xs text-base-content/70 mt-0.5">A beat of tension before every reward — the pause as the shipment is tallied before the customer beams. Instant rewards feel cheap.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">3. Earned power</p>
+            <p class="text-xs text-base-content/70 mt-0.5">The best reward is a new <span class="italic">ability</span>, not a decoration. The tool rack is this hook, structurally.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">4. Always a visible next goal</p>
+            <p class="text-xs text-base-content/70 mt-0.5">The fogged silhouette on the chart. The kid never wonders what's next — they wonder what's <span class="italic">there</span>.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">5. Failure is safe and informative</p>
+            <p class="text-xs text-base-content/70 mt-0.5">A short shipment shows exactly how short — the miss size is visible. Nothing is taken away; the customer waits.</p>
+          </div>
+          <div class="rounded-box bg-base-200 p-2">
+            <p class="font-semibold text-xs">6. Small surprises</p>
+            <p class="text-xs text-base-content/70 mt-0.5">One unexpected thing per session — a whale surfacing on the sail, a customer with a strange order. Cheap to build, huge for aliveness.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Steps detail -->
+    <section class="space-y-4">
+      <h2 class="text-2xl font-bold">The 8 steps</h2>
+
+      <div class="card card-border bg-base-100">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 1 — Learning design</h3>
+            <span class="badge badge-success badge-soft">decided</span>
+          </div>
+          <div class="mt-2 rounded-box bg-base-200 p-3 text-sm space-y-1">
+            <p><span class="font-semibold">Domain/band:</span> Multiplicative reasoning, grades 4-5, with prerequisite drop-back reaching into grade-3 skills. Pivoted from K-2 addition because 4th-5th graders read fluently — unlocking story-driven progression — and many never truly mastered their facts, which makes drop-back a feature.</p>
+            <p><span class="font-semibold">Skill graph:</span> the 8-node ladder in the overview above.</p>
+            <p><span class="font-semibold">Mastery rule:</span> 4 of the last 5 correct at the current tier, confirmed by one spaced re-check in a later session. In spiral review, 2 misses demotes one tier.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-border bg-base-100">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 2 — Core loop and mechanics</h3>
+            <span class="badge badge-success badge-soft">decided</span>
+          </div>
+          <div class="mt-2 rounded-box bg-base-200 p-3 text-sm space-y-1">
+            <p><span class="font-semibold">Mechanic-per-island</span> (the variety principle): each island's minigame is its skill, so mastering new skills visibly changes the game — session 10 ≠ session 1 by construction. Islands and verbs in the overview table above.</p>
+            <p><span class="font-semibold">Session shape:</span> a <span class="font-semibold">delivery run</span> — one leg of the route, 3-4 stops, ends at the next harbor. Warm-up split (2-3 spiral-review problems as "checking cargo from earlier islands"), adaptive ramp, generous soft-timer (never ends mid-delivery).</p>
+            <p><span class="font-semibold">Wrong answers:</span> the shipment visibly comes up short or spills — the gap IS the feedback. Nothing lost; the customer waits.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-border bg-base-100">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 3 — Theme and fiction</h3>
+            <span class="badge badge-success badge-soft">decided</span>
+          </div>
+          <div class="mt-2 rounded-box bg-base-200 p-3 text-sm space-y-1">
+            <p><span class="font-semibold">Fiction:</span> the quiet trade route — the three-act arc in the overview above. Companion: a parrot first mate (name TBD with the game's name).</p>
+            <p><span class="font-semibold">Mastery artifacts:</span> the <span class="font-semibold">tool rack</span> (strategies as abilities; a demoted skill's tool shows "worn," never removed) and the <span class="font-semibold">waking map</span> (mastered islands stay lit and animating).</p>
+            <p><span class="font-semibold">Text rules:</span> story arrives as short letters and speech bubbles — under ~25 words each, always optional to the mechanics, no walls of text.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-border bg-base-100">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 4 — Structure and scope</h3>
+            <span class="badge badge-success badge-soft">decided</span>
+          </div>
+          <div class="mt-2 rounded-box bg-base-200 p-3 text-sm space-y-1">
+            <p><span class="font-semibold">Structure:</span> two places — the <span class="font-semibold">World Map</span> (the boat's chart; diegetic, and it IS the progress display) and the <span class="font-semibold">Island play screen</span> (single screen per island, own mechanic; overlays for tool-earned, island-waking, session-end).</p>
+            <p><span class="font-semibold">First run:</span> cold open mid-sail — first tiny order (2 crates of 3), no title screen, no login, no tutorial text. Name picker after the first delivery.</p>
+            <p><span class="font-semibold">Returning kid:</span> the chart, their lit islands animating, the boat bobbing at the next stop, tools on the rack.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 5 — UX skeleton</h3>
+            <span class="badge badge-success badge-soft">decided</span>
+          </div>
+          <div class="mt-2 rounded-box bg-base-200 p-3 text-sm">
+            <p><span class="font-semibold">Decision:</span> greyboxes in <span class="font-mono text-xs">.lavish/greyboxes.html</span> — 7 panels: shared island shell, the four play-area variants (multiplication-themed), the Chart (map = progress = level select), and Harbor Arrival (growth meters, letter tease, first-class "done for today"). Frame: one 16:10 landscape stage, scale-to-fit, portrait gets a rotate prompt. Signed off 7/27.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 6 — Art direction and design system</h3>
+            <span class="badge badge-ghost">not started</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Confirm or replace <span class="font-semibold">Paperlight</span> (CUSTOM_DESIGN_SYSTEM_OPTION1.md) against the island world — its "one painterly glow reserved for mastery moments" maps naturally onto island-waking</li>
+            <li>☐ Finalize tokens: palette, type, shape language, shadow/press rules (CUSTOM_DESIGN_SYSTEM.md process)</li>
+            <li>☐ Ratify the glow budget (island-waking = the glow moment?)</li>
+            <li>☐ Build the component set: button, card, cargo/crate pieces, map, parrot</li>
+          </ul>
+          <div class="mt-3 rounded-box bg-base-200 p-3 text-sm">
+            <p><span class="font-semibold">Decision — Direction:</span> <span class="text-base-content/40">—</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 7 — Juice</h3>
+            <span class="badge badge-ghost">not started</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Squash-and-stretch on every interaction; one easing family</li>
+            <li>☐ Mastery moment (island waking — the celebration beat)</li>
+            <li>☐ Sound pass (drag, correct, island-wake; Rhythm Reef needs its drumbeat)</li>
+            <li>☐ Session-end beat (harbor arrival)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card card-border bg-base-100 opacity-90">
+        <div class="card-body">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <h3 class="card-title">Step 8 — Kid-lens validation <span class="text-base-content/50 font-normal text-base">(a 9-11 lens now)</span></h3>
+            <span class="badge badge-ghost">not started</span>
+          </div>
+          <ul class="mt-2 space-y-1 text-sm">
+            <li>☐ Usable without adult help; text short and optional</li>
+            <li>☐ Touch targets ≥ 64px on iPad (kept — good touch design regardless of age)</li>
+            <li>☐ Wrong answers feel safe (short shipment, patient customer — no harsh fail states)</li>
+            <li>☐ Squint test vs. a shadcn template — would a stranger see a designer's opinion?</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Remaining decisions + timeline -->
+    <section class="card card-border bg-base-200">
+      <div class="card-body">
+        <h2 class="card-title">Remaining decisions, in order</h2>
+        <ol class="list-decimal list-inside space-y-1 mt-1 text-sm">
+          <li><span class="font-semibold">Step 5 greyboxes</span> — island play shell, chart screen, harbor arrival (the UX mock doubles as this)</li>
+          <li><span class="font-semibold">Step 6 art direction</span> — Paperlight vs. the island world</li>
+          <li><span class="font-semibold">Names</span> — game: <span class="font-semibold text-success">Isle Multiply ✓</span> · parrot + final island names TBD (candidate: "Skip" — he skip-counts)</li>
+          <li><span class="font-semibold">V1 island count</span> — 4 + a fogged 5th; build the stretch area-model island only if Tuesday goes well</li>
+          <li><span class="font-semibold">Voice-over</span> — no longer required (readers); nice-to-have only</li>
+        </ol>
+
+        <h2 class="card-title mt-4">Timeline against Wednesday</h2>
+        <div class="overflow-x-auto rounded-box border border-base-content/10 bg-base-100 mt-2">
+          <table class="table">
+            <thead>
+              <tr><th>When</th><th>Target</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="font-semibold whitespace-nowrap">Monday night</td><td>Steps 1-4 decided ✓ · Step 5 greyboxes sketched</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Tuesday AM</td><td>Steps 5-6 done fast → build all day (shared shell + Harbor of Groups first, then Rhythm Reef)</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Tuesday PM</td><td>2 islands playable end-to-end with map + mastery engine, deployed</td></tr>
+              <tr><td class="font-semibold whitespace-nowrap">Wednesday</td><td>Islands 3-4, Step 7 juice, Step 8 validation, README + demo video + portal submission</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="text-xs text-base-content/50 mt-3">Design history — the superseded directions (K-2 addition, treasure map, Bridge Builder, three package rounds) and the reasoning for rejecting them — is archived in <span class="font-mono">.lavish/planning-history.html</span>. The "why nots" are interview material.</p>
+      </div>
+    </section>
+
+  </main>
+</div>

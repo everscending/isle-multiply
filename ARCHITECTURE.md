@@ -391,17 +391,39 @@ interface Save { playerName: string; progress: Progress; visited: string[] }
 
 ```mermaid
 flowchart LR
-  SVG["assets/svg/*.svg<br/>(hand-authored art sources)"] -->|"npm run assets<br/>sharp rasterize"| PNG["public/img/*.png + @2x"]
+  PNG["public/img/*.png + @2x<br/>committed, source of truth"]
+  SVG["assets/svg/*.svg<br/>placeholder vectors"] -.->|"npm run assets (opt-in)"| PNG
+  EXT["external art tools"] -.->|"drop in + git add"| PNG
   SRC["src/**"] -->|"tsc -b && vite build"| DIST["dist/"]
-  PNG --> DIST
+  PNG -->|"vite copies public/ verbatim"| DIST
   DIST -->|"serve -s dist"| RAIL["Railway"]
 ```
 
-- `npm run assets` rasterizes every SVG in `assets/svg/` to 1x + 2x PNGs via
-  sharp, reading the export width from each file's `viewBox`. It's wired as
-  `prebuild`, so a deploy can never ship stale art. Art sources stay as SVG
-  (editable, diffable); the browser gets PNGs (no runtime SVG parse cost, and
-  retina handled explicitly).
+Solid edges are the automatic build path; dotted edges are manual authoring
+steps that a human triggers.
+
+**`public/img/` is committed, and is the source of truth for shipped art.**
+Final artwork arrives from outside the repo — image generators, or an
+illustrator — so the build must not manufacture it. Anything dropped into
+`public/img/` is served as-is by dev, build, and deploy.
+
+- **Asset generation is deliberately unhooked from `dev` and `build`.** An
+  earlier revision wired the rasterizer as `predev`/`prebuild` so a deploy could
+  never ship stale art. That inverted once real artwork entered the picture: a
+  pipeline that regenerates on every dev start and every deploy would silently
+  overwrite a dropped-in PNG with the placeholder vector it replaced. Losing
+  authored art to a build step is a far worse failure than shipping a stale
+  asset, so the hooks are gone.
+- `npm run assets` survives as an **opt-in authoring helper**. It rasterizes
+  `assets/svg/*.svg` to 1x + 2x PNGs via sharp, reading each export width from
+  the file's `viewBox`, and skips any source whose outputs are already newer.
+  It only ever writes filenames that have a matching SVG source.
+- **Retirement convention.** Because the helper owns any name with a live SVG,
+  replacing a placeholder means moving that SVG to `assets/svg/_retired/`. The
+  vector stays in git history; the helper stops claiming the filename.
+- **Consequence worth stating plainly:** Railway builds from the repo, so art
+  ships only if it is committed. Uncommitted files look correct locally and are
+  missing in production.
 - `npm run build` = `tsc -b` then `vite build`. The type check is part of the
   build, so a type error fails the deploy rather than shipping.
 - Production serves the built SPA with `serve -s dist` on Railway. Any static
@@ -531,6 +553,11 @@ world, sound.
   repo, and it should have unit tests covering each transition in §5.2 before
   any of the rules get tuned. This is the first thing I'd add.
 - The one-way dependency rule (§3) is convention, not a lint rule.
+- **Binary art is committed to git** (§9). That is the right call for a project
+  whose artwork originates outside the repo, but it does mean PNGs land in
+  history and diffs are opaque. At a team's scale this wants Git LFS or an asset
+  CDN with content-hashed names; at this project's scale (a few dozen small
+  files) it is not worth the setup cost.
 - `nextSkill` and `generateProblem` call `Math.random()` directly; injecting a
   seeded RNG would make sessions reproducible for debugging and testing.
 - No telemetry event emission exists yet — §10's client buffer is designed but
@@ -549,6 +576,14 @@ read the graph.
 `POSITIONS`, write a component satisfying `MechanicProps`, and add one branch to
 the mechanic router in `IslandScreen`. The shell (order card, dots, chips,
 parrot, Harbor Arrival) is inherited.
+
+**Add or replace art:** drop the PNG into `public/img/` using the filename the
+code already references (`assets/INVENTORY.md` is the canonical list of names
+and sizes; `assets/ASSET_PROMPTS.md` holds the generation prompt pack), then
+`git add` it — Railway builds from the repo, so uncommitted art is missing in
+production. If the name still has a placeholder in `assets/svg/`, move that SVG
+to `assets/svg/_retired/` so `npm run assets` can't overwrite the new file. No
+code change is needed; nothing rebuilds art automatically (§9).
 
 **Tune the pedagogy:** the four constants that define "mastery" are
 `WINDOW`, `NEEDED`, `RECHECK_GAP` in `mastery.ts`, and the demotion threshold.

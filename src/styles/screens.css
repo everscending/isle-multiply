@@ -499,6 +499,179 @@
   animation: bob 0.62s ease-in-out infinite;
 }
 
+/* ============ Splitwood Mills ============ */
+
+.mill-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.mill-bench {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  touch-action: none;
+}
+
+/* Saw track: the saw slides along it; every gap is also a tap target. */
+.mill-saw-row {
+  position: relative;
+  height: 116px;
+  width: 100%;
+}
+
+.mill-notch {
+  position: absolute;
+  top: 44px;
+  bottom: 0;
+  translate: -50% 0;
+  width: 48px;
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.mill-saw {
+  position: absolute;
+  top: 0;
+  translate: -50% 0;
+  cursor: grab;
+  z-index: 4;
+  transition: left 0.12s ease;
+}
+
+.mill-saw--held {
+  cursor: grabbing;
+  transition: none;
+}
+
+.mill-stack {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  transition: gap 0.55s ease;
+}
+
+.mill-stack--apart {
+  gap: 76px;
+}
+
+.mill-pile {
+  position: relative;
+}
+
+.mill-logs {
+  display: grid;
+  gap: 4px;
+  justify-content: center;
+}
+
+.mill-log {
+  width: 40px;
+  height: 18px;
+  background: var(--timber);
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+/* Anchor flags on the whole stack — advice, never validation. */
+.mill-mark {
+  position: absolute;
+  top: -12px;
+  bottom: -12px;
+  translate: -50% 0;
+  width: 0;
+  border-left: 4px dashed var(--coral);
+}
+
+.mill-flag {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  padding: 1px 10px;
+  background: var(--coral);
+  color: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  white-space: nowrap;
+}
+
+/* A pile's price tag: its own fact and sub-total, never the order's product. */
+.mill-price {
+  position: absolute;
+  top: -56px;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 25px;
+  padding: 2px 14px;
+  background: var(--lime);
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.mill-mirror-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 44px;
+  min-height: 400px;
+}
+
+.mill-mirror-stage {
+  transition: transform 1.1s ease;
+}
+
+.mill-mirror-stage--rotated {
+  transform: rotate(90deg);
+}
+
+.mill-mirror-btn {
+  background: transparent;
+  border: none;
+  padding: 6px;
+  min-width: 90px;
+  min-height: 110px;
+  cursor: pointer;
+}
+
+.mill-mirror-btn:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.mill-fact {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 27px;
+  padding: 6px 22px;
+  background: var(--sky);
+}
+
+.mill-counts {
+  display: flex;
+  gap: 12px;
+}
+
+.mill-count {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  padding: 2px 14px;
+  background: var(--lime);
+}
+
 /* ============ Harbor Arrival ============ */
 
 .arrival-scrim {

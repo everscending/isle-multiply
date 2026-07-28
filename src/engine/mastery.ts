@@ -1,0 +1,191 @@
+// The mastery engine. This IS the game state — everything the player sees
+// (lit islands, earned tools, problem difficulty) derives from Progress.
+//
+// Rules (from PRD):
+//  - Advance a tier on 4-of-last-5 correct at the current tier.
+//  - Passing the top tier arms a SPACED RE-CHECK: the skill must be answered
+//    correctly again a few problems later (not immediately — that's the
+//    difference between "just chained it" and "kept it").
+//  - 2 consecutive misses drops a tier; at tier 0 it walks the prerequisite
+//    graph back ("supplies from an earlier island").
+//  - Mastered skills stay in spiral review; 2 consecutive review misses demote.
+
+import { SKILLS, type SkillId } from './skills';
+
+export type SkillStatus = 'locked' | 'ready' | 'practicing' | 'mastered';
+
+export interface SkillState {
+  status: SkillStatus;
+  tier: number;
+  /** Results at the current tier, newest last, max 5 kept. */
+  window: boolean[];
+  missStreak: number;
+  /** Global clock value after which the spaced re-check may be served. */
+  recheckAt: number | null;
+  reviewMisses: number;
+}
+
+export interface Progress {
+  /** Total problems answered, ever. The engine's clock. */
+  clock: number;
+  skills: Record<SkillId, SkillState>;
+}
+
+export type MasteryEvent =
+  | { type: 'tier-up'; skill: SkillId; tier: number }
+  | { type: 'recheck-armed'; skill: SkillId }
+  | { type: 'mastered'; skill: SkillId }
+  | { type: 'tier-down'; skill: SkillId; tier: number }
+  | { type: 'drop-back'; skill: SkillId; to: SkillId }
+  | { type: 'demoted'; skill: SkillId }
+  | { type: 'unlocked'; skill: SkillId };
+
+const WINDOW = 5;
+const NEEDED = 4;
+const RECHECK_GAP = 5;
+
+const freshSkill = (status: SkillStatus): SkillState => ({
+  status,
+  tier: 0,
+  window: [],
+  missStreak: 0,
+  recheckAt: null,
+  reviewMisses: 0,
+});
+
+export function initProgress(): Progress {
+  const skills = {} as Record<SkillId, SkillState>;
+  for (const def of Object.values(SKILLS)) {
+    skills[def.id] = freshSkill(def.prereqs.length === 0 ? 'ready' : 'locked');
+  }
+  return { clock: 0, skills };
+}
+
+/** A prerequisite is satisfied once the skill is past its first tier or mastered. */
+function prereqSatisfied(s: SkillState): boolean {
+  return s.status === 'mastered' || (s.status === 'practicing' && s.tier >= 1);
+}
+
+function refreshUnlocks(p: Progress, events: MasteryEvent[]): void {
+  for (const def of Object.values(SKILLS)) {
+    const s = p.skills[def.id];
+    if (s.status === 'locked' && def.prereqs.every((id) => prereqSatisfied(p.skills[id]))) {
+      s.status = 'ready';
+      events.push({ type: 'unlocked', skill: def.id });
+    }
+  }
+}
+
+/** Mutates a structured clone; returns new progress + what happened (for UI juice). */
+export function recordResult(
+  prev: Progress,
+  id: SkillId,
+  correct: boolean,
+): { progress: Progress; events: MasteryEvent[] } {
+  const p: Progress = structuredClone(prev);
+  const events: MasteryEvent[] = [];
+  const s = p.skills[id];
+  const def = SKILLS[id];
+  p.clock += 1;
+
+  if (s.status === 'mastered') {
+    // Spiral review of a mastered skill.
+    if (correct) {
+      s.reviewMisses = 0;
+    } else {
+      s.reviewMisses += 1;
+      if (s.reviewMisses >= 2) {
+        s.status = 'practicing';
+        s.window = [];
+        s.missStreak = 0;
+        s.recheckAt = null;
+        s.reviewMisses = 0;
+        events.push({ type: 'demoted', skill: id });
+      }
+    }
+    return { progress: p, events };
+  }
+
+  if (s.status === 'ready') s.status = 'practicing';
+
+  // Spaced re-check resolution: past top tier, gap elapsed, one more answer.
+  if (s.recheckAt !== null && prev.clock >= s.recheckAt) {
+    if (correct) {
+      s.status = 'mastered';
+      s.recheckAt = null;
+      events.push({ type: 'mastered', skill: id });
+      refreshUnlocks(p, events);
+    } else {
+      s.recheckAt = null; // back to earning the window at top tier
+      s.window = [];
+      s.missStreak = 1;
+    }
+    return { progress: p, events };
+  }
+
+  s.window.push(correct);
+  if (s.window.length > WINDOW) s.window.shift();
+  s.missStreak = correct ? 0 : s.missStreak + 1;
+
+  if (s.missStreak >= 2) {
+    s.missStreak = 0;
+    s.window = [];
+    if (s.tier > 0) {
+      s.tier -= 1;
+      events.push({ type: 'tier-down', skill: id, tier: s.tier });
+    } else {
+      // Walk the graph back to the weakest prerequisite still in play.
+      const back = def.prereqs.find((q) => p.skills[q].status !== 'mastered') ?? def.prereqs[0];
+      if (back) events.push({ type: 'drop-back', skill: id, to: back });
+    }
+    return { progress: p, events };
+  }
+
+  const wins = s.window.filter(Boolean).length;
+  if (s.window.length >= NEEDED && wins >= NEEDED) {
+    s.window = [];
+    if (s.tier < def.tiers - 1) {
+      s.tier += 1;
+      events.push({ type: 'tier-up', skill: id, tier: s.tier });
+      refreshUnlocks(p, events);
+    } else if (s.recheckAt === null) {
+      s.recheckAt = p.clock + RECHECK_GAP;
+      events.push({ type: 'recheck-armed', skill: id });
+    }
+  }
+
+  return { progress: p, events };
+}
+
+/**
+ * Pick the next skill to serve on an island.
+ * Mostly the island's weakest active skill; ~1 in 4 problems is spiral review
+ * of any mastered skill (invisible assessment: review hides inside deliveries).
+ */
+export function nextSkill(p: Progress, islandSkills: SkillId[]): SkillId {
+  const mastered = (Object.keys(p.skills) as SkillId[]).filter(
+    (id) => p.skills[id].status === 'mastered',
+  );
+  if (mastered.length > 0 && Math.random() < 0.25) {
+    return mastered[Math.floor(Math.random() * mastered.length)];
+  }
+
+  const active = islandSkills.filter((id) => {
+    const s = p.skills[id];
+    if (s.status === 'ready') return true;
+    if (s.status !== 'practicing') return false;
+    // Re-check armed but gap not elapsed: rest this skill so the re-check is spaced.
+    return !(s.recheckAt !== null && p.clock < s.recheckAt);
+  });
+  if (active.length === 0) {
+    // Everything resting or mastered here — serve the first island skill anyway.
+    return islandSkills[0];
+  }
+  // Weakest first: lowest tier, then fewest window wins.
+  active.sort((a, b) => {
+    const sa = p.skills[a];
+    const sb = p.skills[b];
+    return sa.tier - sb.tier || sa.window.filter(Boolean).length - sb.window.filter(Boolean).length;
+  });
+  return active[0];
+}

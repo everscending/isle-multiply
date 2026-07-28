@@ -1,0 +1,91 @@
+// Rhythm Reef: skip counting as motion. The drum plays the run-up — posts
+// light one beat at a time (5, 10, 15, 20…) — and the player supplies the
+// NEXT number. Skip counting is how kids internalize the ×2/×5/×10 anchor
+// facts they later derive everything else from.
+
+import { useEffect, useRef, useState } from 'react';
+import type { MechanicProps } from '../screens/IslandScreen';
+
+export function RhythmReef({ problem, phase, onStagingDone }: MechanicProps) {
+  const seq = problem.sequence ?? [];
+  const [lit, setLit] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  useEffect(() => {
+    setLit(0);
+    setPlaying(false);
+  }, [problem]);
+
+  useEffect(() => () => {
+    if (timer.current) clearInterval(timer.current);
+  }, []);
+
+  const play = () => {
+    if (phase !== 'staging' || playing) return;
+    setPlaying(true);
+    timer.current = setInterval(() => {
+      setLit((n) => {
+        if (n + 1 >= seq.length) {
+          if (timer.current) clearInterval(timer.current);
+          setTimeout(onStagingDone, 650);
+        }
+        return n + 1;
+      });
+    }, 620);
+  };
+
+  return (
+    <div className="reef-play">
+      {phase === 'staging' && !playing && (
+        <div className="harbor-hint">Tap the drum to hear the crossing!</div>
+      )}
+
+      <div className="reef-posts">
+        {seq.map((n, i) => (
+          <div key={i} className="reef-post-wrap">
+            <div className={`reef-post ${i < lit ? 'reef-post--lit pop-in' : ''}`}>
+              <span className="reef-post-num">{i < lit ? n : ''}</span>
+            </div>
+            {/* Teaching: show the jump size between posts. */}
+            {phase === 'teaching' && i > 0 && (
+              <span className="reef-jump pop-in" style={{ animationDelay: `${i * 300}ms` }}>
+                +{problem.b}
+              </span>
+            )}
+          </div>
+        ))}
+        <div className="reef-post-wrap">
+          {phase === 'teaching' && (
+            <span className="reef-jump pop-in" style={{ animationDelay: `${seq.length * 300}ms` }}>
+              +{problem.b}
+            </span>
+          )}
+          <div
+            className={`reef-post reef-post--goal ${
+              phase === 'celebrating' || phase === 'revealed' ? 'reef-post--lit pop-in' : ''
+            }`}
+          >
+            <span className="reef-post-num">
+              {phase === 'celebrating' || phase === 'revealed' ? problem.answer : '?'}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        className={`reef-drum ${playing ? 'reef-drum--playing' : 'wiggle'}`}
+        onClick={play}
+        disabled={phase !== 'staging' || playing}
+        aria-label="Play the drum"
+      >
+        <svg viewBox="0 0 120 100" width={120} height={100} aria-hidden>
+          <ellipse cx="60" cy="78" rx="46" ry="14" fill="#a3672a" stroke="#3a2e2a" strokeWidth="4" />
+          <rect x="14" y="34" width="92" height="44" fill="#d98f43" stroke="#3a2e2a" strokeWidth="4" />
+          <ellipse cx="60" cy="34" rx="46" ry="16" fill="#fff6e3" stroke="#3a2e2a" strokeWidth="4" />
+          <path d="M24 44 L44 70 M64 44 L44 70 M64 44 L84 70 M104 44 L84 70" stroke="#ff6b57" strokeWidth="5" strokeLinecap="round" />
+        </svg>
+      </button>
+    </div>
+  );
+}

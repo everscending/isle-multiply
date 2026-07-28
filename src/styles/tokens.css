@@ -1,0 +1,138 @@
+/* Isle Multiply design system — "Paperlight, tropical".
+   Construction: flat fills, 3-4px ink outlines, HARD offset shadows (paper
+   layers), slight rotations. No gradients, no soft shadows, no glassmorphism.
+   The gold glow is RESERVED for the 3 mastery moments only. */
+
+:root {
+  /* palette — vibrant tropical */
+  --sea-1: #17b3d1;
+  --sea-2: #0e8aa8;
+  --sky: #aee9f7;
+  --paper: #fff6e3;
+  --parchment: #f7e6c4;
+  --parchment-dark: #ecd5a4;
+  --ink: #3a2e2a;
+  --ink-soft: #6b5a52;
+  --coral: #ff6b57;
+  --coral-dark: #d94f3d;
+  --gold: #ffd65c; /* RESERVED: island-waking, lit islands, tool-earned */
+  --lime: #a4e022;
+  --teal: #2ec4b6;
+  --teal-dark: #1d9e92;
+  --timber: #d98f43;
+  --timber-dark: #a3672a;
+
+  --font-display: 'Baloo 2', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+}
+
+/* ---------- paper components ---------- */
+
+.paper-card {
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 6px 6px 0 rgba(58, 46, 42, 0.28);
+  color: var(--ink);
+}
+
+.paper-card--parchment {
+  background: var(--parchment);
+}
+
+.tilt-l { transform: rotate(-1.5deg); }
+.tilt-r { transform: rotate(1.5deg); }
+
+/* Chunky kid button: pressing collapses the paper offset. Targets ≥64px. */
+.btn-chunk {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  color: var(--paper);
+  background: var(--coral);
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 14px 34px;
+  min-height: 64px;
+  min-width: 64px;
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.btn-chunk:active {
+  transform: translateY(6px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.btn-chunk--teal { background: var(--teal); }
+.btn-chunk--timber { background: var(--timber); }
+.btn-chunk--ghost {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Answer chips: big wooden tokens */
+.chip-answer {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 40px;
+  color: var(--paper);
+  background: var(--timber);
+  border: 4px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 7px 0 var(--ink);
+  width: 118px;
+  height: 92px;
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+.chip-answer:active {
+  transform: translateY(7px);
+  box-shadow: 0 0 0 var(--ink);
+}
+.chip-answer--right {
+  background: var(--lime);
+  color: var(--ink);
+}
+.chip-answer--wrong {
+  background: var(--ink-soft);
+  opacity: 0.55;
+}
+
+/* THE glow — mastery moments only (3 uses budgeted). */
+.mastery-glow {
+  box-shadow:
+    0 0 0 6px var(--gold),
+    0 0 34px 10px rgba(255, 214, 92, 0.85);
+}
+
+@keyframes pop-in {
+  0% { transform: scale(0.4); opacity: 0; }
+  70% { transform: scale(1.12); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.pop-in { animation: pop-in 0.28s ease-out both; }
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2.5deg); }
+}
+.wiggle { animation: wiggle 0.9s ease-in-out infinite; }
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-7px); }
+  75% { transform: translateX(7px); }
+}
+.shake { animation: shake 0.32s ease-in-out 2; }
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+.bob { animation: bob 2.4s ease-in-out infinite; }

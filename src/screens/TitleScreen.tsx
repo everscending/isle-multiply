@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import type { Save } from '../engine/storage';
+
+interface Props {
+  save: Save | null;
+  onStart: (name: string) => void;
+  onContinue: () => void;
+  onReset: () => void;
+}
+
+export function TitleScreen({ save, onStart, onContinue, onReset }: Props) {
+  const [name, setName] = useState('');
+
+  return (
+    <div className="title-screen">
+      <div className="title-waves" aria-hidden />
+      <img src="/img/parrot-idle@2x.png" alt="" className="title-parrot bob" width={230} />
+      <img src="/img/boat-player@2x.png" alt="" className="title-boat" width={300} />
+
+      <h1 className="title-logo tilt-l">
+        Isle <span>Multiply</span>
+      </h1>
+      <p className="title-tag">The islands went quiet. Sail the orders. Wake them up.</p>
+
+      {save ? (
+        <div className="title-actions">
+          <button className="btn-chunk" onClick={onContinue}>
+            Set sail, Captain {save.playerName}!
+          </button>
+          <button className="btn-chunk btn-chunk--ghost title-reset" onClick={onReset}>
+            New captain
+          </button>
+        </div>
+      ) : (
+        <form
+          className="title-actions"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (name.trim()) onStart(name.trim());
+          }}
+        >
+          <label className="title-name-label" htmlFor="captain-name">
+            What do we call you, Captain?
+          </label>
+          <input
+            id="captain-name"
+            className="title-name paper-card"
+            value={name}
+            maxLength={14}
+            autoComplete="off"
+            placeholder="Your name"
+            onChange={(e) => setName(e.target.value)}
+          />
+          <button className="btn-chunk" type="submit" disabled={!name.trim()}>
+            Set sail!
+          </button>
+        </form>
+      )}
+    </div>
+  );
+}

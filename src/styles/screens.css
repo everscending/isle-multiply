@@ -1,0 +1,577 @@
+/* Screen layouts — all in fixed 1280×800 stage pixels. */
+
+/* ============ shared sea backdrop (flat two-tone scallops) ============ */
+
+.title-waves,
+.chart-waves {
+  position: absolute;
+  inset: 0;
+  background-color: var(--sea-1);
+  background-image: radial-gradient(circle at 50% 0, var(--sea-2) 18px, transparent 19px);
+  background-size: 90px 70px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* ============ title ============ */
+
+.title-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+
+.title-logo {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 96px;
+  line-height: 1;
+  color: var(--paper);
+  text-shadow: 5px 5px 0 var(--ink);
+  letter-spacing: 1px;
+}
+
+.title-logo span {
+  color: var(--gold);
+}
+
+.title-tag {
+  position: relative;
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--paper);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.title-parrot {
+  position: absolute;
+  right: 130px;
+  bottom: 90px;
+}
+
+.title-boat {
+  position: absolute;
+  left: 110px;
+  bottom: 60px;
+}
+
+.title-actions {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.title-name-label {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--paper);
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.title-name {
+  font-family: var(--font-display);
+  font-size: 30px;
+  text-align: center;
+  padding: 12px 20px;
+  width: 340px;
+  outline: none;
+}
+
+.title-name:focus {
+  border-color: var(--coral);
+}
+
+.title-reset {
+  font-size: 20px;
+  min-height: 52px;
+  padding: 8px 22px;
+}
+
+/* ============ chart ============ */
+
+.chart-screen {
+  position: absolute;
+  inset: 0;
+}
+
+.chart-header {
+  position: absolute;
+  top: 24px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 5;
+}
+
+.chart-title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 30px;
+  font-family: var(--font-display);
+}
+
+.chart-title strong {
+  font-size: 30px;
+}
+
+.chart-title span {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--ink-soft);
+}
+
+.chart-island {
+  position: absolute;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.chart-island-btn {
+  background: none;
+  border: none;
+  border-radius: 40px;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.chart-island-btn:not(:disabled):hover,
+.chart-island--selected .chart-island-btn {
+  transform: scale(1.08);
+}
+
+.chart-island--fogged {
+  opacity: 0.55;
+  filter: saturate(0.25);
+}
+
+.chart-island-plate {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  padding: 6px 18px;
+  white-space: nowrap;
+}
+
+.chart-island-plate--dim {
+  opacity: 0.85;
+  box-shadow: 4px 4px 0 rgba(58, 46, 42, 0.22);
+}
+
+.chart-sail {
+  position: absolute;
+  top: -66px;
+  z-index: 6;
+}
+
+.chart-boat {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+  transition: left 0.6s ease, top 0.6s ease;
+}
+
+/* ============ island shell ============ */
+
+.island-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--sea-1);
+}
+
+.island-screen--harbor {
+  background: linear-gradient(var(--sky) 0 340px, var(--sea-1) 340px 100%);
+}
+
+.island-screen--reef {
+  background: linear-gradient(var(--sky) 0 300px, var(--teal) 300px 100%);
+}
+
+.island-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 28px 0;
+}
+
+.island-chart-btn {
+  font-size: 20px;
+  min-height: 56px;
+  padding: 8px 20px;
+}
+
+.order-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 26px;
+  max-width: 640px;
+}
+
+.order-from {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.order-text {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.delivery-dots {
+  display: flex;
+  gap: 10px;
+  padding-top: 14px;
+}
+
+.delivery-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: var(--paper);
+  display: inline-block;
+}
+
+.delivery-dot--done {
+  background: var(--lime);
+}
+
+.delivery-dot--retry {
+  background: var(--timber);
+}
+
+.delivery-dot--current {
+  background: var(--coral);
+}
+
+.island-play {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.island-footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 0 28px 20px;
+  min-height: 190px;
+  gap: 24px;
+}
+
+.parrot-corner {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.parrot-bubble {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  padding: 12px 20px;
+  max-width: 330px;
+  margin-bottom: 34px;
+  border-radius: 18px;
+}
+
+.answer-chips {
+  display: flex;
+  gap: 22px;
+  margin-bottom: 20px;
+}
+
+/* ============ Harbor of Groups ============ */
+
+.harbor-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+}
+
+.harbor-hint {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--ink);
+  background: rgba(255, 246, 227, 0.85);
+  border-radius: 12px;
+  padding: 4px 18px;
+  min-height: 36px;
+}
+
+.harbor-groups {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px;
+  max-width: 1050px;
+}
+
+.harbor-groups--rows {
+  flex-direction: column;
+  gap: 10px;
+}
+
+.harbor-crate {
+  position: relative;
+  background: var(--timber);
+  border: 4px solid var(--ink);
+  border-radius: 12px;
+  box-shadow: 0 6px 0 var(--ink);
+  padding: 12px;
+  min-width: 130px;
+  min-height: 96px;
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease;
+}
+
+.harbor-crate:disabled {
+  cursor: default;
+}
+
+.harbor-crate--next {
+  outline: 5px dashed var(--paper);
+  outline-offset: -9px;
+}
+
+.harbor-crate--filled {
+  background: var(--parchment);
+}
+
+.harbor-crate--row {
+  min-height: 60px;
+  padding: 7px 12px;
+}
+
+.harbor-slots {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 5px;
+  justify-content: center;
+}
+
+.harbor-slots--row {
+  display: flex;
+  gap: 6px;
+}
+
+.harbor-item--empty {
+  visibility: hidden;
+}
+
+.harbor-count {
+  position: absolute;
+  top: -50px;
+  left: 50%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 26px;
+  padding: 2px 14px;
+  background: var(--lime);
+  z-index: 3;
+}
+
+.harbor-tally {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34px;
+  padding: 6px 30px;
+}
+
+/* ============ Rhythm Reef ============ */
+
+.reef-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+}
+
+.reef-posts {
+  display: flex;
+  align-items: flex-end;
+  gap: 34px;
+}
+
+.reef-post-wrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.reef-post {
+  width: 96px;
+  height: 118px;
+  background: var(--timber);
+  border: 4px solid var(--ink);
+  border-radius: 14px 14px 8px 8px;
+  box-shadow: 0 7px 0 var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reef-post--lit {
+  background: var(--paper);
+}
+
+.reef-post--goal {
+  background: var(--coral);
+}
+
+.reef-post--goal.reef-post--lit {
+  background: var(--lime);
+}
+
+.reef-post-num {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 38px;
+  color: var(--ink);
+}
+
+.reef-post--goal .reef-post-num {
+  color: var(--paper);
+}
+
+.reef-post--goal.reef-post--lit .reef-post-num {
+  color: var(--ink);
+}
+
+.reef-jump {
+  position: absolute;
+  top: -44px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 24px;
+  color: var(--ink);
+  background: var(--lime);
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 1px 12px;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.reef-drum {
+  background: none;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.06s ease;
+}
+
+.reef-drum:active {
+  transform: translateY(5px);
+}
+
+.reef-drum:disabled {
+  cursor: default;
+}
+
+.reef-drum--playing {
+  animation: bob 0.62s ease-in-out infinite;
+}
+
+/* ============ Harbor Arrival ============ */
+
+.arrival-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(14, 138, 168, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+}
+
+.arrival-card {
+  width: 560px;
+  padding: 34px 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.arrival-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 44px;
+}
+
+.arrival-sub {
+  font-weight: 700;
+  font-size: 19px;
+  color: var(--ink-soft);
+}
+
+.arrival-dots {
+  display: flex;
+  gap: 10px;
+}
+
+.arrival-growth {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 8px 0;
+}
+
+.arrival-line {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 21px;
+  border: 3px solid var(--ink);
+  border-radius: 12px;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+.arrival-line--up {
+  background: var(--lime);
+}
+
+.arrival-line--down {
+  background: var(--parchment);
+  color: var(--ink-soft);
+}
+
+.arrival-line--gold {
+  background: var(--gold);
+  font-size: 24px;
+}
+
+.arrival-actions {
+  display: flex;
+  gap: 18px;
+  margin-top: 6px;
+}

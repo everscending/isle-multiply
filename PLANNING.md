@@ -130,6 +130,6 @@ Remaining decisions, in order:
 
 - **Monday night:** Steps 1-4 decided ✓ · Step 5 greyboxes sketched ✓ (signed off 7/28)
 - **Tuesday (done):** repo scaffolded in `isle-multiply/` — Vite + React + TS, git initialized, asset pipeline (`assets/svg/` → `npm run assets` → 1x/2x PNGs in `public/img/`), `assets/INVENTORY.md` (~45 assets), `assets/ASSET_PROMPTS.md` prompt pack for external hero-art generation, 4 vibrant placeholder assets built ✓
-- **Tuesday AM:** Steps 5-6 done fast → build all day (shared shell + Harbor of Groups first, then Rhythm Reef)
+- **Tuesday AM:** Steps 5-6 done fast → build all day (shared shell + Harbor of Groups first, then Rhythm Reef) ✓ — vertical slice playable and playtested: mastery engine + Chart + both islands + Harbor Arrival, vibrant Paperlight applied in code
 - **Tuesday PM:** 2 islands playable end-to-end with map + mastery engine, deployed
 - **Wednesday:** islands 3-4, Step 7 juice, Step 8 validation, README + demo video + portal submission

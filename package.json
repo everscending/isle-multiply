@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "predev": "npm run assets",
     "build": "tsc -b && vite build",
+    "prebuild": "npm run assets",
+    "assets": "node scripts/build-assets.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
-    "assets": "node scripts/build-assets.mjs",
-    "prebuild": "npm run assets",
     "start": "serve -s dist -l ${PORT:-8080}"
   },
   "dependencies": {

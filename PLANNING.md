@@ -68,6 +68,10 @@ What the kid literally does every 30 seconds.
 > *Fiction:* **The quiet trade route.** After the Great Storm, the archipelago's islands stopped trading and went quiet — workshops dark, harbors empty. The player is a new courier captain (with a parrot first mate) rebuilding the route island by island. Each island's trade is stuck on problems only its local skill solves; helping enough **wakes the island** — lights on, music, harbor traffic — and the islanders hand over their signature tool. Then a letter washes up from the next island asking for help, as its fog thins to a silhouette.
 > *Mastery artifact:* **The tool rack on the boat** (strategies as usable abilities — never taken away; a demoted skill's tool shows a "worn" state and gets re-sharpened by routing problems its way) plus **the waking map** (mastered islands stay lit and animated — progress is a glowing trail, not a number).
 > *Reading:* grades 4-5 read fluently, so the story arrives as short letters and speech bubbles. Rule: no walls of text; every message under ~25 words; all text optional to the mechanics.
+>
+> **Revised 7/28 — the narrative layer.** The original fiction had no antagonist, no mystery, and no humor, which read as flat. Adopted in full: **the Tallyman** (a bureaucrat who decreed that every shipment be counted one item at a time — the villain *is* the misconception, so every group/skip/split is an act of resistance), **Skip's affliction** (the parrot physically cannot count by ones), **an absurd cargo manifest**, **Toll Gate showdowns** (mastery payoff: race the inspector, losing impossible), **the Crew** (island customers join the boat; the tool rack gets faces), and **the Bottle** (serialized reveal — he can't multiply; the ending is that you teach him).
+>
+> **Canon lives in [STORY.md](STORY.md); player-facing strings live in [`src/content/`](src/content/) as typed data.** This block records only that the decision was made.
 
 ## [x] Step 4: Structure and scope
 

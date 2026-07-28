@@ -213,8 +213,14 @@ Rules, and the reasoning behind each:
 | Demotion | 2 consecutive misses while mastered | Mastery is a living state, not a checkbox. |
 | Prereq satisfied | mastered, **or** practicing at tier ≥1 | Full mastery of `equal-groups` isn't required to *taste* `arrays`. Gating too hard is what makes these games feel like homework. |
 
-### 5.3 Selection: `nextSkill(progress, islandSkills)`
+### 5.3 Selection: `nextSkill(progress, islandSkills, pinned?, rng?)`
 
+Priority order, highest first:
+
+- **A pinned drop-back skill wins outright.** When `recordResult` emits a
+  `drop-back`, the named prerequisite is served next *regardless of which island
+  the player is standing on*, then the pin clears. Repairing a broken foundation
+  outranks everything else, including review. See [ADR-0001](docs/adr/0001-drop-back-serves-the-prerequisite-in-place.md).
 - **~25% of problems are spiral review** of any mastered skill, anywhere in the
   graph. This is the invisible assessment channel — review arrives as ordinary
   cargo, never as a quiz screen.
@@ -223,6 +229,18 @@ Rules, and the reasoning behind each:
 - A skill with an armed-but-not-yet-due re-check is **rested** — excluded from
   selection until `clock` passes `recheckAt`. That's what makes the spacing
   real rather than nominal.
+
+Two consequences worth stating, because they are easy to get wrong:
+
+- **The returned skill may not belong to `islandSkills`.** A caller that indexes
+  by island rather than by the returned skill id will break. `useGame` reads the
+  tier from `progress.skills[skill]` and is unaffected.
+- **The pin is run state, not mastery state.** It never enters `Progress`, so the
+  save schema is untouched and `Progress` stays a pure function of answered
+  problems.
+
+`rng` defaults to `Math.random` and exists so selection is testable at all — see
+[ADR-0002](docs/adr/0002-engine-randomness-is-injected.md).
 
 ### 5.4 The loop, end to end
 
@@ -358,7 +376,22 @@ serialized chapters. Strings never get inlined into JSX.
 Two reasons: STORY.md is the canon and drift between doc and build is the usual
 failure mode; and content selection needs to be **seeded, not random**
 (`line(lines, seed)`, `pickCargo(seed)`) so the same problem shows the same
-cargo across a re-render.
+cargo across a re-render. That second reason is a live bug, not a hypothetical:
+with random selection the cargo joke is re-rolled on every React re-render, so a
+customer's order can change wording mid-problem while a child is reading it.
+
+**The seam is `content/narrator.ts`** — a pure module that is the single source of
+player-facing copy, seeded from the problem itself:
+
+```ts
+orderLine(problem, island)      parrotLine(phase, problem)
+tallymanMemo(island)            bottleChapter(lifetimeDeliveries)
+```
+
+Screens import it and hold no literal player-facing strings. See
+[ADR-0004](docs/adr/0004-narrator-module-owns-player-facing-copy.md). *(Decided,
+not yet built — the inline `orderText`/`parrotLine` switches still live in
+`IslandScreen.tsx`; see §11.)*
 
 Note the Bottle's unlock schedule is keyed to **lifetime deliveries**, never to
 calendar days — a return hook with no streak pressure, per the PRD's stance
@@ -521,24 +554,34 @@ re-check gap of 5 predicts retention, where kids abandon a run.
 
 ## 11. Known gaps and deliberate omissions
 
-Honest state of the build.
+Honest state of the build. Three categories, kept apart on purpose: **decided but
+not built** (an ADR settles it, the code hasn't caught up), **undecided**, and
+**deliberately omitted**.
 
-**Not yet built (planned, PLANNING.md tracks them):**
+### Decided, not yet built
+
+These have ADRs; the work is scheduled, not open. A reader should not "fix" them
+differently.
+
+| Gap | Decision |
+|---|---|
+| Drop-back is advisory — the event fires, `nextSkill` ignores it | Serve the prerequisite in place, pinned globally — [ADR-0001](docs/adr/0001-drop-back-serves-the-prerequisite-in-place.md) |
+| `nextSkill`/`generateProblem` call `Math.random()` directly, so neither is testable | Inject `rng`, defaulted — [ADR-0002](docs/adr/0002-engine-randomness-is-injected.md) |
+| No test suite at all | Vitest over `engine/`, one test per §5.2 transition; build is the UI gate — [ADR-0003](docs/adr/0003-vitest-engine-tests-and-gate-tiers.md) |
+| `src/content/` is written but wired to nothing; copy is inline in `IslandScreen.tsx` | `content/narrator.ts` owns all player-facing copy — [ADR-0004](docs/adr/0004-narrator-module-owns-player-facing-copy.md) |
+
+**Not yet built and still undecided (PLANNING.md tracks them):**
 
 - **Splitwood Mills and Fairshare Cove have no mechanic components.** The shell
   routes every non-skip-counting skill to `HarborOfGroups`, so `mirror`,
   `split`, and `division` currently stage as groups/arrays rather than as sawing
   and dealing. The seam (§7.3) is in place; the components are the work.
-- **`src/content/` is written but not wired into the UI.** Character lines,
-  cargo, and the Bottle exist as typed data with no consumer yet — copy in the
-  screens is still inline placeholder text.
-- **Drop-back is advisory.** `recordResult` emits a `drop-back` event naming the
-  weakest unmastered prerequisite, but `nextSkill` only selects among the
-  *current island's* skills, so a drop-back to a skill on another island isn't
-  actually served. Fix: let a drop-back event pin the next skill selection
-  globally.
-- **No tool rack, no Toll Gate showdowns, no island-waking celebration** —
-  Step 7 (juice) is unstarted.
+  Both are specified in [UX_SPEC §5](UX_SPEC.md).
+- **No tool rack and no island-waking celebration.** Both are now specified
+  ([UX_SPEC §4](UX_SPEC.md) and §6) and unbuilt. The rack is *usable*, not
+  decorative — see [ADR-0007](docs/adr/0007-tool-use-counts-as-first-try-correct.md)
+  for the assessment ruling, which leaves the engine unchanged.
+- **Toll Gate showdowns** remain a STORY.md idea with no spec and no ticket.
 - **`division` distractors are weak** (`makeChoices(q, 1, 2)` yields near-misses
   only) and the area-model island is a stretch goal behind fog.
 
@@ -548,20 +591,23 @@ world, sound.
 
 **Engineering debt worth naming:**
 
-- **No test suite.** The engine is a pure reducer with a table of documented
-  rules — it is the single most testable and most consequential thing in the
-  repo, and it should have unit tests covering each transition in §5.2 before
-  any of the rules get tuned. This is the first thing I'd add.
-- The one-way dependency rule (§3) is convention, not a lint rule.
+- **The one-way dependency rule (§3) is convention, not a lint rule — deliberately.**
+  See [ADR-0005](docs/adr/0005-dependency-rule-stays-a-convention.md): an
+  import-boundary rule was considered and declined for v1, so do not add one
+  "helpfully." The exposure is real and stated rather than hidden — nothing
+  mechanically stops a contributor from importing a screen into the engine and
+  invalidating the portability claim in §10. Revisit if many implementer lanes
+  ever run over `engine/`.
 - **Binary art is committed to git** (§9). That is the right call for a project
   whose artwork originates outside the repo, but it does mean PNGs land in
   history and diffs are opaque. At a team's scale this wants Git LFS or an asset
   CDN with content-hashed names; at this project's scale (a few dozen small
   files) it is not worth the setup cost.
-- `nextSkill` and `generateProblem` call `Math.random()` directly; injecting a
-  seeded RNG would make sessions reproducible for debugging and testing.
-- No telemetry event emission exists yet — §10's client buffer is designed but
-  unbuilt, since there's nothing to send it to.
+- **No telemetry event emission exists — deliberately.** §10's client buffer is
+  designed and left unbuilt; see
+  [ADR-0006](docs/adr/0006-telemetry-is-designed-not-built.md). A buffer flushing
+  to a no-op sink cannot be load-tested and demonstrates nothing the design
+  doesn't. This makes §10 the whole artifact, so it has to stay rigorous.
 
 ---
 
@@ -588,4 +634,32 @@ code change is needed; nothing rebuilds art automatically (§9).
 **Tune the pedagogy:** the four constants that define "mastery" are
 `WINDOW`, `NEEDED`, `RECHECK_GAP` in `mastery.ts`, and the demotion threshold.
 They are deliberately all in one file, at the top, because they are the product
-decisions most likely to be argued about.
+decisions most likely to be argued about. Change one and a test in §5.2's suite
+should fail — that is the point of [ADR-0003](docs/adr/0003-vitest-engine-tests-and-gate-tiers.md).
+
+---
+
+## 13. Decision record
+
+Architectural decisions live in [`docs/adr/`](docs/adr/). They are the answer to
+"why is it like this?", and — during an orchestrated build — the thing a ticket
+is checked against.
+
+| ADR | Decision |
+|---|---|
+| [0001](docs/adr/0001-drop-back-serves-the-prerequisite-in-place.md) | Drop-back serves the prerequisite in place, not by sailing back |
+| [0002](docs/adr/0002-engine-randomness-is-injected.md) | Engine randomness is injected, not called directly |
+| [0003](docs/adr/0003-vitest-engine-tests-and-gate-tiers.md) | Vitest for engine tests; the production build is the UI gate |
+| [0004](docs/adr/0004-narrator-module-owns-player-facing-copy.md) | A narrator module owns player-facing copy |
+| [0005](docs/adr/0005-dependency-rule-stays-a-convention.md) | The engine's one-way dependency rule stays a convention |
+| [0006](docs/adr/0006-telemetry-is-designed-not-built.md) | Telemetry is designed, not built |
+| [0007](docs/adr/0007-tool-use-counts-as-first-try-correct.md) | Tool use counts as first-try correct, and a tool never gives the answer |
+
+UI and product decisions live in [UX_SPEC.md](UX_SPEC.md) — art direction, the
+glow budget, all four island mechanics, the usable tool rack, the island-waking
+beat, and narrative cadence are settled there, along with a scope ledger (§10)
+naming the order to cut in if the deadline bites.
+
+**No architectural question is open.** Phase 1–2 of the orchestrated build is
+complete: a ticket-writer with no access to the author can answer every "which
+way?" from these ADRs plus the UX spec.

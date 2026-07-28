@@ -1,0 +1,1051 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isle Multiply — orchestrate plan · Phase 1–2 decisions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  :where(.grid, .flex) > * { min-width: 0; }
+  :where(p, td, th, .badge) { overflow-wrap: anywhere; }
+  /* Headings wrap on word boundaries only — `anywhere` drops min-content width to
+     a single character, which is never what a short display heading wants. */
+  :where(h1, h2, h3, h4) { overflow-wrap: normal; word-break: normal; }
+  .inline-code, code { overflow-wrap: anywhere; }
+  :where(img, svg) { max-width: 100%; height: auto; }
+
+  :root {
+    --sea-1:#17b3d1; --sea-2:#0e8aa8; --sky:#aee9f7;
+    --paper:#fff6e3; --parchment:#f7e6c4; --parchment-dark:#ecd5a4;
+    --ink:#3a2e2a; --ink-soft:#6b5a52;
+    --coral:#ff6b57; --coral-dark:#d94f3d;
+    --gold:#ffd65c; --lime:#a4e022;
+    --teal:#2ec4b6; --teal-dark:#1d9e92;
+    --timber:#d98f43; --timber-dark:#a3672a;
+    --font-display:'Baloo 2', system-ui, sans-serif;
+    --font-body:'Nunito', system-ui, sans-serif;
+  }
+
+  body {
+    margin:0; padding:0 0 140px;
+    font-family: var(--font-body); color: var(--ink);
+    background: var(--sky);
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(255,255,255,.55) 0 12%, transparent 12.5%),
+      radial-gradient(circle at 88% 4%, rgba(255,255,255,.4) 0 9%, transparent 9.5%),
+      linear-gradient(180deg, var(--sky) 0%, #d6f2fa 40%, var(--parchment) 100%);
+    background-attachment: fixed;
+    line-height:1.5;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+  /* ---------- paper primitives (from src/styles/tokens.css) ---------- */
+  .paper {
+    background: var(--paper);
+    border: 4px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 6px 6px 0 rgba(58,46,42,.28);
+  }
+  .paper--parchment { background: var(--parchment); }
+  .tilt-l { transform: rotate(-1.1deg); }
+  .tilt-r { transform: rotate(1.1deg); }
+
+  /* ---------- masthead ---------- */
+  header.mast { padding: 40px 0 10px; }
+  .mast-card { padding: 26px 30px; }
+  .eyebrow {
+    font-family: var(--font-display); font-weight:700; font-size:15px;
+    letter-spacing:.16em; text-transform:uppercase; color: var(--sea-2); margin:0 0 6px;
+  }
+  h1 {
+    font-family: var(--font-display); font-weight:800;
+    font-size: clamp(30px, 5vw, 46px); line-height:1.18; margin:0 0 12px;
+  }
+  .dek { font-size:17px; margin:0; color: var(--ink-soft); max-width: 68ch; }
+
+  /* ---------- route strip ---------- */
+  .route { display:flex; gap:8px; flex-wrap:wrap; margin:22px 0 0; padding:0; list-style:none; }
+  .route li {
+    font-family: var(--font-display); font-weight:700; font-size:14px;
+    padding:7px 14px; border:3px solid var(--ink); border-radius:999px;
+    background: var(--parchment-dark); color: var(--ink-soft);
+  }
+  .route li.done { background: var(--lime); color: var(--ink); }
+  .route li.now { background: var(--coral); color: var(--paper); box-shadow: 0 4px 0 var(--ink); }
+
+  /* ---------- sections ---------- */
+  section { margin: 44px 0 0; }
+  /* Deliberately NOT flex. Baseline-aligned flex items at mixed sizes were the
+     one thing common to every remaining overlap report; plain block flow with an
+     inline-block chip has no baseline negotiation to get wrong. */
+  h2 {
+    font-family: var(--font-display); font-weight:800; font-size: 28px;
+    line-height:1.35; margin:0 0 14px; display:block;
+  }
+  h2 .num {
+    font-size:16px; background: var(--ink); color: var(--paper);
+    border-radius:10px; padding:3px 11px; letter-spacing:.05em;
+    line-height:1.5; display:inline-block; margin-right:10px;
+    /* `vertical-align: <length>` shifts the inline box and grows the line box with
+       it; `position: relative` moves the paint only. Same look, no effect on the
+       heading's line metrics. */
+    vertical-align: baseline; position: relative; top: 2px;
+  }
+  .sec-note { margin:0 0 22px; color: var(--ink-soft); font-size:16px; line-height:1.6; max-width:72ch; }
+  /* Its own block, never a flex item inside h2: the arrow glyph is absent from
+     Baloo 2, and a substituted-font item in a wrapping flex heading collided
+     with the paragraph below it. */
+  .sec-tag {
+    display:block; width:fit-content; max-width:100%; margin:0 0 16px;
+    font-family:var(--font-body); font-size:15px; line-height:1.6; color:var(--ink-soft);
+    background:var(--paper); border:3px solid var(--parchment-dark); border-radius:999px;
+    padding:3px 14px;
+  }
+  .sec-tag .arrow { font-family:system-ui, sans-serif; }
+
+  /* ---------- state tiles ---------- */
+  .tiles { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px,1fr)); gap:18px; align-items:start; }
+  .tile { padding:16px 18px; }
+  .tile h3 {
+    font-family:var(--font-display); font-size:15px; line-height:1.5;
+    margin:0 0 12px; letter-spacing:.05em; text-transform:uppercase;
+    color: var(--ink-soft); display:block;
+  }
+  /* ✓ / ✗ are absent from Baloo 2 and fall back to a system face with different
+     metrics; letter-spacing on the fallback glyph collided it with the next letter. */
+  .tile h3 .glyph {
+    font-family: system-ui, sans-serif; letter-spacing:0; font-size:16px;
+    line-height:1.5; display:inline-block; margin-right:7px;
+  }
+  .tile h3 .glyph--ok { color: var(--teal-dark); }
+  .tile h3 .glyph--no { color: var(--coral-dark); }
+  .tile h3 .label { letter-spacing:.05em; }
+  .tile ul { margin:0; padding:0; list-style:none; font-size:15px; }
+  .tile ul li {
+    display:block; position:relative;
+    padding-left:20px; margin:0 0 10px;
+    line-height:1.55; min-height:1.55em;
+  }
+  .tile ul li:last-child { margin-bottom:0; }
+  .tile ul li::before {
+    content:"•"; position:absolute; left:4px; top:0;
+    line-height:1.55; color: var(--ink-soft);
+  }
+  .tile--have { border-color: var(--teal-dark); }
+  .tile--gap  { border-color: var(--coral-dark); }
+
+  /* ---------- callout ---------- */
+  .callout { padding:20px 24px; margin-top:22px; background: var(--gold); border-color: var(--ink); }
+  .callout h3 { font-family:var(--font-display); font-size:21px; line-height:1.35; margin:0 0 10px; }
+  .callout p { margin:0 0 12px; font-size:16px; line-height:1.6; }
+  .callout p:last-child { margin-bottom:0; }
+
+  /* ---------- decision cards ---------- */
+  .cards { display:grid; gap:20px; }
+  .card { padding:0; overflow:hidden; }
+  .card-head {
+    padding:16px 20px 14px; border-bottom:4px solid var(--ink);
+    background: var(--parchment);
+    display:flex; gap:14px; align-items:flex-start; flex-wrap:wrap;
+  }
+  .card-id {
+    font-family:var(--font-display); font-weight:800; font-size:17px;
+    background: var(--sea-2); color: var(--paper);
+    border:3px solid var(--ink); border-radius:10px; padding:2px 11px; flex:none;
+  }
+  .card-head--ux .card-id { background: var(--timber-dark); }
+  .card-title { font-family:var(--font-display); font-weight:800; font-size:21px; line-height:1.3; margin:0; flex:1 1 260px; }
+  .card-why { flex-basis:100%; margin:8px 0 0; font-size:15px; line-height:1.6; color:var(--ink-soft); }
+  /* An inline at a smaller font-size with a UNITLESS inherited line-height computes
+     its own, shorter line box — mixed-metric inlines were the last common factor in
+     the overlap reports. Pin the line-height in px so inline code occupies exactly
+     the same vertical space as the text around it. */
+  .card-why code, .inline-code, .sec-note code, .mock-flag code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size:.88em; line-height:22px; background: var(--parchment-dark);
+    padding:0 5px; border-radius:5px; word-break:break-word;
+  }
+  .sec-tag .arrow { line-height:22px; }
+
+  .opts { padding:14px 20px 18px; display:grid; gap:10px; }
+  .opt {
+    display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:start;
+    padding:12px 14px; border:3px solid var(--parchment-dark); border-radius:12px;
+    cursor:pointer; background:#fffdf7; transition: border-color .12s ease, background .12s ease;
+  }
+  .opt:hover { border-color: var(--sea-1); }
+  .opt input { margin:3px 0 0; width:22px; height:22px; accent-color: var(--coral); cursor:pointer; flex:none; }
+  .opt:has(input:checked) { border-color: var(--coral); background: #fff2ec; }
+  .opt-body strong { font-family:var(--font-display); font-size:17px; line-height:1.4; display:block; margin-bottom:3px; }
+  .opt-body span { font-size:15px; line-height:1.55; color: var(--ink-soft); display:block; }
+  .opt-cost {
+    font-family:var(--font-display); font-weight:800; font-size:15px;
+    border:3px solid var(--ink); border-radius:999px; padding:2px 12px;
+    background: var(--paper); white-space:nowrap; align-self:center;
+  }
+  .opt-cost.free { background: var(--lime); }
+  .opt-cost.big  { background: var(--coral); color: var(--paper); }
+  .rec {
+    font-family:var(--font-display); font-weight:800; font-size:12px; letter-spacing:.09em;
+    background: var(--lime); border:2px solid var(--ink); border-radius:999px;
+    padding:1px 9px; margin-left:8px; text-transform:uppercase; white-space:nowrap;
+  }
+
+  /* ---------- per-card status ---------- */
+  .card-status {
+    font-family:var(--font-display); font-weight:800; font-size:12px; letter-spacing:.08em;
+    text-transform:uppercase; line-height:1.5; white-space:nowrap;
+    border:3px solid var(--ink); border-radius:999px; padding:2px 11px;
+    background: var(--paper); color: var(--ink-soft); flex:none; align-self:center;
+  }
+  .card-status[data-state="selected"] { background: var(--gold); color: var(--ink); }
+  .card-status[data-state="queued"]   { background: var(--lime); color: var(--ink); }
+  .card-status[data-state="changed"]  { background: var(--coral); color: var(--paper); }
+  .card.is-queued { box-shadow: 6px 6px 0 rgba(58,46,42,.28), inset 0 0 0 3px var(--lime); }
+
+  /* ---------- ledger ---------- */
+  .ledger-bar { height:26px; border:4px solid var(--ink); border-radius:999px; background: var(--paper); overflow:hidden; position:relative; }
+  .ledger-fill { height:100%; width:0; background: var(--teal); transition: width .25s ease; }
+  .ledger-fill.over { background: var(--coral); }
+  .ledger-mark { position:absolute; top:-6px; bottom:-6px; width:4px; background: var(--ink); }
+  .ledger-legend { display:flex; justify-content:space-between; font-size:14px; color:var(--ink-soft); margin-top:8px; }
+
+  /* ---------- sticky submit ---------- */
+  .dock {
+    position:fixed; left:0; right:0; bottom:0; z-index:50;
+    background: var(--parchment); border-top:5px solid var(--ink);
+    box-shadow: 0 -6px 0 rgba(58,46,42,.18);
+  }
+  .dock-inner {
+    max-width:1120px; margin:0 auto; padding:12px 20px;
+    display:flex; gap:16px; align-items:center; flex-wrap:wrap; justify-content:space-between;
+  }
+  .dock-stats { display:flex; gap:22px; flex-wrap:wrap; align-items:center; }
+  .dock-stat { font-family:var(--font-display); font-weight:800; font-size:15px; line-height:1.4; }
+  .dock-stat b { font-size:24px; display:block; line-height:1.25; }
+  .dock-stat.warn b { color: var(--coral-dark); }
+  .btn-chunk {
+    font-family: var(--font-display); font-weight:700; font-size:22px;
+    color: var(--paper); background: var(--coral);
+    border:4px solid var(--ink); border-radius:16px;
+    box-shadow:0 6px 0 var(--ink); padding:11px 26px; min-height:60px;
+    cursor:pointer; transition: transform .06s ease, box-shadow .06s ease;
+  }
+  .btn-chunk:active { transform: translateY(6px); box-shadow:0 0 0 var(--ink); }
+  .btn-chunk--ghost { background: var(--paper); color: var(--ink); font-size:17px; min-height:52px; padding:9px 18px; }
+  .btn-chunk[disabled] { background: var(--parchment-dark); color: var(--ink-soft); box-shadow:0 6px 0 var(--ink-soft); cursor:not-allowed; }
+
+  /* ---------- inline UX mocks ---------- */
+  .mock { margin:0 20px 20px; padding:16px 16px 14px; border:3px dashed var(--sea-2); border-radius:12px; background:#f2fbfe; }
+  .mock-head { font-family:var(--font-display); font-weight:800; font-size:14px; line-height:1.4; letter-spacing:.07em; text-transform:uppercase; color:var(--sea-2); margin:0 0 12px; }
+  .mock-strip { display:grid; grid-template-columns:repeat(auto-fit, minmax(230px,1fr)); gap:14px; align-items:start; }
+  .mock-panel { min-width:0; }
+  .mock-stage {
+    border:3px solid var(--ink); border-radius:10px; overflow:hidden;
+    background:linear-gradient(180deg,var(--sky) 0%, #cfeef8 100%);
+    height:172px; position:relative; padding:8px;
+    display:flex; flex-direction:column; gap:6px;
+  }
+  .mock-stage--dim::after {
+    content:""; position:absolute; inset:0; background:rgba(58,46,42,.13); pointer-events:none;
+  }
+  .m-card {
+    background:var(--paper); border:2px solid var(--ink); border-radius:7px;
+    padding:4px 7px; font-size:10.5px; line-height:1.35; color:var(--ink);
+  }
+  .m-card--parch { background:var(--parchment); }
+  .m-row { display:flex; gap:5px; align-items:center; }
+  .m-crate { width:19px; height:15px; background:var(--timber); border:2px solid var(--ink); border-radius:3px; }
+  .m-crate--ghost { background:transparent; border-style:dashed; }
+  .m-bubble {
+    background:var(--paper); border:2px solid var(--ink); border-radius:8px;
+    padding:4px 7px; font-size:10.5px; line-height:1.35; flex:1;
+  }
+  .m-parrot { width:22px; height:22px; border-radius:50%; background:var(--lime); border:2px solid var(--ink); flex:none; }
+  .m-btn {
+    font-family:var(--font-display); font-weight:700; font-size:10.5px; line-height:1.3;
+    background:var(--coral); color:var(--paper); border:2px solid var(--ink);
+    border-radius:7px; box-shadow:0 3px 0 var(--ink); padding:4px 9px; display:inline-block;
+  }
+  .m-btn--ghost { background:var(--paper); color:var(--ink); }
+  .m-spacer { flex:1; }
+  .mock-cap { font-size:13px; line-height:1.5; color:var(--ink-soft); margin:8px 0 0; }
+  .mock-cap b { font-family:var(--font-display); color:var(--ink); display:block; font-size:13.5px; line-height:1.4; }
+  .mock-flag {
+    margin:14px 0 0; padding:11px 13px; background:var(--gold);
+    border:3px solid var(--ink); border-radius:10px; font-size:14px; line-height:1.55;
+  }
+
+  table.mini { width:100%; border-collapse:collapse; font-size:15px; }
+  table.mini th, table.mini td { text-align:left; padding:7px 10px; border-bottom:2px solid var(--parchment-dark); vertical-align:top; }
+  table.mini th { font-family:var(--font-display); font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-soft); }
+  .scroll-x { overflow-x:auto; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="paper mast-card tilt-l">
+    <p class="eyebrow">/orchestrate plan · phases 1–2</p>
+    <h1>Isle Multiply — close every open decision</h1>
+    <p class="dek">
+      The exit criterion for this phase: <strong>a ticket-writer with no access to you could answer every
+      “which way?” from the ADRs and UX spec alone.</strong> Below are the 12 forks that are still open.
+      Each answer becomes an ADR in <code class="inline-code">docs/adr/</code> or a clause in the UX spec.
+    </p>
+    <p class="dek" style="margin-top:12px;">
+      Answer whichever cards you're sure about, press <em>Queue answers</em>, and send — then come back
+      and do the next batch. The green <span class="rec" style="margin-left:0">recommended</span> badge
+      marks my pick without choosing for you. I won't act on any card you haven't queued.
+    </p>
+    <div class="paper callout" style="background:var(--lime);margin-top:18px;">
+      <h3>Fixed: your answers were being wiped</h3>
+      <p style="margin-bottom:8px;">
+        Every time I edited this page it live-reloaded, which reset the tracking to
+        <em>Not answered</em> — so your answers looked lost and you re-sent them. My bug, not yours.
+        Answers now persist across reloads, and the nine decisions I've already received and written up
+        are restored below and marked <strong>Sent</strong>.
+      </p>
+      <p style="margin-bottom:0;">
+        <strong>Please check D1.</strong> Your last batch listed it as undecided, but you'd chosen
+        <em>"serve the easier skill in place"</em> earlier and I'd already written ADR-0001 from it.
+        I kept that ADR rather than throw your decision away. It's restored as <strong>Sent</strong> —
+        change it if that's wrong. <strong>Genuinely open: D5, D9, D10.</strong>
+      </p>
+    </div>
+    <ul class="route">
+      <li class="now">1–2 plan</li>
+      <li>3 epics</li>
+      <li>4 tickets</li>
+      <li>5 build</li>
+      <li>6 start</li>
+    </ul>
+  </div>
+</header>
+
+<section>
+  <h2><span class="num">A</span> Where the repo actually stands</h2>
+  <p class="sec-note">Verified against the working tree, not the docs — the two had drifted.</p>
+  <div class="tiles">
+    <div class="paper tile tile--have">
+      <h3><span class="glyph glyph--ok" aria-hidden="true">✓</span><span class="label">Built &amp; deployed</span></h3>
+      <ul>
+        <li>Mastery engine (<code class="inline-code">recordResult</code>, tiers, spaced re-check, demotion)</li>
+        <li>Chart screen = map = progress display</li>
+        <li>Harbor of Groups + Rhythm Reef mechanics</li>
+        <li>Harbor Arrival growth report</li>
+        <li><code class="inline-code">tokens.css</code> — a genuinely opinionated system</li>
+        <li>Railway deploy from repo</li>
+      </ul>
+    </div>
+    <div class="paper tile tile--gap">
+      <h3><span class="glyph glyph--no" aria-hidden="true">✗</span><span class="label">Missing for orchestrate</span></h3>
+      <ul>
+        <li>Tracker is <strong>empty</strong> — 0 issues, 0 labels, 0 milestones</li>
+        <li>No <code class="inline-code">docs/adr/</code></li>
+        <li>No <code class="inline-code">.orchestrator.yml</code>, no gate runner</li>
+        <li>No tests at all</li>
+        <li>No written UX spec (only greybox HTML)</li>
+      </ul>
+    </div>
+    <div class="paper tile tile--gap">
+      <h3><span class="glyph glyph--no" aria-hidden="true">✗</span><span class="label">Missing for the product</span></h3>
+      <ul>
+        <li>Mills + Cove have <em>no mechanic</em> — they fall through to Harbor of Groups</li>
+        <li><code class="inline-code">src/content/</code> written but wired to nothing</li>
+        <li>Drop-back is advisory: the event fires, nothing serves it</li>
+        <li>No tool rack, no island-waking beat</li>
+        <li>PLANNING Step 6 Decision line still blank</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="paper callout tilt-r">
+    <h3>⏱ The tension I have to name</h3>
+    <p>
+      It is Tuesday. The interview-ready build is due <strong>Wednesday evening</strong>. The full orchestrate
+      route puts a <strong>repo-bootstrap epic</strong> (labels, CI, gate runner, <code class="inline-code">.orchestrator.yml</code>,
+      headless permission allowlist) in front of the first game ticket — likely more hours than you have.
+    </p>
+    <p>
+      The skill sanctions <strong>manual-drive</strong> as the fast path when the deadline is tighter than the
+      bootstrap: same tickets, same tracker, same gate, but you drive <code class="inline-code">/implement</code> one at a time
+      instead of installing the tick loop. That's a <code class="inline-code">build</code>-time call — flagging it now so it doesn't
+      ambush you Wednesday. <strong>Either way, <code class="inline-code">plan</code> ends at ADRs + UX spec.</strong>
+    </p>
+  </div>
+</section>
+
+<form id="decisions">
+
+<section>
+  <h2><span class="num">B</span> Architecture decisions</h2>
+  <span class="sec-tag"><span class="arrow" aria-hidden="true">→</span> become ADRs</span>
+  <p class="sec-note">Each of these is a fork two engineers could argue about, so a ticket can't be written until it's closed.</p>
+
+  <div class="cards">
+
+    <!-- D1 -->
+    <div class="paper card">
+      <div class="card-head">
+        <span class="card-id">D1</span>
+        <h3 class="card-title">Prerequisite drop-back: advisory or real?</h3>
+        <p class="card-why">
+          <strong>The idea:</strong> when a kid keeps missing 7×8, the right teaching move isn't to hand them
+          7×8 again — it's to quietly back up and shore up the easier skill sitting underneath it, then climb
+          back. This is the single thing the PRD says is worth stealing from Prodigy.
+          <br><br>
+          <strong>What's actually happening:</strong> the engine already <em>notices</em> — after two misses in
+          a row it announces "back up to skip-counting." Nothing listens. The next problem is picked from the
+          current island's skills only, so the kid just gets another 7×8. The promise is in the pitch and
+          missing from the build.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D1" value="global-pin" data-h="0.5" data-rec="1">
+          <span class="opt-body"><strong>Actually serve the easier skill <span class="rec">recommended</span></strong>
+          <span>When the engine says "back up to skip-counting," serve a skip-counting problem next — even though skip-counting belongs to a different island. This works because the game already picks which minigame to show from the <em>skill</em>, not the island: a skip-counting problem automatically stages as the Rhythm Reef hopping game, right where the kid is standing. Nobody has to sail anywhere, and the kid never sees a "you failed, go back" message.</span></span>
+          <span class="opt-cost">~0.5h</span></label>
+        <label class="opt"><input type="radio" name="D1" value="sail-back" data-h="2">
+          <span class="opt-body"><strong>Send them back to the earlier island</strong>
+          <span>The Chart says "the Harbor needs a delivery first" and steers the kid to the island where that easier skill lives. Truer to the story — you really do sail back — but it's a whole extra screen flow to build, and it makes struggling feel like being sent backwards.</span></span>
+          <span class="opt-cost big">~2h</span></label>
+        <label class="opt"><input type="radio" name="D1" value="advisory" data-h="0">
+          <span class="opt-body"><strong>Do nothing</strong>
+          <span>The engine keeps noticing and nothing keeps happening. Write it down honestly as a known gap, and don't claim drop-back works in the demo or the interview.</span></span>
+          <span class="opt-cost free">0h</span></label>
+      </div>
+
+      <div class="mock">
+        <p class="mock-head"><span style="font-family:system-ui,sans-serif;letter-spacing:0;" aria-hidden="true">↓</span> You asked what option 2 looks like — "Send them back to the earlier island"</p>
+        <div class="mock-strip">
+
+          <div class="mock-panel">
+            <div class="mock-stage mock-stage--dim">
+              <div class="m-card m-card--parch"><strong>Beaver asks:</strong><br>A big one: 7 × 8 planks. Split it smart!</div>
+              <div class="m-row" style="justify-content:center;margin-top:2px;">
+                <span class="m-crate"></span><span class="m-crate"></span>
+                <span class="m-crate m-crate--ghost"></span><span class="m-crate m-crate--ghost"></span>
+              </div>
+              <div class="m-spacer"></div>
+              <div class="m-row"><span class="m-parrot"></span>
+                <span class="m-bubble">It was 56. We'll get the next one!</span></div>
+            </div>
+            <p class="mock-cap"><b>1 · Second miss at the Mills</b>
+              The engine decides the real problem is further down: skip-counting isn't solid yet.</p>
+          </div>
+
+          <div class="mock-panel">
+            <div class="mock-stage">
+              <div class="m-spacer"></div>
+              <div class="m-card" style="text-align:center;">
+                <strong style="font-size:11.5px;">A letter from Skip</strong><br>
+                "The Reef has the supplies we need for this one. Two quick hops and we're back."
+              </div>
+              <div class="m-row" style="justify-content:center;gap:7px;margin-top:6px;">
+                <span class="m-btn">Sail to the Reef</span>
+                <span class="m-btn m-btn--ghost">Stay here</span>
+              </div>
+              <div class="m-spacer"></div>
+            </div>
+            <p class="mock-cap"><b>2 · The nudge</b>
+              A new overlay that doesn't exist yet. Framed as supplies, never as failure — nothing says "too hard for you."</p>
+          </div>
+
+          <div class="mock-panel">
+            <div class="mock-stage" style="padding:0;">
+              <svg viewBox="0 0 240 172" width="100%" height="100%" role="img"
+                   aria-label="Chart screen with a dotted route from Splitwood Mills back to Rhythm Reef, the Reef highlighted in gold">
+                <rect width="240" height="172" fill="#17b3d1"/>
+                <path d="M0 0h240v172H0z" fill="#aee9f7" opacity=".28"/>
+                <path d="M96 118 C 76 108, 64 92, 62 74" stroke="#3a2e2a" stroke-width="3"
+                      stroke-dasharray="6 6" fill="none" stroke-linecap="round"/>
+                <circle cx="62" cy="66" r="21" fill="#ffd65c" opacity=".55"/>
+                <ellipse cx="62" cy="66" rx="16" ry="12" fill="#a4e022" stroke="#3a2e2a" stroke-width="3"/>
+                <text x="62" y="41" font-family="Baloo 2, sans-serif" font-size="10" font-weight="700"
+                      fill="#3a2e2a" text-anchor="middle">Rhythm Reef</text>
+                <ellipse cx="104" cy="126" rx="16" ry="12" fill="#d98f43" stroke="#3a2e2a" stroke-width="3"/>
+                <text x="104" y="150" font-family="Baloo 2, sans-serif" font-size="10" font-weight="700"
+                      fill="#3a2e2a" text-anchor="middle">Splitwood</text>
+                <ellipse cx="176" cy="58" rx="14" ry="11" fill="#f7e6c4" stroke="#3a2e2a" stroke-width="3"/>
+                <ellipse cx="192" cy="128" rx="14" ry="11" fill="#6b5a52" opacity=".45"/>
+                <path d="M97 118 l7-5 7 5-7 4z" fill="#fff6e3" stroke="#3a2e2a" stroke-width="2"/>
+              </svg>
+            </div>
+            <p class="mock-cap"><b>3 · The Chart, re-entered</b>
+              Route drawn backwards, the Reef pulsing gold. Two extra screen states and a new Chart mode.</p>
+          </div>
+
+        </div>
+
+        <p class="mock-flag">
+          <strong>What the mock exposes:</strong> "Stay here" needs an answer. If the kid declines, the game still
+          has to serve <em>something</em> — and the only sensible something is the easier skill served in place,
+          which is option 1. So option 2 doesn't replace option 1, it wraps a screen flow around it.
+          That's the real reason I'd start with option 1: it's the part option 2 is built on, and it's 0.5h
+          instead of 2.5h. Option 2 is a genuinely better <em>story</em> if Wednesday goes fast.
+        </p>
+      </div>
+    </div>
+
+    <!-- D2 -->
+    <div class="paper card">
+      <div class="card-head">
+        <span class="card-id">D2</span>
+        <h3 class="card-title">Can we make the engine's dice predictable for tests?</h3>
+        <p class="card-why">
+          <strong>The problem:</strong> two parts of the engine roll dice — the part that picks
+          <em>which skill to ask about next</em>, and the part that <em>makes up the actual numbers</em>
+          (3×4 vs 7×8). Randomness is right for the kid and useless for a test: you can't check
+          "did it pick the correct skill?" when the answer is different every run.
+          <br><br>
+          <strong>The good news:</strong> the part that actually scores mastery
+          (<code>recordResult</code>) rolls no dice at all — it's already perfectly testable either way.
+          So this only affects how much of the engine you can prove correct.
+          <br><br>
+          <strong>Why it's decided now:</strong> the fix changes a function signature that several
+          tickets will touch at once, so they all have to agree on the exact wording up front — otherwise
+          two agents write two incompatible versions.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D2" value="inject-rng" data-h="0.5" data-rec="1">
+          <span class="opt-body"><strong>Let a test hand the engine loaded dice <span class="rec">recommended</span></strong>
+          <span>Add one optional extra argument to those two functions: "here's the dice to use." The real game leaves it out and gets normal randomness, so <em>nothing at any existing call site changes</em>. A test passes in a fixed script of numbers and gets the same result every single run. About ten lines of code, and it's what makes the "this engine could run unchanged on a server" claim literally true rather than aspirational.</span></span>
+          <span class="opt-cost">~0.5h</span></label>
+        <label class="opt"><input type="radio" name="D2" value="keep-random" data-h="0">
+          <span class="opt-body"><strong>Leave the dice alone</strong>
+          <span>Test only the scoring part — which is genuinely the most important part. Skill-picking and problem-making stay untested, so a bug in "which problem comes next" would have to be caught by playing.</span></span>
+          <span class="opt-cost free">0h</span></label>
+      </div>
+    </div>
+
+    <!-- D3 -->
+    <div class="paper card">
+      <div class="card-head">
+        <span class="card-id">D3</span>
+        <h3 class="card-title">Test runner &amp; gate tiers</h3>
+        <p class="card-why">
+          This one produces <code>.orchestrator.yml</code> and <code>scripts/gate.sh</code> — the
+          <code>tickets</code> verb is blocked until it's answered, because every ticket carries a risk tier that
+          selects a gate suite. There are currently <strong>zero</strong> tests in the repo.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D3" value="vitest" data-h="1.5" data-rec="1">
+          <span class="opt-body"><strong>Vitest, engine-only <span class="rec">recommended</span></strong>
+          <span><code>docs</code>=oxlint · <code>logic</code>=oxlint+vitest · <code>api</code>=same · <code>ui</code>=+<code>tsc -b &amp;&amp; vite build</code>. Build-as-gate catches type errors without an e2e rig. Every §5.2 transition gets a unit test.</span></span>
+          <span class="opt-cost">~1.5h</span></label>
+        <label class="opt"><input type="radio" name="D3" value="vitest-playwright" data-h="3.5">
+          <span class="opt-body"><strong>Vitest + Playwright smoke</strong>
+          <span>Adds one iPad-viewport run through a delivery. Directly evidences "works on iPad Safari" from the definition of done — but the rig is the expensive part, tonight.</span></span>
+          <span class="opt-cost big">~3.5h</span></label>
+        <label class="opt"><input type="radio" name="D3" value="lint-build" data-h="0.25">
+          <span class="opt-body"><strong>No tests — gates = lint + build</strong>
+          <span>Honest and fast. Costs you the strongest engineering answer available: the mastery engine is a pure reducer with a documented rule table, which is the single most testable thing in the repo.</span></span>
+          <span class="opt-cost free">~0.25h</span></label>
+      </div>
+    </div>
+
+    <!-- D4 -->
+    <div class="paper card">
+      <div class="card-head">
+        <span class="card-id">D4</span>
+        <h3 class="card-title">The game has two copies of its own voice</h3>
+        <p class="card-why">
+          <strong>What happened:</strong> STORY.md is the story bible — the Tallyman, Skip the parrot who
+          physically can't count by ones, the message in a bottle. All of that got typed up into a tidy set of
+          data files. <em>Nothing reads them.</em>
+          <br><br>
+          Meanwhile the words a kid actually sees are hardcoded in the middle of the island screen's code, as a
+          long "if it's this skill, say this" list. So the game carries two voices: the good one nobody uses, and
+          the placeholder one on screen. Every hour that passes, they drift further apart.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D4" value="narrator" data-h="1.5" data-rec="1">
+          <span class="opt-body"><strong>One small file that answers "what should they say?" <span class="rec">recommended</span></strong>
+          <span>A single module whose only job is to answer two questions: what does the customer ask for this problem, and what does Skip say right now. The screen asks; it looks the answer up in the story data. The hardcoded lists get deleted. It also closes a bug waiting to happen — right now the words would be re-rolled every time the screen redraws, so a cargo joke could change mid-problem. Using the problem itself as the seed means the same problem always says the same thing.</span></span>
+          <span class="opt-cost">~1.5h</span></label>
+        <label class="opt"><input type="radio" name="D4" value="context" data-h="2">
+          <span class="opt-body"><strong>Same thing, plumbed through React</strong>
+          <span>Identical idea, but wired through React's context system so the whole voice could be swapped while the game runs — genuinely useful if you ever translate it. More machinery, no payoff before Wednesday.</span></span>
+          <span class="opt-cost big">~2h</span></label>
+        <label class="opt"><input type="radio" name="D4" value="leave" data-h="0">
+          <span class="opt-body"><strong>Leave the placeholder words</strong>
+          <span>The story files stay a folder nobody imports. That's the sort of thing a reviewer notices within a minute of opening the repo — and it quietly undoes the narrative work that was done specifically to fix "no antagonist, no mystery, no humor."</span></span>
+          <span class="opt-cost free">0h</span></label>
+      </div>
+    </div>
+
+    <!-- D5 -->
+    <div class="paper card">
+      <div class="card-head">
+        <span class="card-id">D5</span>
+        <h3 class="card-title">Build the "send it to a server" machinery, or answer from the diagram?</h3>
+        <p class="card-why">
+          <strong>The setup:</strong> you're expected to be asked "how would this handle a million interactions
+          a minute?" — probably as the <em>first</em> question. Your answer rests on the game keeping a tiny
+          record of each answered problem and shipping those off in small batches, which is what turns a scary
+          number into an ordinary queue.
+          <br><br>
+          <strong>The state:</strong> the architecture doc lays that out in full. The game itself sends nothing
+          anywhere — everything stays on the kid's iPad. The question is whether to build a working version of
+          the sending machinery with the destination stubbed out, or to answer from the design.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D5" value="paper" data-h="0" data-rec="1">
+          <span class="opt-body"><strong>Don't build it — answer from the design <span class="rec">recommended</span></strong>
+          <span>It's a design question, and the doc already answers it in more depth than a demo could. A buffer that carefully batches events and then throws them away doesn't prove anything a whiteboard doesn't, and you can't load-test a stub. Spend the hour on something a kid can see.</span></span>
+          <span class="opt-cost free">0h</span></label>
+        <label class="opt"><input type="radio" name="D5" value="stub" data-h="1">
+          <span class="opt-body"><strong>Build the real event + batching, discard at the end</strong>
+          <span>Buys exactly one concrete beat for the demo video: "here's the event the game just made, here's the batch of ten, here's where it would go." Worth it only if Wednesday runs ahead of schedule.</span></span>
+          <span class="opt-cost">~1h</span></label>
+      </div>
+    </div>
+
+    <!-- D6 -->
+    <div class="paper card">
+      <div class="card-head">
+        <span class="card-id">D6</span>
+        <h3 class="card-title">Stop anyone from accidentally tangling the engine into the UI</h3>
+        <p class="card-why">
+          <strong>Why it matters:</strong> the mastery engine is deliberately written so it has no idea React or
+          any screen exists. That's the whole reason you can say <em>"the same code running in the kid's browser
+          could run unchanged on a server"</em> — which is the backbone of the scaling answer.
+          <br><br>
+          <strong>The exposure:</strong> nothing currently stops someone from importing a screen into the engine
+          and quietly breaking that — including an agent working a ticket tomorrow at speed. Today it's a promise
+          held up by good intentions, and the architecture doc admits as much.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D6" value="lint" data-h="0.25" data-rec="1">
+          <span class="opt-body"><strong>Make it a rule the checker enforces <span class="rec">recommended</span></strong>
+          <span>Add a lint rule saying "nothing in the engine folder may import React or any screen." It runs on every check, so the moment someone crosses the line the build fails with a clear message instead of a subtle tangle. A few lines of config — and it upgrades an interview claim from something you assert to something you can point at.</span></span>
+          <span class="opt-cost free">~0.25h</span></label>
+        <label class="opt"><input type="radio" name="D6" value="convention" data-h="0">
+          <span class="opt-body"><strong>Trust it</strong>
+          <span>Leave the doc's honest admission that this is a convention rather than an enforced rule.</span></span>
+          <span class="opt-cost free">0h</span></label>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">C</span> Product and UX decisions</h2>
+  <span class="sec-tag"><span class="arrow" aria-hidden="true">→</span> become the UX spec</span>
+  <p class="sec-note">
+    PLANNING Steps 6–8 are unstarted on paper, but Step 6 is <em>de facto</em> implemented in
+    <code class="inline-code">tokens.css</code>. These close the gap between what's decided, what's built, and what's written down.
+  </p>
+
+  <div class="cards">
+
+    <!-- D7 -->
+    <div class="paper card">
+      <div class="card-head card-head--ux">
+        <span class="card-id">D7</span>
+        <h3 class="card-title">Ratify the art direction (PLANNING Step 6)</h3>
+        <p class="card-why">
+          Step 6's Decision line is blank, yet <code>tokens.css</code> already commits hard: flat fills, 4px ink
+          outlines, <em>hard</em> offset shadows, slight rotations, explicit bans on gradients and glassmorphism,
+          Baloo 2 + Nunito. That is not a vibe-coded default — it just isn't recorded anywhere.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D7" value="ratify" data-h="0.75" data-rec="1">
+          <span class="opt-body"><strong>Ratify "Paperlight, tropical" as built <span class="rec">recommended</span></strong>
+          <span>Write the token spec + banned-tells list into the UX spec, fill Step 6's Decision line, mark it done. Documentation only — zero code churn.</span></span>
+          <span class="opt-cost">~0.75h</span></label>
+        <label class="opt"><input type="radio" name="D7" value="revisit" data-h="4">
+          <span class="opt-body"><strong>Revisit the direction</strong>
+          <span>Only if the built screens don't survive the squint test against a shadcn template. Restyling on Wednesday is how deadlines get missed.</span></span>
+          <span class="opt-cost big">~4h+</span></label>
+      </div>
+    </div>
+
+    <!-- D8 -->
+    <div class="paper card">
+      <div class="card-head card-head--ux">
+        <span class="card-id">D8</span>
+        <h3 class="card-title">The glow budget</h3>
+        <p class="card-why">
+          The whole Paperlight thesis is that <em>one</em> painterly effect is reserved for mastery. <code>tokens.css</code>
+          says "3 uses budgeted"; the code spends exactly 1 (the Harbor Arrival card). A budget nobody wrote down
+          gets spent by accident — this is the rule a ticket-writer needs.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D8" value="three" data-h="0" data-rec="1">
+          <span class="opt-body"><strong>Exactly 3 <span class="rec">recommended</span></strong>
+          <span>1) island-waking on the Chart · 2) tool-earned overlay · 3) Harbor Arrival card when a skill was mastered this run. Nothing else in the app may use <code>--gold</code> as a glow.</span></span>
+          <span class="opt-cost free">rule</span></label>
+        <label class="opt"><input type="radio" name="D8" value="one" data-h="0">
+          <span class="opt-body"><strong>Exactly 1 — island-waking only</strong>
+          <span>Strictest reading. Maximum impact per use; the Arrival card loses its payoff moment.</span></span>
+          <span class="opt-cost free">rule</span></label>
+        <label class="opt"><input type="radio" name="D8" value="unbudgeted" data-h="0">
+          <span class="opt-body"><strong>Unbudgeted</strong>
+          <span>Use it wherever it looks good. This is the failure mode the design doc exists to prevent.</span></span>
+          <span class="opt-cost free">rule</span></label>
+      </div>
+    </div>
+
+    <!-- D9 -->
+    <div class="paper card">
+      <div class="card-head card-head--ux">
+        <span class="card-id">D9</span>
+        <h3 class="card-title">The remaining island mechanics — the biggest lever</h3>
+        <p class="card-why">
+          <strong>The promise:</strong> each island's minigame <em>is</em> its skill — so mastering something new
+          visibly changes what you do, and session 10 doesn't feel like session 1. That's the spiky idea in
+          your design.
+          <br><br>
+          <strong>The reality:</strong> two of those minigames exist — stacking crates, and hopping to a
+          drumbeat. Everything else quietly gets handed the crates game. Splitwood Mills and Fairshare Cove
+          look different on the map and play identically.
+          <br><br>
+          <strong>Where it hurts most:</strong> the Split (7×8 solved as 7×5 plus 7×3) is the keystone of your
+          own skill ladder — you called it "the make-10 of multiplication." It's currently taught with crates,
+          which is the one visual that <em>can't</em> show a number being broken apart.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D9" value="mills" data-h="3" data-rec="1">
+          <span class="opt-body"><strong>Build the sawmill only <span class="rec">recommended</span></strong>
+          <span>A too-big order gets physically sawn into two easy pieces, each solved with facts the kid already owns, then joined back together. Fairshare Cove keeps borrowing the crates game. This is the single best evidence you can show for "innovative mechanics" and "feedback that teaches" — both phrases lifted straight out of the Nerdy prompt.</span></span>
+          <span class="opt-cost">~3h</span></label>
+        <label class="opt"><input type="radio" name="D9" value="mills-cove" data-h="5.5">
+          <span class="opt-body"><strong>Build the sawmill and the dealing game</strong>
+          <span>The second one shares a shipment out among waiting customers, so "6 × ? = 24" is answered by dealing rows. Delivers the variety promise completely: four islands, four things to do. Realistically that's all of Wednesday, leaving nothing for the celebration beat or the demo video.</span></span>
+          <span class="opt-cost big">~5.5h</span></label>
+        <label class="opt"><input type="radio" name="D9" value="neither" data-h="0">
+          <span class="opt-body"><strong>Ship two islands and say two islands</strong>
+          <span>Cut Mills and Cove from the map rather than shipping islands that pretend to be different. A smaller honest game reads better than a visible fake — and a reviewer who sails to a "new" island and gets the same crates will notice within seconds.</span></span>
+          <span class="opt-cost free">0h</span></label>
+      </div>
+    </div>
+
+    <!-- D10 -->
+    <div class="paper card">
+      <div class="card-head card-head--ux">
+        <span class="card-id">D10</span>
+        <h3 class="card-title">The tool rack: display, or real ability?</h3>
+        <p class="card-why">
+          When a kid finally masters the Split, they earn <strong>the Splitter</strong> — a saw that lives on
+          their boat from then on. Same for every other strategy: master it, keep it forever. None of it is
+          built yet.
+          <br><br>
+          <strong>The only question here: when the kid taps the Splitter, does anything happen?</strong>
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D10" value="display" data-h="1.5" data-rec="1">
+          <span class="opt-body"><strong>No — tapping does nothing <span class="rec">recommended</span></strong>
+          <span>The tools are keepsakes. They appear on the boat as the kid earns them, and if a skill goes rusty its tool looks worn until they practise it back. Nothing about the game changes — it's a display of what you own. Cheapest option, and you can tell the panel that making them work is the obvious next step, which is a good answer rather than an excuse.</span></span>
+          <span class="opt-cost">~1.5h</span></label>
+        <label class="opt"><input type="radio" name="D10" value="functional" data-h="4">
+          <span class="opt-body"><strong>Yes — the tool does the job</strong>
+          <span>A kid stuck on 7×8 taps the Splitter, and it cuts the problem into 7×5 and 7×3 — two facts they already own. <strong>One thing has to be settled in the same breath, and here it is: a kid who uses the Splitter still counts as getting it right on the first try.</strong> The Splitter <em>is</em> the lesson. Marking it wrong would punish a kid for doing exactly what you spent a whole island teaching them. Best idea in your design doc, and the most expensive.</span></span>
+          <span class="opt-cost big">~4h</span></label>
+        <label class="opt"><input type="radio" name="D10" value="none" data-h="0">
+          <span class="opt-body"><strong>Don't build it at all</strong>
+          <span>The map lighting up island by island already shows the kid what they've earned.</span></span>
+          <span class="opt-cost free">0h</span></label>
+      </div>
+    </div>
+
+    <!-- D11 -->
+    <div class="paper card">
+      <div class="card-head card-head--ux">
+        <span class="card-id">D11</span>
+        <h3 class="card-title">The island-waking celebration</h3>
+        <p class="card-why">
+          This is the product stance made visible — the one moment where "rewards are earned only by demonstrated
+          mastery" becomes something a kid can see. §11 lists it as unstarted. It is also, bluntly, the shot the
+          demo video is built around.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D11" value="full" data-h="2" data-rec="1">
+          <span class="opt-body"><strong>Full beat on the Chart <span class="rec">recommended</span></strong>
+          <span>Island lights gold and starts animating, the crew member joins the boat, the tool lands on the rack. Spends glow use 1. One overlay component driven by the <code>mastered</code> event that already exists.</span></span>
+          <span class="opt-cost">~2h</span></label>
+        <label class="opt"><input type="radio" name="D11" value="card-only" data-h="0">
+          <span class="opt-body"><strong>Arrival-card glow only</strong>
+          <span>Today's behavior: the card glows and a line says "WOKE UP!". The payoff lands on a text list rather than on the world.</span></span>
+          <span class="opt-cost free">0h</span></label>
+      </div>
+    </div>
+
+    <!-- D12 -->
+    <div class="paper card">
+      <div class="card-head card-head--ux">
+        <span class="card-id">D12</span>
+        <h3 class="card-title">Narrative cadence — where the story actually appears</h3>
+        <p class="card-why">
+          STORY.md canon (the Tallyman, Skip's affliction, the Bottle, the Crew) is the layer that was adopted
+          <em>specifically</em> to fix "no antagonist, no mystery, no humor." A ticket-writer needs to know which beats
+          surface, and how often. Depends on D4.
+        </p>
+      </div>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="D12" value="full" data-h="1" data-rec="1">
+          <span class="opt-body"><strong>Four beats <span class="rec">recommended</span></strong>
+          <span>Skip line every stop (exists) · Tallyman memo on island entry · Bottle chapter at Harbor Arrival, keyed to lifetime deliveries · crew member joins on island-waking. Every message under ~25 words, all of it optional to the mechanics.</span></span>
+          <span class="opt-cost">~1h</span></label>
+        <label class="opt"><input type="radio" name="D12" value="skip-only" data-h="0">
+          <span class="opt-body"><strong>Skip's lines only</strong>
+          <span>No villain, no mystery. Reverts the 7/28 narrative decision in practice while leaving it in the docs.</span></span>
+          <span class="opt-cost free">0h</span></label>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">D</span> The ledger</h2>
+  <p class="sec-note">
+    Live total for the options selected above. The marker sits at <strong>10h</strong> — a realistic full
+    Wednesday, before the demo video, README pass and portal submission, which are not in these estimates.
+  </p>
+  <div class="paper tile">
+    <div class="ledger-bar">
+      <div class="ledger-fill" id="fill"></div>
+      <div class="ledger-mark" id="mark" style="left:66.6%"></div>
+    </div>
+    <div class="ledger-legend"><span>0h</span><span>10h — a full Wednesday</span><span>15h</span></div>
+    <p style="margin:14px 0 0;font-size:15px;">
+      All twelve recommendations together come to <strong>~12.5h</strong>, which is over the line. That is
+      deliberate: I'd rather show you the real number than quietly trim. The three cheapest things to drop are
+      <strong>D9 → Mills</strong> (−3h, but it's the most-judged item), <strong>D10 → display-only</strong> (−1.5h)
+      and <strong>D3 → lint+build</strong> (−1.25h, but it costs you the best engineering answer you have).
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="num">E</span> What I do with your answers</h2>
+  <div class="paper tile">
+    <div class="scroll-x">
+      <table class="mini">
+        <thead><tr><th>Output</th><th>Contents</th><th>Consumer</th></tr></thead>
+        <tbody>
+          <tr><td><code class="inline-code">docs/adr/0001…000N</code></td><td>One ADR per architecture decision (D1–D6), in <code class="inline-code">/domain-modeling</code> conventions</td><td>The <code class="inline-code">tickets</code> verb; the gate's faithfulness check</td></tr>
+          <tr><td><code class="inline-code">ARCHITECTURE.md</code></td><td>Folded: §3 dependency rule, §5.3 selection, §7.3 mechanic seam, §11 gaps rewritten</td><td>Interview panel; any engineer reading cold</td></tr>
+          <tr><td><code class="inline-code">UX_SPEC.md</code></td><td>Token spec, glow budget, per-screen annotated spec, mechanic phase contract, the D8–D12 rules</td><td>The build's UI verification — the thing the gate checks against</td></tr>
+          <tr><td><code class="inline-code">PLANNING.md</code></td><td>Steps 6–8 Decision lines filled; decision queue closed</td><td>You — it's the source of truth per CLAUDE.md</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:14px 0 0;font-size:15px;">
+      Then <code class="inline-code">plan</code> stops. Verb boundaries are hard stops — I will not roll into
+      <code class="inline-code">epics</code>, and I will not hand-code any of the above under this verb.
+    </p>
+  </div>
+</section>
+
+</form>
+
+</div>
+
+<div class="dock">
+  <div class="dock-inner">
+    <div class="dock-stats">
+      <div class="dock-stat">Sent<b id="queuedCount">0 / 12</b></div>
+      <div class="dock-stat">Ready to queue<b id="pendingCount">0</b></div>
+      <div class="dock-stat" id="hoursStat">Cost so far<b id="hours">0h</b></div>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <button type="button" class="btn-chunk btn-chunk--ghost" id="fillBtn">Fill in all recommendations</button>
+      <button type="button" class="btn-chunk" id="sendBtn" data-lavish-action disabled>Queue answers</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var QUESTIONS = [
+    ['D1','Drop-back'], ['D2','Seeded RNG'], ['D3','Test runner & gate tiers'],
+    ['D4','Content wiring'], ['D5','Telemetry'], ['D6','Dependency rule'],
+    ['D7','Art direction'], ['D8','Glow budget'], ['D9','Remaining mechanics'],
+    ['D10','Tool rack'], ['D11','Island-waking'], ['D12','Narrative cadence']
+  ];
+  var form = document.getElementById('decisions');
+
+  // Decisions the agent has actually RECEIVED and written up. This is the
+  // authoritative floor: editing this file live-reloads the page, which used to
+  // wipe the in-memory record and reset everything to "Not answered".
+  var RECEIVED = {
+    D1: 'global-pin', D2: 'inject-rng', D3: 'vitest', D4: 'narrator',
+    D5: 'paper', D6: 'convention', D7: 'ratify', D8: 'three',
+    D9: 'mills-cove', D11: 'full', D12: 'full'
+  };
+  var STORAGE_KEY = 'isle-multiply-plan-decisions-v1';
+
+  var stored = {};
+  try { stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {}; } catch (e) { stored = {}; }
+
+  // RECEIVED can never be forgotten; anything the browser remembers layers on top.
+  var sent = Object.assign({}, RECEIVED, stored.sent || {});
+  var batchNo = stored.batchNo || 0;
+  var selections = Object.assign({}, sent, stored.selections || {});
+
+  Object.keys(selections).forEach(function (id) {
+    var el = form.querySelector('input[name="' + id + '"][value="' + selections[id] + '"]');
+    if (el) el.checked = true;
+  });
+
+  function save() {
+    var sel = {};
+    QUESTIONS.forEach(function (q) {
+      var el = form.querySelector('input[name="' + q[0] + '"]:checked');
+      if (el) sel[q[0]] = el.value;
+    });
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ sent: sent, batchNo: batchNo, selections: sel }));
+    } catch (e) { /* private mode — the page still works, it just won't survive a reload */ }
+  }
+
+  // Attach a status chip to every card header, keyed to its question id.
+  var chips = {};
+  QUESTIONS.forEach(function (q) {
+    var input = form.querySelector('input[name="' + q[0] + '"]');
+    if (!input) return;
+    var card = input.closest('.card');
+    var head = card.querySelector('.card-head');
+    var chip = document.createElement('span');
+    chip.className = 'card-status';
+    chip.dataset.state = 'empty';
+    chip.textContent = 'Not answered';
+    // Insert before .card-why so it sits on the title row.
+    var why = head.querySelector('.card-why');
+    if (why) head.insertBefore(chip, why); else head.appendChild(chip);
+    chips[q[0]] = { chip: chip, card: card };
+  });
+
+  function selection(id) {
+    var el = form.querySelector('input[name="' + id + '"]:checked');
+    if (!el) return null;
+    var strong = el.closest('.opt').querySelector('.opt-body strong');
+    var label = strong ? strong.textContent.replace('recommended', '').trim() : el.value;
+    return { id: id, value: el.value, label: label, hours: parseFloat(el.dataset.h || '0') };
+  }
+
+  function pending() {
+    return QUESTIONS.map(function (q) {
+      var s = selection(q[0]);
+      if (!s) return null;
+      if (sent[q[0]] === s.value) return null;   // already queued, unchanged
+      s.topic = q[1];
+      s.supersedes = Object.prototype.hasOwnProperty.call(sent, q[0]) ? sent[q[0]] : null;
+      return s;
+    }).filter(Boolean);
+  }
+
+  function refresh() {
+    var newOnes = pending();
+    var pendingIds = {};
+    newOnes.forEach(function (s) { pendingIds[s.id] = s.supersedes ? 'changed' : 'selected'; });
+
+    var hours = 0, sentCount = 0;
+    QUESTIONS.forEach(function (q) {
+      var id = q[0];
+      var s = selection(id);
+      var c = chips[id];
+      if (!c) return;
+      if (pendingIds[id] === 'changed') {
+        c.chip.dataset.state = 'changed';
+        c.chip.textContent = 'Changed — requeue';
+      } else if (pendingIds[id] === 'selected') {
+        c.chip.dataset.state = 'selected';
+        c.chip.textContent = 'Ready to queue';
+      } else if (Object.prototype.hasOwnProperty.call(sent, id)) {
+        c.chip.dataset.state = 'queued';
+        c.chip.textContent = 'Sent';
+      } else {
+        c.chip.dataset.state = 'empty';
+        c.chip.textContent = 'Not answered';
+      }
+      c.card.classList.toggle('is-queued', c.chip.dataset.state === 'queued');
+      if (s) hours += s.hours;
+      if (Object.prototype.hasOwnProperty.call(sent, id)) sentCount += 1;
+    });
+
+    document.getElementById('queuedCount').textContent = sentCount + ' / ' + QUESTIONS.length;
+    document.getElementById('pendingCount').textContent = String(newOnes.length);
+    document.getElementById('hours').textContent = (Math.round(hours * 4) / 4) + 'h';
+
+    var fill = document.getElementById('fill');
+    fill.style.width = Math.min(100, (hours / 15) * 100) + '%';
+    fill.classList.toggle('over', hours > 10);
+    document.getElementById('hoursStat').classList.toggle('warn', hours > 10);
+
+    var btn = document.getElementById('sendBtn');
+    btn.disabled = newOnes.length === 0;
+    btn.textContent = newOnes.length === 0
+      ? 'Queue answers'
+      : 'Queue ' + newOnes.length + ' answer' + (newOnes.length === 1 ? '' : 's') + ' →';
+  }
+
+  form.addEventListener('change', function () { save(); refresh(); });
+
+  document.getElementById('fillBtn').addEventListener('click', function () {
+    form.querySelectorAll('input[type="radio"][data-rec="1"]').forEach(function (el) { el.checked = true; });
+    save();
+    refresh();
+  });
+
+  document.getElementById('sendBtn').addEventListener('click', function () {
+    var batch = pending();
+    if (!batch.length) return;
+    batchNo += 1;
+
+    var lines = batch.map(function (s) {
+      return s.id + ' (' + s.topic + '): ' + s.value + ' — ' + s.label + ' [' + s.hours + 'h]' +
+             (s.supersedes ? '  ** SUPERSEDES earlier answer: ' + s.supersedes + ' **' : '');
+    }).join('\n');
+
+    var remaining = QUESTIONS.filter(function (q) {
+      return !Object.prototype.hasOwnProperty.call(sent, q[0]) &&
+             !batch.some(function (b) { return b.id === q[0]; });
+    }).map(function (q) { return q[0]; });
+
+    var msg =
+      'Phase 1-2 decisions — batch ' + batchNo + '. Act on ONLY these; treat every other card as still open:\n\n' +
+      lines +
+      (remaining.length ? '\n\nStill undecided (do not assume anything for these): ' + remaining.join(', ') : '\n\nThat is all 12 — nothing left open.');
+
+    if (window.lavish && window.lavish.queuePrompt) {
+      window.lavish.queuePrompt(msg, {
+        tag: 'decisions',
+        text: 'Batch ' + batchNo + ': ' + batch.map(function (b) { return b.id; }).join(', '),
+        queueKey: 'plan-decisions-batch-' + batchNo,
+        element: document.getElementById('sendBtn'),
+        data: { batch: batchNo, answers: batch, stillOpen: remaining }
+      });
+    }
+
+    batch.forEach(function (s) { sent[s.id] = s.value; });
+    save();
+    refresh();
+  });
+
+  save();
+  refresh();
+})();
+</script>
+
+</body>
+</html>

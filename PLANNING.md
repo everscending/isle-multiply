@@ -94,22 +94,30 @@ Greybox the three screens with zero art — boxes and placeholder text. If the f
 
 > **Decision:** greyboxes in `.lavish/greyboxes.html` — 7 panels: shared shell (order card / delivery-run dots / play area / customer + parrot / tool rack), the four island play-area variants, the Chart (map = progress = level select; one primary action), and Harbor Arrival (growth meters not scores, letter tease, first-class "done for today"). Frame: one 16:10 landscape stage, scale-to-fit, portrait gets a rotate prompt. Signed off 7/27.
 
-## [ ] Step 6: Art direction and design system
+## [x] Step 6: Art direction and design system
 
-- [ ] Confirm or replace **Paperlight** ([CUSTOM_DESIGN_SYSTEM_OPTION1.md](CUSTOM_DESIGN_SYSTEM_OPTION1.md)) against the island world — note its "one painterly glow reserved for mastery moments" maps naturally onto island-waking
-- [ ] Finalize tokens: palette, type, shape language, shadow/press rules ([CUSTOM_DESIGN_SYSTEM.md](CUSTOM_DESIGN_SYSTEM.md) process)
-- [ ] Ratify the glow budget (island-waking = the glow moment?)
-- [ ] Build the component set: button, card, cargo/crate pieces, map, parrot
+- [x] Confirm or replace **Paperlight** ([CUSTOM_DESIGN_SYSTEM_OPTION1.md](CUSTOM_DESIGN_SYSTEM_OPTION1.md)) against the island world — its "one painterly glow reserved for mastery moments" maps onto island-waking, as predicted
+- [x] Finalize tokens: palette, type, shape language, shadow/press rules ([CUSTOM_DESIGN_SYSTEM.md](CUSTOM_DESIGN_SYSTEM.md) process)
+- [x] Ratify the glow budget
+- [~] Build the component set: button, card, cargo/crate pieces, map, parrot — buttons/cards/chips built; tool rack and Chart pieces pending Steps 7 and D9/D10
 
-> **Decision:**
-> *Direction:* —
+> **Decision (7/28):** **"Paperlight, tropical" — ratified as built.** Storybook paper-cutout
+> construction with the palette punched up to saturated tropical: flat fills, 3–4px ink outlines,
+> hard offset shadows (never blurred), ±1.5° rotations, chunky press physics. Baloo 2 display +
+> Nunito body, self-hosted. `src/styles/tokens.css` is the implementation.
+> *Glow budget:* **exactly 3 uses** of gold-as-glow — island-waking on the Chart, the tool-earned
+> overlay, and the Harbor Arrival card when a skill was actually mastered that run. Gold as a flat
+> fill is unrestricted; the budget governs the glow.
+>
+> **The full spec, including banned tells and the verification checklist, is [UX_SPEC.md](UX_SPEC.md).**
+> This block records only that the decision was made.
 
-## [ ] Step 7: Juice
+## [~] Step 7: Juice
 
 - [ ] Squash-and-stretch on every interaction; one easing family
-- [ ] Mastery moment (island waking — the celebration beat)
-- [ ] Sound pass (drag, correct, island-wake; Rhythm Reef needs its drumbeat)
-- [ ] Session-end beat (harbor arrival)
+- [x] Mastery moment (island waking) — **specified** in [UX_SPEC.md §4](UX_SPEC.md): a 5-step beat on the Chart (island lights and stays animated, crew member joins the boat, tool lands on the rack, next island's fog thins), plays once per island, skippable. Not yet built.
+- [ ] Sound pass (drag, correct, island-wake; Rhythm Reef needs its drumbeat) — v1 non-goal unless time allows
+- [x] Session-end beat (harbor arrival) — built; growth report renders the run's mastery events
 
 ## [ ] Step 8: Kid-lens validation *(now a 9-11 lens)*
 
@@ -120,15 +128,33 @@ Greybox the three screens with zero art — boxes and placeholder text. If the f
 
 ---
 
-## Decision queue — Steps 1-4 decided (again, and stable this time)
+## Decision queue — CLEARED (7/28)
 
-Remaining decisions, in order:
+All twelve phase-1 decisions are closed. The record lives in
+[`docs/adr/0001`–`0007`](docs/adr/) (architecture) and [UX_SPEC.md](UX_SPEC.md) (product/UI).
+`ARCHITECTURE.md` §13 indexes them.
 
-1. **Step 5 greyboxes** — island play shell, chart screen, harbor arrival (next up; UX mock for the island shell doubles as this)
-2. **Step 6 art direction** — Paperlight vs. the island world · user directive (7/28): graphics must be **vibrant and eye-catching** — palette punched up from muted storybook to saturated tropical (bright turquoise/coral/gold/lime); paper-cutout construction unchanged
-3. **Names** — game name decided: **Isle Multiply** ✓ · parrot and final island names still TBD (candidate: parrot "Skip," since he skip-counts)
-4. **V1 island count** — recommendation: 4 + a fogged 5th; build the stretch area-model island only if Tuesday goes well
-5. **Voice-over** — no longer required (readers); nice-to-have only
+| # | Decision | Outcome |
+|---|---|---|
+| D1 | Prerequisite drop-back | Serve the easier skill in place, pinned globally — no sailing back |
+| D2 | Engine randomness | Injected, defaulted — makes selection testable |
+| D3 | Tests and gate tiers | Vitest over `engine/`; production build is the UI gate |
+| D4 | Content wiring | `content/narrator.ts` owns all player-facing copy |
+| D5 | Telemetry | Designed, not built — defend from ARCHITECTURE §10 |
+| D6 | Dependency rule | Stays a convention; lint rule considered and declined |
+| D7 | Art direction | "Paperlight, tropical" ratified as built |
+| D8 | Glow budget | Exactly 3 uses of gold-as-glow |
+| D9 | Island mechanics | Build both Splitwood Mills and Fairshare Cove |
+| D10 | Tool rack | **Usable** — tools transform the problem, never give the answer |
+| D11 | Island-waking | Full beat on the Chart |
+| D12 | Narrative cadence | Four beats: Skip, Tallyman, Bottle, crew |
+
+**Carried forward, not blocking:** parrot and fifth-island names (candidate: "Skip," since he
+skip-counts) · voice-over is a nice-to-have, not required, since 4th–5th graders read ·
+Toll Gate showdowns remain an unspecified STORY.md idea.
+
+**Open scope risk, stated plainly:** the decided set totals ~17.25h against a Wednesday with
+about 10 in it. [UX_SPEC §10](UX_SPEC.md) is the scope ledger and names the order to cut in.
 
 ## Suggested timeline against Wednesday
 

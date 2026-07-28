@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Claude Code: personal overrides never committed, only the shared surface
+# in .claude/settings.json is.
+.claude/settings.local.json
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

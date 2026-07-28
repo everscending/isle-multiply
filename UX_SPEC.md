@@ -246,7 +246,20 @@ tier, including the top. Removing the scaffold to check whether it was load-bear
 precisely the gotcha assessment this product rejects; the spaced re-check already answers
 "did they keep it" without ambush.
 
-### 6.4 Inapplicable tools
+### 6.4 Pinned contract
+
+The full seam — `ToolId`, `ToolDef`, `toolStatus`, `toolApplies`, and the `activeTool`
+addition to `MechanicProps` — is pinned verbatim in
+[ADR-0008](docs/adr/0008-the-tool-seam-is-pinned-and-rack-state-is-derived.md) and is
+**non-relitigable**. Two points that matter to this spec:
+
+- **Rack state is derived from `Progress`, never stored.** `earned` = mastered;
+  `worn` = `everMastered` and not currently mastered; `unearned` otherwise. The rack cannot
+  drift from mastery because it holds no state of its own.
+- **`SkillState` gains `everMastered`**, set once and never cleared — without it a demotion
+  would take a tool *off* the rack, which §6.1 forbids.
+
+### 6.5 Inapplicable tools
 
 A tool tapped on a problem it can't help with is **inert**: a small shake, no effect, no
 penalty, no scolding. Discovering which tool fits which problem is itself worth learning, and

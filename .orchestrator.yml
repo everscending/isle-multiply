@@ -7,6 +7,7 @@
 # stopping at the first non-zero exit.
 
 base: main # this repo has no develop branch; never assume one
+max_lanes: 3
 
 gates:
   docs:  ["npm run lint"]

@@ -345,9 +345,15 @@ An island mechanic is any component satisfying:
 interface MechanicProps {
   problem: Problem;
   phase: 'staging' | 'asking' | 'teaching' | 'celebrating' | 'revealed';
+  activeTool: ToolId | null;
   onStagingDone: () => void;
 }
 ```
+
+`activeTool` is required because a mechanic must be able to render **tool-transformed**
+state ([ADR-0007](docs/adr/0007-tool-use-counts-as-first-try-correct.md)); the full tool
+seam is pinned in [ADR-0008](docs/adr/0008-the-tool-seam-is-pinned-and-rack-state-is-derived.md).
+Mechanics with no applicable tool yet take the prop and ignore it — one contract, not two.
 
 The shell owns the phase machine, the chips, correctness, and the engine call.
 The mechanic owns *only* the physical staging of one problem and tells the
@@ -654,6 +660,7 @@ is checked against.
 | [0005](docs/adr/0005-dependency-rule-stays-a-convention.md) | The engine's one-way dependency rule stays a convention |
 | [0006](docs/adr/0006-telemetry-is-designed-not-built.md) | Telemetry is designed, not built |
 | [0007](docs/adr/0007-tool-use-counts-as-first-try-correct.md) | Tool use counts as first-try correct, and a tool never gives the answer |
+| [0008](docs/adr/0008-the-tool-seam-is-pinned-and-rack-state-is-derived.md) | The tool seam is pinned; rack state is derived from one new `everMastered` flag |
 
 UI and product decisions live in [UX_SPEC.md](UX_SPEC.md) — art direction, the
 glow budget, all four island mechanics, the usable tool rack, the island-waking

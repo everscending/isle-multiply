@@ -93,9 +93,29 @@ From the transcript (binding additions the PRD doesn't state):
 - Expected first question from Abbe: the 1M interactions/minute scaling question. Have the answer cold.
 
 ## Definition of done (Wednesday evening)
-- [ ] Deployed live link, loads fast, works on iPad Safari
-- [ ] One arithmetic domain, adaptive, with a real mastery model
-- [ ] Custom design system — would not be mistaken for AI-generated UI
-- [ ] Progress visible to the kid; rewards tied to mastery
-- [ ] README: product stance, mastery model explanation, scaling architecture
-- [ ] GitLab repo clean, demo video recorded, portal submission complete
+- [ ] **D1** — Deployed live link, loads fast, works on iPad Safari
+- [ ] **D2** — One arithmetic domain, adaptive, with a real mastery model
+- [ ] **D3** — Custom design system — would not be mistaken for AI-generated UI
+- [ ] **D4** — Progress visible to the kid; rewards tied to mastery
+- [ ] **D5** — README: product stance, mastery model explanation, scaling architecture
+- [ ] **D6** — GitLab repo clean, demo video recorded, portal submission complete
+
+## Requirement IDs
+
+Traceability anchors. **These add no requirements** — every ID labels text that already
+appears above, so a ticket can name what it satisfies and a reviewer can check it against
+the exact sentence. `D1`–`D6` are the Definition-of-done boxes. `S1`–`S7` are the
+"keep the delivery system" bullets from the competitive stance.
+
+| ID | Requirement text (verbatim from this PRD) |
+|---|---|
+| **S1** | Prerequisite drop-back — on repeated misses, walk down the skill dependency graph, repair the broken foundation, climb back up |
+| **S2** | Spiral review — mastered skills stay in rotation; demote any that slipped. Mastery is a living state, not a checkbox |
+| **S3** | Invisible assessment — no quiz screens or checkpoints; placement and evaluation happen silently inside play |
+| **S4** | Questions at the moment of peak motivation — the problem appears when the kid wants something, never as a gate between fun moments |
+| **S5** | Always a visible next goal — the kid should never wonder what to do next |
+| **S6** | Feedback that teaches — on a miss, show *why* with a visual model of the arithmetic, not just the correct answer |
+| **S7** | A committed world — total aesthetic coherence |
+
+The one-sentence framing these serve: *rewards are earned only by demonstrated mastery,
+because the game state **is** the mastery model, not a wrapper around it.*

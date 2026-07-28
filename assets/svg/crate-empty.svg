@@ -1,0 +1,31 @@
+<svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+  <!-- Cargo crate with visible slots (Harbor of Groups) -->
+  <g transform="translate(4,6)" opacity="0.25">
+    <rect x="14" y="34" width="128" height="110" rx="8" fill="#3a2e2a"/>
+  </g>
+  <rect x="14" y="34" width="128" height="110" rx="8" fill="#d98f43" stroke="#3a2e2a" stroke-width="4"/>
+  <!-- inner well -->
+  <rect x="26" y="46" width="104" height="86" rx="5" fill="#a3672a" stroke="#3a2e2a" stroke-width="4"/>
+  <!-- 2x3 slot dividers = crate of 6 -->
+  <g stroke="#3a2e2a" stroke-width="3.5">
+    <line x1="60" y1="46" x2="60" y2="132"/>
+    <line x1="95" y1="46" x2="95" y2="132"/>
+    <line x1="26" y1="89" x2="130" y2="89"/>
+  </g>
+  <!-- slot shading: empty slots read as holes -->
+  <g fill="#8a5424" opacity="0.6">
+    <rect x="29" y="49" width="28" height="37" rx="3"/>
+    <rect x="63" y="49" width="29" height="37" rx="3"/>
+    <rect x="98" y="49" width="29" height="37" rx="3"/>
+    <rect x="29" y="92" width="28" height="37" rx="3"/>
+    <rect x="63" y="92" width="29" height="37" rx="3"/>
+    <rect x="98" y="92" width="29" height="37" rx="3"/>
+  </g>
+  <!-- corner braces -->
+  <g fill="#ffd65c" stroke="#3a2e2a" stroke-width="3">
+    <rect x="10" y="30" width="16" height="16" rx="3"/>
+    <rect x="130" y="30" width="16" height="16" rx="3"/>
+    <rect x="10" y="132" width="16" height="16" rx="3"/>
+    <rect x="130" y="132" width="16" height="16" rx="3"/>
+  </g>
+</svg>

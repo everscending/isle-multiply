@@ -1,0 +1,136 @@
+# Isle Multiply — Prompt Pack for Hero Asset Generation
+
+Paste these into Midjourney, DALL-E, Ideogram, or any image generator. Each prompt
+is self-contained. Generate a few variants, pick the best, then hand the image
+back to Claude Code to background-remove/crop/resize and drop into the pipeline
+(`assets/` → `public/img/`, same filename as the placeholder it replaces).
+
+## The style block (prepend to EVERY prompt)
+
+> Vibrant flat paper-cutout illustration for a children's game, layered
+> construction-paper collage style, bold dark brown outlines, hard offset paper
+> shadows, saturated tropical palette of bright turquoise, hot coral, sunny
+> golden yellow, and lush lime green, clean shapes, cheerful and eye-catching,
+> no gradients, no photorealism, no text, plain solid background
+
+Keeping this block identical across every generation is what makes assets from
+different sessions look like one artist made them.
+
+**Consistency tips:** generate all parrot poses in ONE session/thread (or use the
+first accepted parrot as an image reference for the rest); ask for "plain solid
+light background" so background removal is trivial; regenerate rather than
+accept an off-palette result — palette drift is the thing you can't fix later.
+
+---
+
+## 1. Skip the parrot — mascot sheet (highest value)
+
+**parrot-idle** (replaces existing placeholder)
+> [style block] + A plump cheeky parrot mascot with a bright turquoise body,
+> lime green belly, coral red folded wing, golden yellow beak, and a tiny
+> three-feather crest in coral and gold, perched upright and smiling, facing
+> slightly right, full body, centered
+
+**parrot-cheer**
+> [style block] + The same plump turquoise parrot mascot with lime belly and
+> coral wing, wings spread wide in celebration, beak open in a joyful cheer,
+> small paper confetti pieces around it, full body, centered
+
+**parrot-think**
+> [style block] + The same plump turquoise parrot mascot, head tilted with one
+> eye squinted thoughtfully, one wingtip touching its chin like a scholar,
+> full body, centered
+
+**parrot-sleep**
+> [style block] + The same plump turquoise parrot mascot perched asleep, eyes
+> closed as gentle curves, head tucked slightly, tiny paper "z z z" shapes
+> floating above (shapes only, no letters), full body, centered
+
+## 2. The Chart — map background (the screen players see most)
+
+**chart-map-bg** (1280×800 or 16:10)
+> [style block] + A wide top-down treasure map of a bright tropical sea made of
+> layered cut paper, five small distinct islands arranged in an arc across
+> vivid turquoise water with paper wave shapes, dashed sailing routes between
+> islands, two far islands wrapped in pale grey paper fog, warm parchment
+> border around the edges like an old sea chart, no labels, no text, 16:10
+> wide composition
+
+## 3. Island backdrops (16:10, one per island)
+
+**island-harbor-bg** — Harbor of Groups
+> [style block] + A sunny island harbor scene: wooden dock in warm honey
+> browns, stacks of cargo crates, a small pier over bright turquoise water,
+> palm trees with lime green paper fronds, coral pennant flags on strings,
+> wide 16:10 composition with empty space in the center foreground for
+> gameplay, no characters, no text
+
+**island-reef-bg** — Rhythm Reef
+> [style block] + A playful coral reef lagoon: rows of wooden posts rising
+> from shallow bright turquoise water, coral formations in hot pink and
+> orange paper layers, golden sand shore, a big paper drum on the beach,
+> wide 16:10 composition with empty space center for gameplay, no
+> characters, no text
+
+**island-mills-bg** — Splitwood Mills
+> [style block] + A cozy lumber mill on a forested island: wooden watermill
+> with a turning wheel, stacked timber planks in warm browns and gold,
+> pine trees in two shades of green paper, sawdust piles, a workbench in
+> the foreground, wide 16:10 composition with empty space center for
+> gameplay, no characters, no text
+
+**island-cove-bg** — Fairshare Cove
+> [style block] + A bustling little market cove: colorful paper market stalls
+> with striped coral and gold awnings along a curved golden beach, small
+> wooden boats pulled ashore, bright turquoise bay, wide 16:10 composition
+> with empty space center for gameplay, no characters, no text
+
+## 4. Island customers (one distinct animal per island)
+
+**customer-otter** (Harbor of Groups)
+> [style block] + A friendly sea otter dockworker character in warm brown
+> paper with a golden yellow bandana, holding a small clipboard made of
+> paper, hopeful smile, full body, centered
+
+**customer-heron** (Rhythm Reef)
+> [style block] + An elegant tall heron musician character in white and
+> turquoise paper with long coral legs, a tiny drum slung at its side,
+> full body, centered
+
+**customer-beaver** (Splitwood Mills)
+> [style block] + A sturdy cheerful beaver carpenter character in warm brown
+> paper with a golden hard hat and a pencil behind one ear, full body,
+> centered
+
+**customer-crab** (Fairshare Cove)
+> [style block] + A bright coral red crab merchant character with big
+> friendly eyes, one claw raised in greeting, wearing a tiny golden paper
+> visor, full body, centered
+
+## 5. Title art
+
+**logo-wordmark**
+> [style block] + Whimsical hand-cut paper letters spelling "ISLE MULTIPLY"
+> in chunky rounded letterforms, turquoise and coral letters with golden
+> yellow accents on separate paper layers with hard offset shadows, a tiny
+> paper island with a palm tree replacing the dot or nestled in the
+> letters, wide composition
+> *(Note: text generation is unreliable — Ideogram handles lettering best.
+> If results are poor, skip it; the vector wordmark will do fine.)*
+
+---
+
+## Priority order (if you only generate a few)
+
+1. **parrot-idle + parrot-cheer** — the mascot is in every screen and every
+   celebration; biggest emotional payoff per image.
+2. **chart-map-bg** — the hub screen, seen between every delivery run.
+3. **island-harbor-bg** — the first island; it sets the demo's first impression.
+4. Everything else is gravy — placeholders will carry Wednesday fine.
+
+## Handoff back to Claude Code
+
+Drop generated images anywhere in the project (e.g. `assets/generated/`) and
+say which inventory name each one is. I'll background-remove, crop, resize to
+the inventory dimensions, optimize, and place them in `public/img/` — the game
+picks them up with zero code changes.

@@ -1,0 +1,43 @@
+<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+  <!-- Skip the parrot — vibrant paper-cutout style, idle pose -->
+  <!-- hard offset shadow -->
+  <g transform="translate(6,8)" opacity="0.25">
+    <ellipse cx="128" cy="140" rx="62" ry="80" fill="#3a2e2a"/>
+  </g>
+  <!-- tail feathers -->
+  <g stroke="#3a2e2a" stroke-width="4" stroke-linejoin="round">
+    <path d="M118 195 L96 246 L118 232 Z" fill="#ff6b57"/>
+    <path d="M128 198 L124 250 L142 234 Z" fill="#ffd65c"/>
+    <path d="M138 195 L158 244 L150 218 Z" fill="#2ec4b6"/>
+  </g>
+  <!-- body -->
+  <ellipse cx="128" cy="140" rx="62" ry="80" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="4"/>
+  <!-- belly -->
+  <ellipse cx="128" cy="162" rx="38" ry="50" fill="#a4e022" stroke="#3a2e2a" stroke-width="4"/>
+  <!-- wing (folded, coral) -->
+  <path d="M78 118 Q60 160 84 198 Q104 178 100 138 Q94 118 78 118 Z"
+        fill="#ff6b57" stroke="#3a2e2a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M86 138 Q78 162 88 184" fill="none" stroke="#3a2e2a" stroke-width="3" stroke-linecap="round"/>
+  <!-- head -->
+  <circle cx="146" cy="74" r="46" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="4"/>
+  <!-- head crest -->
+  <g stroke="#3a2e2a" stroke-width="4" stroke-linejoin="round">
+    <path d="M128 36 Q120 14 138 20 Q136 30 140 34 Z" fill="#ffd65c"/>
+    <path d="M144 32 Q146 8 162 18 Q154 26 156 34 Z" fill="#ff6b57"/>
+  </g>
+  <!-- eye patch -->
+  <circle cx="160" cy="70" r="20" fill="#fff6e3" stroke="#3a2e2a" stroke-width="4"/>
+  <!-- eye -->
+  <circle cx="162" cy="70" r="8" fill="#3a2e2a"/>
+  <circle cx="165" cy="67" r="2.6" fill="#ffffff"/>
+  <!-- beak -->
+  <path d="M182 84 Q206 88 200 104 Q192 118 176 112 Q170 104 172 92 Z"
+        fill="#ffd65c" stroke="#3a2e2a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M176 112 Q188 120 182 128 Q172 126 170 114 Z"
+        fill="#e8a838" stroke="#3a2e2a" stroke-width="4" stroke-linejoin="round"/>
+  <!-- feet -->
+  <g stroke="#3a2e2a" stroke-width="4" stroke-linejoin="round" fill="#e8a838">
+    <path d="M108 214 L102 232 L112 228 L116 234 L122 218 Z"/>
+    <path d="M138 218 L136 236 L146 230 L152 234 L152 220 Z"/>
+  </g>
+</svg>

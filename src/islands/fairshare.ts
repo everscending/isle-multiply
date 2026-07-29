@@ -61,7 +61,12 @@ export interface CoveViewModel {
    * Round-by-round labels, teaching only. Climbs 1..dealt-1 and always
    * leaves the FINAL round as '?' — the same "climb the counts, leave the
    * last one open" move as SplitwoodMills' mirror teachCounts — because the
-   * final round number IS the missing factor.
+   * final round number IS the missing factor. UX_SPEC §5.2 step 4 literally
+   * says "the dealt rows are numbered" through the last one; this
+   * deliberately stops one short of that, because ADR-0007 is the harder
+   * rule ("a tool never produces the final answer" / nothing on screen may
+   * reveal it pre-answer) and mirror's teachCounts already resolves the same
+   * tension the same way.
    */
   roundLabels: (number | '?')[] | null;
   /** "6 × ? = 24" — the missing-factor framing, staged through teaching. */
@@ -76,7 +81,7 @@ export function coveView(p: Problem, state: DealState, phase: Phase): CoveViewMo
   const dealt = phase === 'teaching' ? totalRounds(p) : state.dealt;
   return {
     customers: p.b,
-    heap: p.b * (totalRounds(p) - dealt),
+    heap: heapRemaining(p, { dealt }),
     dealt,
     dealActive: phase === 'staging' && !stagingDone(p, state),
     roundLabels:
@@ -88,11 +93,14 @@ export function coveView(p: Problem, state: DealState, phase: Phase): CoveViewMo
 }
 
 /**
- * Every numeral this module's own staging reveals — the tally's product and
+ * Every numeral printed as BODY TEXT during staging — the tally's product and
  * customer count (both given order information, restated from the header)
- * plus any teaching round labels. The round labels are the only STAGED
- * (derived-by-play) numerals, and they exclude the final round by
- * construction, so this can never contain the missing factor.
+ * plus any teaching round labels. (The heap/tray aria-labels also carry
+ * counts, but only ever restate `heap`/`customers` — the same given
+ * information — for assistive tech, so they're out of scope here.) The round
+ * labels are the only STAGED (derived-by-play) numerals, and they exclude
+ * the final round by construction, so this can never contain the missing
+ * factor.
  */
 export function displayedNumbers(view: CoveViewModel): number[] {
   const nums: number[] = [];

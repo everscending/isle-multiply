@@ -10,7 +10,7 @@
 // `activeTool` is accepted and ignored — the Back-Spyglass's behaviour lands
 // with the tool-rack ticket (ADR-0008).
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MechanicProps } from '../screens/IslandScreen';
 import { coveView, dealRound, initialDeal, stagingDone, type DealState } from './fairshare';
 
@@ -18,14 +18,21 @@ const HANDOFF_MS = 650; // let the last row's pop-in land before the chips arriv
 
 export function FairshareCove({ problem, phase, onStagingDone }: MechanicProps) {
   const [state, setState] = useState<DealState>(initialDeal);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  useEffect(() => setState(initialDeal), [problem]);
+  useEffect(() => {
+    setState(initialDeal);
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+  }, [problem]);
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   const deal = () => {
     if (phase !== 'staging' || stagingDone(problem, state)) return;
     const next = dealRound(problem, state);
     setState(next);
-    if (stagingDone(problem, next)) setTimeout(onStagingDone, HANDOFF_MS);
+    if (stagingDone(problem, next)) timers.current.push(setTimeout(onStagingDone, HANDOFF_MS));
   };
 
   const view = coveView(problem, state, phase);
@@ -36,7 +43,7 @@ export function FairshareCove({ problem, phase, onStagingDone }: MechanicProps) 
         <div className="harbor-hint">Tap to deal a round — one to every customer!</div>
       )}
 
-      <div className="cove-heap" aria-label={`${view.heap} crates left in the heap`}>
+      <div className="cove-heap" role="group" aria-label={`${view.heap} crates left in the heap`}>
         {Array.from({ length: view.heap }, (_, i) => (
           <span key={i} className="cove-crate" />
         ))}
@@ -52,7 +59,7 @@ export function FairshareCove({ problem, phase, onStagingDone }: MechanicProps) 
       </button>
 
       <div className="cove-deck">
-        <div className="cove-trays" aria-label={`${view.customers} customers waiting`}>
+        <div className="cove-trays" role="group" aria-label={`${view.customers} customers waiting`}>
           {Array.from({ length: view.customers }, (_, c) => (
             <span key={c} className="cove-tray" />
           ))}

@@ -958,8 +958,10 @@
   border-bottom: 4px dashed var(--ink-soft);
 }
 
+/* Same footprint and gap as .cove-row-crates below, so each customer's
+   crates stack up directly under their own tray. */
 .cove-tray {
-  width: 34px;
+  width: 26px;
   height: 22px;
   background: var(--paper);
   border: 3px solid var(--ink);
@@ -967,13 +969,19 @@
 }
 
 .cove-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
 }
 
+/* Positioned OFF the flex flow so the round label (teaching only) never
+   shifts .cove-row-crates out of alignment with .cove-trays above it. */
 .cove-round-label {
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  translate: -100% -50%;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 19px;
@@ -990,6 +998,6 @@
 }
 
 .cove-row-crates .cove-crate--tray {
-  width: 22px;
+  width: 26px;
   height: 22px;
 }

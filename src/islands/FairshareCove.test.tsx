@@ -15,7 +15,7 @@ const problem = (a: number, b: number): Problem => ({
   a,
   b,
   answer: a,
-  choices: [a, a + 1, Math.max(1, a - 1)],
+  choices: [a, a + 1, a - 1].filter((n) => n > 0),
 });
 
 const noop = () => {};

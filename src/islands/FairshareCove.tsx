@@ -8,8 +8,10 @@
 //
 // Every rule lives in fairshare.ts (pure); this file renders the view model.
 // The Back-Spyglass tool (UX_SPEC §6.2) reuses this same staging rather than
-// reimplementing it: holding the tool deals the whole shipment at once, and
-// the existing handoff timer carries it to onStagingDone.
+// reimplementing it: holding the tool deals every round but the last one at
+// once — the same "reveal the run-up, leave the goal hidden" shape as
+// Rhythm Reef's Skip-Drum — so the missing factor stays the one thing the
+// child still has to find by dealing that final round themselves.
 
 import { useEffect, useRef, useState } from 'react';
 import type { MechanicProps } from '../screens/IslandScreen';
@@ -41,21 +43,23 @@ export function FairshareCove({ problem, phase, activeTool, onStagingDone }: Mec
     if (stagingDone(problem, next)) timers.current.push(setTimeout(onStagingDone, HANDOFF_MS));
   };
 
-  // Back-Spyglass: deal the whole shipment at once, no round-by-round tapping.
-  useEffect(() => {
-    if (phase === 'staging' && toolActive && !stagingDone(problem, state)) {
-      const next: DealState = { dealt: totalRounds(problem) };
-      setState(next);
-      timers.current.push(setTimeout(onStagingDone, HANDOFF_MS));
-    }
-  }, [phase, toolActive, state, problem, onStagingDone]);
+  // Back-Spyglass never produces the final answer (ADR-0007): it deals every
+  // round but the last one, so the missing factor is still the one round the
+  // child has to deal — and tap for — themselves.
+  const roundsBeforeLast = Math.max(0, totalRounds(problem) - 1);
 
-  // The rendered view jumps to the fully-dealt heap instantly while the tool
+  useEffect(() => {
+    if (phase === 'staging' && toolActive && state.dealt < roundsBeforeLast) {
+      setState({ dealt: roundsBeforeLast });
+    }
+  }, [phase, toolActive, state, roundsBeforeLast]);
+
+  // The rendered view jumps to "one round left" instantly while the tool
   // holds the order — it does not wait for the effect above to land the
   // state update, so there is never a frame where the heap looks un-dealt
   // with the tool held.
   const displayState: DealState =
-    toolActive && !stagingDone(problem, state) ? { dealt: totalRounds(problem) } : state;
+    toolActive && state.dealt < roundsBeforeLast ? { dealt: roundsBeforeLast } : state;
   const view = coveView(problem, displayState, phase);
 
   return (

@@ -94,8 +94,12 @@ function SplitStage({ problem, phase, activeTool, onStagingDone }: MechanicProps
 
   // The rendered view jumps to the cut instantly while the tool holds the
   // order — it does not wait for the effect above to land the state update,
-  // so there is never a frame where the stack looks uncut with the tool held.
-  const displayState: CutState = toolActive && state.kind === 'uncut' ? { kind: 'cut', at: sawGap } : state;
+  // so there is never a frame where the stack looks uncut with the tool
+  // held. Goes through the same `cut` constructor as a manual saw, rather
+  // than hand-building a CutState, so the legality/clamping rule has one
+  // definition.
+  const displayState: CutState =
+    phase === 'staging' && toolActive && state.kind === 'uncut' ? cut(state, problem.b, sawGap) : state;
   const view = splitView(problem, displayState, phase);
   const pct = (g: number) => `${(g / problem.b) * 100}%`;
 
@@ -192,24 +196,28 @@ function MirrorStage({ problem, phase, activeTool, onStagingDone }: MechanicProp
   useEffect(() => setRotated(false), [problem]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  // The rendered view turns instantly while the tool holds the order — same
-  // "no half-turned frame" guarantee as the Splitter above. Note this makes
-  // `view.flipActive` false whenever the tool is held, so `flip` below is
-  // guarded on the real `rotated` state, never on the (tool-adjusted) view.
-  const view = mirrorView(problem, toolActive || rotated, phase);
+  // The real (untainted) view, from the actual `rotated` state — this is
+  // what gates whether a turn is legal to perform right now. `flip` is
+  // guarded on this, not on the tool-adjusted display view below, so the
+  // "can this actually turn" rule has one definition (mirrorView's).
+  const actualView = mirrorView(problem, rotated, phase);
 
   const flip = useCallback(() => {
-    if (phase !== 'staging' || rotated) return;
+    if (!actualView.flipActive) return;
     // The turn is a CSS transform on the SAME grid of planks — the DOM below
     // is untouched, so the visible quantity cannot change.
     setRotated(true);
     timers.current.push(setTimeout(onStagingDone, TURN_MS));
-  }, [phase, rotated, onStagingDone]);
+  }, [actualView.flipActive, onStagingDone]);
 
   // Mirror: turn the stack immediately, no tap needed.
   useEffect(() => {
-    if (phase === 'staging' && toolActive && !rotated) flip();
-  }, [phase, toolActive, rotated, flip]);
+    if (toolActive && actualView.flipActive) flip();
+  }, [toolActive, actualView.flipActive, flip]);
+
+  // The rendered view turns instantly while the tool holds the order — same
+  // "no half-turned frame" guarantee as the Splitter above.
+  const view = mirrorView(problem, toolActive || rotated, phase);
 
   return (
     <div className={`mill-play ${toolInert ? 'shake' : ''}`}>

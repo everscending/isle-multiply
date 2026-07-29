@@ -22,13 +22,12 @@ const noop = () => {};
 const html = (p: Problem, phase: MechanicProps['phase'], activeTool: MechanicProps['activeTool'] = null) =>
   renderToString(<SplitwoodMills problem={p} phase={phase} activeTool={activeTool} onStagingDone={noop} />);
 
-/** Numerals in the visible text (tags and their attributes stripped). */
-const visibleNumbers = (markup: string): number[] =>
-  (markup.replace(/<[^>]*>/g, ' ').match(/\d+/g) ?? []).map(Number);
-
 /** Visible text only — tags and React's SSR hydration comment markers stripped. */
 const visibleText = (markup: string): string =>
   markup.replace(/<!--.*?-->/g, '').replace(/<[^>]*>/g, ' ');
+
+/** Numerals in the visible text. */
+const visibleNumbers = (markup: string): number[] => (visibleText(markup).match(/\d+/g) ?? []).map(Number);
 
 describe('rendered markup never contains the product before the answer', () => {
   const phases: MechanicProps['phase'][] = ['staging', 'asking', 'teaching'];

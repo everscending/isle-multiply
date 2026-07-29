@@ -89,25 +89,38 @@ describe('dealing empties the heap by exactly `customers` crates worth per row',
   });
 });
 
-describe('Back-Spyglass deals the whole shipment instantly', () => {
-  it('every round is dealt and the heap is empty', () => {
+describe('Back-Spyglass deals every round but the last one, instantly', () => {
+  it('leaves exactly one round — and one customer-worth of crates — to deal', () => {
     const p = problem(4, 3);
     const markup = html(p, 'staging', 'back-spyglass');
-    expect(markup.match(/cove-row pop-in/g)?.length).toBe(4);
-    expect(markup.match(/cove-crate--tray/g)?.length).toBe(4 * 3);
-    expect(markup.match(/class="cove-crate"/g)).toBeFalsy();
+    expect(markup.match(/cove-row pop-in/g)?.length).toBe(3); // totalRounds(4) - 1
+    expect(markup.match(/cove-crate--tray/g)?.length).toBe(3 * 3);
+    expect(markup.match(/class="cove-crate"/g)?.length).toBe(1 * 3); // one round's worth left in the heap
   });
 
-  it('the deal button is disabled and the tap hint is gone — nothing left to deal', () => {
+  it('never fully deals — the missing factor stays the one thing the child finds', () => {
     const p = problem(4, 3);
     const markup = html(p, 'staging', 'back-spyglass');
-    expect(markup.match(/ disabled(=""|\s|>)/g)?.length).toBe(1);
-    expect(markup).not.toContain('harbor-hint');
+    expect(markup).not.toContain('class="cove-heap" role="group" aria-label="0 crates left in the heap"');
+  });
+
+  it('the deal button stays live and the tap hint stays up for the final round', () => {
+    const p = problem(4, 3);
+    const markup = html(p, 'staging', 'back-spyglass');
+    expect(markup).not.toMatch(/cove-deal-btn[^>]* disabled/);
+    expect(markup).toContain('harbor-hint');
   });
 
   it('staging never numbers the rounds — round labels are teaching-only, tool or not', () => {
     const p = problem(4, 3);
     expect(html(p, 'staging', 'back-spyglass')).not.toContain('cove-round-label');
+  });
+
+  it('a single-round order (totalRounds 1) has nothing to pre-deal — stays fully manual', () => {
+    const p = problem(1, 5);
+    const markup = html(p, 'staging', 'back-spyglass');
+    expect(markup).not.toContain('cove-row');
+    expect(markup).toContain('harbor-hint');
   });
 });
 

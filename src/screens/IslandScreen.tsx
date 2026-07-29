@@ -99,9 +99,9 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
           </div>
 
           {run.tallymanMemo && (
-            <div className="memo-card paper-card paper-card--parchment tilt-l">
-              <span className="memo-from">{TALLYMAN_LABEL}</span>
-              <p className="memo-text">{run.tallymanMemo}</p>
+            <div className="memo-card notice-card paper-card paper-card--parchment tilt-l">
+              <span className="notice-label">{TALLYMAN_LABEL}</span>
+              <p className="notice-text">{run.tallymanMemo}</p>
             </div>
           )}
         </div>
@@ -215,9 +215,9 @@ function HarborArrival({
           ))}
         </ul>
         {run.bottleChapter && (
-          <div className="bottle-card paper-card paper-card--parchment tilt-l">
-            <span className="bottle-from">{BOTTLE_LABEL}</span>
-            <p className="bottle-text">{run.bottleChapter.text}</p>
+          <div className="bottle-card notice-card paper-card paper-card--parchment tilt-l">
+            <span className="notice-label">{BOTTLE_LABEL}</span>
+            <p className="notice-text">{run.bottleChapter.text}</p>
             <span className="bottle-signature">{bottleAttribution(run.bottleChapter)}</span>
           </div>
         )}

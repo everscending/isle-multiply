@@ -161,6 +161,37 @@ describe('narrative beats (UX_SPEC §7): Tallyman memo on entry, Bottle at Harbo
     expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[1]);
   });
 
+  it('never loses a Bottle chapter to an early "Back to Chart" — it survives to the next Harbor Arrival reached, even on a different island', () => {
+    act(() => harness.current.startNew('Test'));
+    act(() => harness.current.sailIn('harbor'));
+    for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true)); // deliveries 1-4
+    act(() => harness.current.keepSailing());
+    for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true)); // deliveries 5-8
+
+    act(() => harness.current.sailIn('harbor'));
+    // Delivery 9, then delivery 10 — chapter[1] (at: 10) unlocks mid-run, on stop 2 of 4.
+    act(() => harness.current.completeStop(true));
+    act(() => harness.current.completeStop(true));
+    expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[1]);
+
+    // Abandon before this run's own Harbor Arrival — a naive run-only implementation
+    // would drop the unlocked chapter here, forever (chapterUnlockedAt never re-fires).
+    act(() => harness.current.backToChart());
+    expect(harness.current.run).toBeNull();
+
+    // Re-enter a DIFFERENT island; the still-owed chapter must ride along...
+    act(() => harness.current.sailIn('cove'));
+    expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[1]);
+    // ...and surface at THIS run's Harbor Arrival, without needing another unlock.
+    for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true));
+    expect(harness.current.run?.arrived).toBe(true);
+    expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[1]);
+
+    // And it's consumed — the next run starts owing nothing.
+    act(() => harness.current.keepSailing());
+    expect(harness.current.run?.bottleChapter).toBeNull();
+  });
+
   it('is keyed purely to the delivery count, never to elapsed time or a session — the same count on a fresh save resolves to the same chapter', () => {
     act(() => harness.current.startNew('A'));
     act(() => harness.current.sailIn('harbor'));

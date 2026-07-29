@@ -8,7 +8,7 @@ import { nextSkill, recordResult, type MasteryEvent, type Progress } from '../en
 import { generateProblem, type Problem } from '../engine/problems';
 import { loadSave, newSave, writeSave, clearSave, type Save } from '../engine/storage';
 import { tallymanMemo, bottleChapter } from '../content/narrator';
-import type { BottleChapter } from '../content/bottle';
+import { chapterUnlockedAt, type BottleChapter } from '../content/bottle';
 
 export const STOPS_PER_RUN = 4;
 
@@ -41,6 +41,11 @@ function serveProblem(
   const skill: SkillId = nextSkill(progress, ISLANDS[islandId].skills, pinned);
   const s = progress.skills[skill];
   return generateProblem(skill, s.tier, avoid);
+}
+
+/** Rehydrates whatever Bottle chapter is still owed to the player, if any. */
+function pendingChapter(save: Save): BottleChapter | null {
+  return save.pendingBottleChapterAt === null ? null : chapterUnlockedAt(save.pendingBottleChapterAt);
 }
 
 export function useGame() {
@@ -85,7 +90,9 @@ export function useGame() {
         problem: serveProblem(save.progress, islandId, pin),
         arrived: false,
         tallymanMemo: tallymanMemo(ISLANDS[islandId]),
-        bottleChapter: null,
+        // A chapter unlocked on an earlier, abandoned run carries forward
+        // until it's actually shown — never dropped by leaving mid-run.
+        bottleChapter: pendingChapter(save),
       });
       setPin(null);
       setScreen({ kind: 'island', islandId });
@@ -102,17 +109,21 @@ export function useGame() {
         ? save.visited
         : [...save.visited, run.islandId];
       const lifetimeDeliveries = save.lifetimeDeliveries + 1;
-      persist({ ...save, progress, visited, lifetimeDeliveries });
 
       const dropBack = events.find(
         (e): e is Extract<MasteryEvent, { type: 'drop-back' }> => e.type === 'drop-back',
       );
       const nextPin = dropBack ? dropBack.to : pin;
-      // Once a chapter surfaces this run, keep it — a later stop's null must not clear it.
-      const chapter = bottleChapter(lifetimeDeliveries) ?? run.bottleChapter;
 
       const stopIndex = run.stopIndex + 1;
       const done = stopIndex >= STOPS_PER_RUN;
+      // Once a chapter surfaces this run, keep it — a later stop's null must not clear it.
+      const chapter = bottleChapter(lifetimeDeliveries) ?? run.bottleChapter;
+      // Shown right now if we've arrived; otherwise held in the save so leaving
+      // mid-run (Back to Chart) can't lose it — cleared only once it's shown.
+      const pendingBottleChapterAt = done ? null : (chapter?.at ?? null);
+
+      persist({ ...save, progress, visited, lifetimeDeliveries, pendingBottleChapterAt });
       setRun({
         ...run,
         stopIndex,
@@ -138,7 +149,9 @@ export function useGame() {
       problem: serveProblem(save.progress, run.islandId, pin),
       arrived: false,
       tallymanMemo: tallymanMemo(ISLANDS[run.islandId]),
-      bottleChapter: null,
+      // The prior run just showed its pending chapter (cleared in completeStop),
+      // so this always starts clean.
+      bottleChapter: pendingChapter(save),
     });
     setPin(null);
   }, [save, run, pin]);

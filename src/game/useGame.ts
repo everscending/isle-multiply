@@ -26,8 +26,13 @@ export interface RunState {
   arrived: boolean;
 }
 
-function serveProblem(progress: Progress, islandId: IslandId, avoid?: Problem): Problem {
-  const skill: SkillId = nextSkill(progress, ISLANDS[islandId].skills);
+function serveProblem(
+  progress: Progress,
+  islandId: IslandId,
+  pinned: SkillId | null,
+  avoid?: Problem,
+): Problem {
+  const skill: SkillId = nextSkill(progress, ISLANDS[islandId].skills, pinned);
   const s = progress.skills[skill];
   return generateProblem(skill, s.tier, avoid);
 }
@@ -36,6 +41,8 @@ export function useGame() {
   const [save, setSave] = useState<Save | null>(() => loadSave());
   const [screen, setScreen] = useState<Screen>({ kind: 'title' });
   const [run, setRun] = useState<RunState | null>(null);
+  /** Prerequisite drop-back pin — run state only, never written to Progress/the save. */
+  const [pin, setPin] = useState<SkillId | null>(null);
 
   const persist = useCallback((s: Save) => {
     setSave(s);
@@ -45,6 +52,7 @@ export function useGame() {
   const startNew = useCallback(
     (name: string) => {
       persist(newSave(name));
+      setPin(null);
       setScreen({ kind: 'chart' });
     },
     [persist],
@@ -56,6 +64,7 @@ export function useGame() {
     clearSave();
     setSave(null);
     setRun(null);
+    setPin(null);
     setScreen({ kind: 'title' });
   }, []);
 
@@ -67,12 +76,13 @@ export function useGame() {
         stopIndex: 0,
         results: [],
         events: [],
-        problem: serveProblem(save.progress, islandId),
+        problem: serveProblem(save.progress, islandId, pin),
         arrived: false,
       });
+      setPin(null);
       setScreen({ kind: 'island', islandId });
     },
-    [save],
+    [save, pin],
   );
 
   /** One delivery finished; first-try correctness is what the engine records. */
@@ -85,6 +95,11 @@ export function useGame() {
         : [...save.visited, run.islandId];
       persist({ ...save, progress, visited });
 
+      const dropBack = events.find(
+        (e): e is Extract<MasteryEvent, { type: 'drop-back' }> => e.type === 'drop-back',
+      );
+      const nextPin = dropBack ? dropBack.to : pin;
+
       const stopIndex = run.stopIndex + 1;
       const done = stopIndex >= STOPS_PER_RUN;
       setRun({
@@ -92,11 +107,13 @@ export function useGame() {
         stopIndex,
         results: [...run.results, firstTry],
         events: [...run.events, ...events],
-        problem: done ? run.problem : serveProblem(progress, run.islandId, run.problem),
+        problem: done ? run.problem : serveProblem(progress, run.islandId, nextPin, run.problem),
         arrived: done,
       });
+      // Consumed immediately by the serve above; otherwise held for the next run.
+      setPin(done ? nextPin : null);
     },
-    [save, run, persist],
+    [save, run, persist, pin],
   );
 
   const keepSailing = useCallback(() => {
@@ -106,10 +123,11 @@ export function useGame() {
       stopIndex: 0,
       results: [],
       events: [],
-      problem: serveProblem(save.progress, run.islandId),
+      problem: serveProblem(save.progress, run.islandId, pin),
       arrived: false,
     });
-  }, [save, run]);
+    setPin(null);
+  }, [save, run, pin]);
 
   const backToChart = useCallback(() => {
     setRun(null);

@@ -16,12 +16,15 @@ import {
   growthLine,
   deliveryProgressLabel,
   arrivalSummary,
+  bottleAttribution,
   CHART_BUTTON,
   RETRY_BUTTON,
   HARBOR_ARRIVAL_TITLE,
   KEEP_SAILING_BUTTON,
   BACK_TO_CHART_BUTTON,
   STEADY_SAILING_LINE,
+  TALLYMAN_LABEL,
+  BOTTLE_LABEL,
 } from '../content/narrator';
 
 export type { Phase };
@@ -89,9 +92,18 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
           {CHART_BUTTON}
         </button>
 
-        <div className="order-card paper-card tilt-r" key={run.stopIndex}>
-          <span className="order-from">{island.customer}</span>
-          <strong className="order-text">{orderLine(problem, island)}</strong>
+        <div className="order-group">
+          <div className="order-card paper-card tilt-r" key={run.stopIndex}>
+            <span className="order-from">{island.customer}</span>
+            <strong className="order-text">{orderLine(problem, island)}</strong>
+          </div>
+
+          {run.tallymanMemo && (
+            <div className="memo-card paper-card paper-card--parchment tilt-l">
+              <span className="memo-from">{TALLYMAN_LABEL}</span>
+              <p className="memo-text">{run.tallymanMemo}</p>
+            </div>
+          )}
         </div>
 
         <div
@@ -202,6 +214,13 @@ function HarborArrival({
             </li>
           ))}
         </ul>
+        {run.bottleChapter && (
+          <div className="bottle-card paper-card paper-card--parchment tilt-l">
+            <span className="bottle-from">{BOTTLE_LABEL}</span>
+            <p className="bottle-text">{run.bottleChapter.text}</p>
+            <span className="bottle-signature">{bottleAttribution(run.bottleChapter)}</span>
+          </div>
+        )}
         <div className="arrival-actions">
           <button className="btn-chunk" onClick={onKeepSailing}>
             {KEEP_SAILING_BUTTON}

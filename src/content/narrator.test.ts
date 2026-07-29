@@ -4,6 +4,7 @@ import {
   parrotLine,
   tallymanMemo,
   bottleChapter,
+  bottleAttribution,
   growthLine,
   arrivalSummary,
   deliveryProgressLabel,
@@ -13,9 +14,11 @@ import {
   KEEP_SAILING_BUTTON,
   BACK_TO_CHART_BUTTON,
   STEADY_SAILING_LINE,
+  TALLYMAN_LABEL,
+  BOTTLE_LABEL,
   type Phase,
 } from './narrator';
-import { SKIP, TALLYMAN_MEMOS } from './characters';
+import { SKIP, TALLYMAN, TALLYMAN_MEMOS } from './characters';
 import { CARGO } from './cargo';
 import { BOTTLE_CHAPTERS } from './bottle';
 import { ISLANDS, SKILLS, type SkillId } from '../engine/skills';
@@ -195,6 +198,31 @@ describe('bottleChapter', () => {
     const first = BOTTLE_CHAPTERS[0];
     expect(bottleChapter(first.at + 1)).toBeNull();
   });
+
+  it('is keyed purely to the delivery count — the same count always resolves to the same chapter', () => {
+    // No Date, no timer, no session id involved: calling it a hundred times with
+    // the same number must never drift, which is what "never keyed to elapsed
+    // days" cashes out to at the function-signature level.
+    for (const chapter of BOTTLE_CHAPTERS) {
+      for (let i = 0; i < 5; i++) {
+        expect(bottleChapter(chapter.at)).toEqual(chapter);
+      }
+    }
+  });
+});
+
+describe('bottleAttribution', () => {
+  it('formats the chapter’s own signature, never a screen literal', () => {
+    for (const chapter of BOTTLE_CHAPTERS) {
+      expect(bottleAttribution(chapter)).toBe(`— ${chapter.signature}`);
+    }
+  });
+});
+
+describe('TALLYMAN_LABEL', () => {
+  it('is the Tallyman’s canon name, not a screen literal', () => {
+    expect(TALLYMAN_LABEL).toBe(TALLYMAN.name);
+  });
 });
 
 describe('growthLine', () => {
@@ -269,10 +297,18 @@ describe('the ~25-word voice rule (a general rule, not a fixed example list)', (
       KEEP_SAILING_BUTTON,
       BACK_TO_CHART_BUTTON,
       STEADY_SAILING_LINE,
+      TALLYMAN_LABEL,
+      BOTTLE_LABEL,
       deliveryProgressLabel(3, 5),
       arrivalSummary(4, 5, ISLANDS.harbor.name),
     ]) {
       expect(wordCount(s)).toBeLessThanOrEqual(WORD_LIMIT);
+    }
+  });
+
+  it('holds for bottleAttribution, across every chapter', () => {
+    for (const chapter of BOTTLE_CHAPTERS) {
+      expect(wordCount(bottleAttribution(chapter))).toBeLessThanOrEqual(WORD_LIMIT);
     }
   });
 });

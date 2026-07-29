@@ -217,6 +217,13 @@
   padding: 8px 20px;
 }
 
+.order-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+
 .order-card {
   display: flex;
   flex-direction: column;
@@ -235,6 +242,28 @@
   font-family: var(--font-display);
   font-size: 30px;
   line-height: 1.15;
+}
+
+/* Delivered by gull, on island entry (UX_SPEC §7) — a notice, never a blocker. */
+.memo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 20px;
+  max-width: 520px;
+}
+
+.memo-from {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.memo-text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0;
 }
 
 .delivery-dots {
@@ -741,6 +770,35 @@
 .arrival-line--gold {
   background: var(--gold);
   font-size: 24px;
+}
+
+/* The Bottle — keyed to lifetime deliveries, never to elapsed days. */
+.bottle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 22px;
+  width: 100%;
+}
+
+.bottle-from {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.bottle-text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 17px;
+  margin: 0;
+}
+
+.bottle-signature {
+  align-self: flex-end;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
 .arrival-actions {

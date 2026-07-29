@@ -9,6 +9,8 @@ export interface Save {
   progress: Progress;
   /** Islands the player has completed at least one delivery run on. */
   visited: string[];
+  /** Total deliveries completed, ever — keys the Bottle, never elapsed days. */
+  lifetimeDeliveries: number;
 }
 
 export function loadSave(): Save | null {
@@ -17,7 +19,7 @@ export function loadSave(): Save | null {
     if (!raw) return null;
     const save = JSON.parse(raw) as Save;
     if (!save.playerName || !save.progress?.skills) return null;
-    return save;
+    return { ...save, lifetimeDeliveries: save.lifetimeDeliveries ?? 0 };
   } catch {
     return null;
   }
@@ -32,7 +34,7 @@ export function writeSave(save: Save): void {
 }
 
 export function newSave(playerName: string): Save {
-  return { playerName, progress: initProgress(), visited: [] };
+  return { playerName, progress: initProgress(), visited: [], lifetimeDeliveries: 0 };
 }
 
 export function clearSave(): void {

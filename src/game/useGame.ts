@@ -7,6 +7,8 @@ import { ISLANDS, type IslandId, type SkillId } from '../engine/skills';
 import { nextSkill, recordResult, type MasteryEvent, type Progress } from '../engine/mastery';
 import { generateProblem, type Problem } from '../engine/problems';
 import { loadSave, newSave, writeSave, clearSave, type Save } from '../engine/storage';
+import { tallymanMemo, bottleChapter } from '../content/narrator';
+import type { BottleChapter } from '../content/bottle';
 
 export const STOPS_PER_RUN = 4;
 
@@ -24,6 +26,10 @@ export interface RunState {
   events: MasteryEvent[];
   problem: Problem;
   arrived: boolean;
+  /** Chosen once on island entry (UX_SPEC §7) — same island, same memo. */
+  tallymanMemo: string | null;
+  /** The Bottle chapter unlocked during this run, if any — surfaced at Harbor Arrival. */
+  bottleChapter: BottleChapter | null;
 }
 
 function serveProblem(
@@ -78,6 +84,8 @@ export function useGame() {
         events: [],
         problem: serveProblem(save.progress, islandId, pin),
         arrived: false,
+        tallymanMemo: tallymanMemo(ISLANDS[islandId]),
+        bottleChapter: null,
       });
       setPin(null);
       setScreen({ kind: 'island', islandId });
@@ -93,12 +101,15 @@ export function useGame() {
       const visited = save.visited.includes(run.islandId)
         ? save.visited
         : [...save.visited, run.islandId];
-      persist({ ...save, progress, visited });
+      const lifetimeDeliveries = save.lifetimeDeliveries + 1;
+      persist({ ...save, progress, visited, lifetimeDeliveries });
 
       const dropBack = events.find(
         (e): e is Extract<MasteryEvent, { type: 'drop-back' }> => e.type === 'drop-back',
       );
       const nextPin = dropBack ? dropBack.to : pin;
+      // Once a chapter surfaces this run, keep it — a later stop's null must not clear it.
+      const chapter = bottleChapter(lifetimeDeliveries) ?? run.bottleChapter;
 
       const stopIndex = run.stopIndex + 1;
       const done = stopIndex >= STOPS_PER_RUN;
@@ -109,6 +120,7 @@ export function useGame() {
         events: [...run.events, ...events],
         problem: done ? run.problem : serveProblem(progress, run.islandId, nextPin, run.problem),
         arrived: done,
+        bottleChapter: chapter,
       });
       // Consumed immediately by the serve above; otherwise held for the next run.
       setPin(done ? nextPin : null);
@@ -125,6 +137,8 @@ export function useGame() {
       events: [],
       problem: serveProblem(save.progress, run.islandId, pin),
       arrived: false,
+      tallymanMemo: tallymanMemo(ISLANDS[run.islandId]),
+      bottleChapter: null,
     });
     setPin(null);
   }, [save, run, pin]);

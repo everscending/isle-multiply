@@ -28,7 +28,16 @@ const noop = () => {};
 const shellHtml = (p: Problem, islandId: RunState['islandId']) =>
   renderToString(
     <IslandScreen
-      run={{ islandId, stopIndex: 0, results: [], events: [], problem: p, arrived: false }}
+      run={{
+        islandId,
+        stopIndex: 0,
+        results: [],
+        events: [],
+        problem: p,
+        arrived: false,
+        tallymanMemo: null,
+        bottleChapter: null,
+      }}
       onStopComplete={noop}
       onKeepSailing={noop}
       onBackToChart={noop}

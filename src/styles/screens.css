@@ -224,6 +224,11 @@
   font-size: 20px;
   min-height: 56px;
   padding: 8px 20px;
+  /* Forces its own compositor layer from first paint. Without this, the
+     button's initial raster is silently dropped on mount (likely starved by
+     IslandBackdrop's heavier sibling SVG paint) and stays blank until an
+     :active style change forces a repaint — see ticket #19. */
+  will-change: transform, box-shadow;
 }
 
 .order-group {

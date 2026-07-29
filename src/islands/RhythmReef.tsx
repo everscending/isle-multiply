@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MechanicProps } from '../screens/IslandScreen';
 import { toolApplies } from '../engine/tools';
+import { playDrumHit } from '../audio/sound';
 
 export function RhythmReef({ problem, phase, activeTool, onStagingDone }: MechanicProps) {
   const seq = problem.sequence ?? [];
@@ -39,6 +40,7 @@ export function RhythmReef({ problem, phase, activeTool, onStagingDone }: Mechan
   useEffect(() => {
     if (phase === 'staging' && toolActive && lit < seq.length) {
       setLit(seq.length);
+      playDrumHit();
       timers.current.push(setTimeout(onStagingDone, 650));
     }
   }, [phase, toolActive, lit, seq.length, onStagingDone]);
@@ -47,6 +49,7 @@ export function RhythmReef({ problem, phase, activeTool, onStagingDone }: Mechan
     if (phase !== 'staging' || playing || toolActive) return;
     setPlaying(true);
     timer.current = setInterval(() => {
+      playDrumHit();
       setLit((n) => {
         if (n + 1 >= seq.length) {
           if (timer.current) clearInterval(timer.current);

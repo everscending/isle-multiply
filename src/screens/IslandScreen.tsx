@@ -7,8 +7,8 @@ import { ISLANDS } from '../engine/skills';
 import type { Problem } from '../engine/problems';
 import type { RunState } from '../game/useGame';
 import { STOPS_PER_RUN } from '../game/useGame';
-import { HarborOfGroups } from '../islands/HarborOfGroups';
-import { RhythmReef } from '../islands/RhythmReef';
+import type { ToolId } from '../engine/tools';
+import { mechanicFor } from '../islands/mechanicFor';
 import {
   type Phase,
   orderLine,
@@ -26,9 +26,11 @@ import {
 
 export type { Phase };
 
+// Non-relitigable — ADR-0008. Identical in every ticket that touches a mechanic.
 export interface MechanicProps {
   problem: Problem;
-  phase: Phase;
+  phase: 'staging' | 'asking' | 'teaching' | 'celebrating' | 'revealed';
+  activeTool: ToolId | null;
   onStagingDone: () => void;
 }
 
@@ -70,12 +72,15 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
 
   // Mechanic routes by SKILL, not island — spiral review can serve any skill
   // anywhere, and each skill has one physical staging that teaches it.
-  const mechanic =
-    problem.skill === 'skip-counting' ? (
-      <RhythmReef problem={problem} phase={phase} onStagingDone={() => setPhase('asking')} />
-    ) : (
-      <HarborOfGroups problem={problem} phase={phase} onStagingDone={() => setPhase('asking')} />
-    );
+  const Mechanic = mechanicFor(problem.skill);
+  const mechanic = (
+    <Mechanic
+      problem={problem}
+      phase={phase}
+      activeTool={null} // the tool-rack ticket supplies the live selection
+      onStagingDone={() => setPhase('asking')}
+    />
+  );
 
   return (
     <div className={`island-screen island-screen--${run.islandId}`}>

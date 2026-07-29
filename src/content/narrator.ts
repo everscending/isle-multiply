@@ -54,9 +54,13 @@ export function parrotLine(phase: Phase, problem: Problem): string {
         ? line(SKIP.askingSkipCount, seedFrom(problem, 'asking'))
         : line(SKIP.asking, seedFrom(problem, 'asking'));
     case 'teaching':
-      // The worked-out running total is shown on the crates/posts themselves
-      // (UX_SPEC §8: "Running totals appear on the crates already stacked");
-      // the parrot's line here is flavor, not the teaching mechanism.
+      // Splitwood Mills (split/mirror) has no visual running-total of its own,
+      // so the parrot's line IS the teaching mechanism there — pinned text,
+      // not a seeded pick. Everywhere else, the crates/posts already show the
+      // worked-out running total (UX_SPEC §8), so the line here is flavor.
+      if (problem.skill === 'split') return 'See the two piles? Add their prices together!';
+      if (problem.skill === 'mirror')
+        return 'Turned on its side it holds just the same — climb the counts!';
       return line(SKIP.teaching, seedFrom(problem, 'teaching'));
     case 'celebrating':
       return `${problem.a} × ${problem.b} = ${problem.answer}. ${line(SKIP.correct, seedFrom(problem, 'celebrating'))}`;

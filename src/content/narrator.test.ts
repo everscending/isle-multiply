@@ -102,8 +102,18 @@ describe('parrotLine content', () => {
     expect(SKIP.asking).toContain(parrotLine('asking', problemFor('equal-groups')));
   });
 
-  it('draws the teaching line from SKIP.teaching', () => {
-    expect(SKIP.teaching).toContain(parrotLine('teaching', problemFor('split')));
+  it('draws the teaching line from SKIP.teaching for skills with a visual running total', () => {
+    expect(SKIP.teaching).toContain(parrotLine('teaching', problemFor('equal-groups')));
+    expect(SKIP.teaching).toContain(parrotLine('teaching', problemFor('skip-counting')));
+  });
+
+  it('teaching is a pinned line for split/mirror — Splitwood Mills has no visual running total', () => {
+    expect(parrotLine('teaching', problemFor('split'))).toBe(
+      'See the two piles? Add their prices together!',
+    );
+    expect(parrotLine('teaching', problemFor('mirror'))).toBe(
+      'Turned on its side it holds just the same — climb the counts!',
+    );
   });
 
   it('celebrating states the resolved equation, flavored with a SKIP.correct line', () => {

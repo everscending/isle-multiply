@@ -8,14 +8,16 @@ import type { Problem } from '../engine/problems';
 import type { RunState } from '../game/useGame';
 import { STOPS_PER_RUN } from '../game/useGame';
 import type { MasteryEvent } from '../engine/mastery';
-import { HarborOfGroups } from '../islands/HarborOfGroups';
-import { RhythmReef } from '../islands/RhythmReef';
+import type { ToolId } from '../engine/tools';
+import { mechanicFor } from '../islands/mechanicFor';
 
 export type Phase = 'staging' | 'asking' | 'teaching' | 'celebrating' | 'revealed';
 
+// Non-relitigable — ADR-0008. Identical in every ticket that touches a mechanic.
 export interface MechanicProps {
   problem: Problem;
-  phase: Phase;
+  phase: 'staging' | 'asking' | 'teaching' | 'celebrating' | 'revealed';
+  activeTool: ToolId | null;
   onStagingDone: () => void;
 }
 
@@ -54,12 +56,15 @@ function parrotLine(phase: Phase, p: Problem): string {
     case 'asking':
       return p.skill === 'skip-counting' ? 'What number comes next?' : 'How many all together?';
     case 'teaching':
-      return p.skill === 'skip-counting'
-        ? `Every hop adds ${p.b}. What's ${p.sequence?.[p.sequence.length - 1]} + ${p.b}?`
-        : `Count the groups with me — ${Array.from(
-            { length: Math.min(p.a, 4) },
-            (_, i) => (i + 1) * p.b,
-          ).join(', ')}…`;
+      if (p.skill === 'skip-counting')
+        return `Every hop adds ${p.b}. What's ${p.sequence?.[p.sequence.length - 1]} + ${p.b}?`;
+      if (p.skill === 'split') return 'See the two piles? Add their prices together!';
+      if (p.skill === 'mirror')
+        return 'Turned on its side it holds just the same — climb the counts!';
+      return `Count the groups with me — ${Array.from(
+        { length: Math.min(p.a, 4) },
+        (_, i) => (i + 1) * p.b,
+      ).join(', ')}…`;
     case 'celebrating':
       return `${p.a} × ${p.b} = ${p.answer}. Delivered!`;
     case 'revealed':
@@ -98,12 +103,15 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
 
   // Mechanic routes by SKILL, not island — spiral review can serve any skill
   // anywhere, and each skill has one physical staging that teaches it.
-  const mechanic =
-    problem.skill === 'skip-counting' ? (
-      <RhythmReef problem={problem} phase={phase} onStagingDone={() => setPhase('asking')} />
-    ) : (
-      <HarborOfGroups problem={problem} phase={phase} onStagingDone={() => setPhase('asking')} />
-    );
+  const Mechanic = mechanicFor(problem.skill);
+  const mechanic = (
+    <Mechanic
+      problem={problem}
+      phase={phase}
+      activeTool={null} // the tool-rack ticket supplies the live selection
+      onStagingDone={() => setPhase('asking')}
+    />
+  );
 
   return (
     <div className={`island-screen island-screen--${run.islandId}`}>

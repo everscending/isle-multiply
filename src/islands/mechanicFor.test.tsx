@@ -11,6 +11,7 @@ import type { Problem } from '../engine/problems';
 import { ISLAND_ORDER } from '../engine/skills';
 import { initProgress } from '../engine/mastery';
 import { mechanicFor } from './mechanicFor';
+import { FairshareCove } from './FairshareCove';
 import { HarborOfGroups } from './HarborOfGroups';
 import { RhythmReef } from './RhythmReef';
 import { SplitwoodMills } from './SplitwoodMills';
@@ -51,6 +52,7 @@ describe('the router branches on skill', () => {
     expect(mechanicFor('split')).toBe(SplitwoodMills);
     expect(mechanicFor('mirror')).toBe(SplitwoodMills);
     expect(mechanicFor('skip-counting')).toBe(RhythmReef);
+    expect(mechanicFor('division')).toBe(FairshareCove);
     expect(mechanicFor('equal-groups')).toBe(HarborOfGroups);
     expect(mechanicFor('arrays')).toBe(HarborOfGroups);
     expect(mechanicFor('square-facts')).toBe(HarborOfGroups);
@@ -75,10 +77,25 @@ describe('the shell routes by skill, never by island', () => {
     }
   });
 
+  it('a division problem served on ANY island stages as the dealt-heap, never as crates', () => {
+    for (const islandId of ISLAND_ORDER) {
+      const html = shellHtml(problem('division', 4, 3), islandId);
+      expect(html).toContain('cove-deck');
+      expect(html).not.toContain('harbor-crate');
+      expect(html).not.toContain('mill-stack');
+    }
+  });
+
   it('a spiral-review crate problem served ON the mills island still stages as crates', () => {
     const html = shellHtml(problem('equal-groups', 3, 4), 'mills');
     expect(html).toContain('harbor-crate');
     expect(html).not.toContain('mill-stack');
     expect(html).not.toContain('mill-mirror');
+  });
+
+  it('a spiral-review crate problem served ON the cove island still stages as crates', () => {
+    const html = shellHtml(problem('equal-groups', 3, 4), 'cove');
+    expect(html).toContain('harbor-crate');
+    expect(html).not.toContain('cove-deck');
   });
 });

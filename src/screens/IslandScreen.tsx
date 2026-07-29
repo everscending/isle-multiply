@@ -3,15 +3,28 @@
 // mechanic component into the play area — the chrome never changes.
 
 import { useEffect, useState } from 'react';
-import { ISLANDS, SKILLS } from '../engine/skills';
+import { ISLANDS } from '../engine/skills';
 import type { Problem } from '../engine/problems';
 import type { RunState } from '../game/useGame';
 import { STOPS_PER_RUN } from '../game/useGame';
-import type { MasteryEvent } from '../engine/mastery';
 import type { ToolId } from '../engine/tools';
 import { mechanicFor } from '../islands/mechanicFor';
+import {
+  type Phase,
+  orderLine,
+  parrotLine,
+  growthLine,
+  deliveryProgressLabel,
+  arrivalSummary,
+  CHART_BUTTON,
+  RETRY_BUTTON,
+  HARBOR_ARRIVAL_TITLE,
+  KEEP_SAILING_BUTTON,
+  BACK_TO_CHART_BUTTON,
+  STEADY_SAILING_LINE,
+} from '../content/narrator';
 
-export type Phase = 'staging' | 'asking' | 'teaching' | 'celebrating' | 'revealed';
+export type { Phase };
 
 // Non-relitigable — ADR-0008. Identical in every ticket that touches a mechanic.
 export interface MechanicProps {
@@ -26,50 +39,6 @@ interface Props {
   onStopComplete: (firstTry: boolean) => void;
   onKeepSailing: () => void;
   onBackToChart: () => void;
-}
-
-function orderText(p: Problem): string {
-  switch (p.skill) {
-    case 'equal-groups':
-      return `I need ${p.a} crates of ${p.b} coconuts!`;
-    case 'arrays':
-      return `Stack the deck: ${p.a} rows of ${p.b}!`;
-    case 'skip-counting':
-      return `Drum us across — count by ${p.b}s!`;
-    case 'square-facts':
-      return `A square order: ${p.a} × ${p.a}!`;
-    case 'mirror':
-      return `Flip it! ${p.b} × ${p.a} is the same trip as ${p.a} × ${p.b}.`;
-    case 'split':
-      return `A big one: ${p.a} × ${p.b} planks. Split it smart!`;
-    case 'division':
-      return `Share ${p.a * p.b} fairly among ${p.b} customers!`;
-    case 'area-model':
-      return `Chart a field ${p.a} by ${p.b}!`;
-  }
-}
-
-function parrotLine(phase: Phase, p: Problem): string {
-  switch (phase) {
-    case 'staging':
-      return 'Load it up, Captain!';
-    case 'asking':
-      return p.skill === 'skip-counting' ? 'What number comes next?' : 'How many all together?';
-    case 'teaching':
-      if (p.skill === 'skip-counting')
-        return `Every hop adds ${p.b}. What's ${p.sequence?.[p.sequence.length - 1]} + ${p.b}?`;
-      if (p.skill === 'split') return 'See the two piles? Add their prices together!';
-      if (p.skill === 'mirror')
-        return 'Turned on its side it holds just the same — climb the counts!';
-      return `Count the groups with me — ${Array.from(
-        { length: Math.min(p.a, 4) },
-        (_, i) => (i + 1) * p.b,
-      ).join(', ')}…`;
-    case 'celebrating':
-      return `${p.a} × ${p.b} = ${p.answer}. Delivered!`;
-    case 'revealed':
-      return `It was ${p.answer}. We'll get the next one!`;
-  }
 }
 
 export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart }: Props) {
@@ -117,15 +86,18 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
     <div className={`island-screen island-screen--${run.islandId}`}>
       <header className="island-header">
         <button className="btn-chunk btn-chunk--ghost island-chart-btn" onClick={onBackToChart}>
-          Chart
+          {CHART_BUTTON}
         </button>
 
         <div className="order-card paper-card tilt-r" key={run.stopIndex}>
-          <span className="order-from">{island.customer} asks:</span>
-          <strong className="order-text">{orderText(problem)}</strong>
+          <span className="order-from">{island.customer}</span>
+          <strong className="order-text">{orderLine(problem, island)}</strong>
         </div>
 
-        <div className="delivery-dots" aria-label={`Delivery ${run.stopIndex + 1} of ${STOPS_PER_RUN}`}>
+        <div
+          className="delivery-dots"
+          aria-label={deliveryProgressLabel(run.stopIndex + 1, STOPS_PER_RUN)}
+        >
           {Array.from({ length: STOPS_PER_RUN }, (_, i) => (
             <span
               key={i}
@@ -178,7 +150,7 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
 
         {phase === 'teaching' && (
           <button className="btn-chunk btn-chunk--teal pop-in" onClick={() => setPhase('asking')}>
-            Try again!
+            {RETRY_BUTTON}
           </button>
         )}
       </footer>
@@ -197,26 +169,6 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
 
 /* ---------- Harbor Arrival: the end-of-run growth report ---------- */
 
-function eventLine(e: MasteryEvent): { text: string; kind: 'up' | 'down' | 'gold' } | null {
-  switch (e.type) {
-    case 'tier-up':
-      return { text: `${SKILLS[e.skill].name} grew stronger ▲`, kind: 'up' };
-    case 'recheck-armed':
-      return { text: `${SKILLS[e.skill].name} — one more check coming…`, kind: 'up' };
-    case 'mastered':
-      return { text: `${SKILLS[e.skill].name} WOKE UP!`, kind: 'gold' };
-    case 'unlocked':
-      return { text: `New waters open: ${SKILLS[e.skill].name}`, kind: 'up' };
-    case 'tier-down':
-    case 'drop-back':
-      return { text: `${SKILLS[e.skill].name} needs supplies — we'll circle back`, kind: 'down' };
-    case 'demoted':
-      return { text: `${SKILLS[e.skill].name} got rusty — quick polish soon`, kind: 'down' };
-    default:
-      return null;
-  }
-}
-
 function HarborArrival({
   run,
   islandName,
@@ -229,23 +181,21 @@ function HarborArrival({
   onBackToChart: () => void;
 }) {
   const delivered = run.results.filter(Boolean).length;
-  const lines = run.events.map(eventLine).filter((l): l is NonNullable<typeof l> => l !== null);
+  const lines = run.events.map(growthLine);
   const woke = lines.some((l) => l.kind === 'gold');
 
   return (
     <div className="arrival-scrim">
       <div className={`arrival-card paper-card pop-in ${woke ? 'mastery-glow' : ''}`}>
-        <h2 className="arrival-title">Harbor Arrival</h2>
-        <p className="arrival-sub">
-          {delivered} of {run.results.length} first-try deliveries at {islandName}
-        </p>
+        <h2 className="arrival-title">{HARBOR_ARRIVAL_TITLE}</h2>
+        <p className="arrival-sub">{arrivalSummary(delivered, run.results.length, islandName)}</p>
         <div className="arrival-dots">
           {run.results.map((r, i) => (
             <span key={i} className={`delivery-dot ${r ? 'delivery-dot--done' : 'delivery-dot--retry'}`} />
           ))}
         </div>
         <ul className="arrival-growth">
-          {lines.length === 0 && <li className="arrival-line arrival-line--up">Steady sailing — the streak builds!</li>}
+          {lines.length === 0 && <li className="arrival-line arrival-line--up">{STEADY_SAILING_LINE}</li>}
           {lines.map((l, i) => (
             <li key={i} className={`arrival-line arrival-line--${l.kind}`}>
               {l.text}
@@ -254,10 +204,10 @@ function HarborArrival({
         </ul>
         <div className="arrival-actions">
           <button className="btn-chunk" onClick={onKeepSailing}>
-            Keep sailing!
+            {KEEP_SAILING_BUTTON}
           </button>
           <button className="btn-chunk btn-chunk--ghost" onClick={onBackToChart}>
-            Back to Chart
+            {BACK_TO_CHART_BUTTON}
           </button>
         </div>
       </div>

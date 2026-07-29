@@ -395,9 +395,7 @@ tallymanMemo(island)            bottleChapter(lifetimeDeliveries)
 ```
 
 Screens import it and hold no literal player-facing strings. See
-[ADR-0004](docs/adr/0004-narrator-module-owns-player-facing-copy.md). *(Decided,
-not yet built — the inline `orderText`/`parrotLine` switches still live in
-`IslandScreen.tsx`; see §11.)*
+[ADR-0004](docs/adr/0004-narrator-module-owns-player-facing-copy.md).
 
 Note the Bottle's unlock schedule is keyed to **lifetime deliveries**, never to
 calendar days — a return hook with no streak pressure, per the PRD's stance
@@ -574,7 +572,6 @@ differently.
 | Drop-back is advisory — the event fires, `nextSkill` ignores it | Serve the prerequisite in place, pinned globally — [ADR-0001](docs/adr/0001-drop-back-serves-the-prerequisite-in-place.md) |
 | `nextSkill`/`generateProblem` call `Math.random()` directly, so neither is testable | Inject `rng`, defaulted — [ADR-0002](docs/adr/0002-engine-randomness-is-injected.md) |
 | No test suite at all | Vitest over `engine/`, one test per §5.2 transition; build is the UI gate — [ADR-0003](docs/adr/0003-vitest-engine-tests-and-gate-tiers.md) |
-| `src/content/` is written but wired to nothing; copy is inline in `IslandScreen.tsx` | `content/narrator.ts` owns all player-facing copy — [ADR-0004](docs/adr/0004-narrator-module-owns-player-facing-copy.md) |
 
 **Not yet built and still undecided (PLANNING.md tracks them):**
 

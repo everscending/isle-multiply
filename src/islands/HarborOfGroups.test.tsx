@@ -111,4 +111,22 @@ describe('Skip-Drum is inert on Harbor of Groups — it has nothing here to appl
     expect(markup).not.toContain('harbor-crate--filled');
     expect(markup.match(/harbor-crate--next/g)?.length).toBe(1);
   });
+
+  it('shakes — a held tool that cannot help here gets a small shake, nothing else (UX_SPEC §6.5)', () => {
+    const p = problem('equal-groups', 3, 4);
+    const markup = html(p, 'staging', 'skip-drum');
+    expect(markup).toContain('shake');
+  });
+});
+
+describe('no shake when nothing is held, or when the held tool applies', () => {
+  it('no tool selected', () => {
+    const p = problem('equal-groups', 3, 4);
+    expect(html(p, 'staging', null)).not.toContain('shake');
+  });
+
+  it('Crate-Grid held on an equal-groups order it can help with', () => {
+    const p = problem('equal-groups', 3, 4);
+    expect(html(p, 'staging', 'crate-grid')).not.toContain('shake');
+  });
 });

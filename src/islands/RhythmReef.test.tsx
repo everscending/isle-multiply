@@ -100,4 +100,21 @@ describe('Crate-Grid is inert on Rhythm Reef — it has nothing here to apply to
     const markup = html(p, 'staging', 'crate-grid');
     expect(markup).not.toContain('reef-post--lit');
   });
+
+  it('shakes — a held tool that cannot help here gets a small shake, nothing else (UX_SPEC §6.5)', () => {
+    const p = skipProblem(6, 5, [5, 10, 15, 20]);
+    expect(html(p, 'staging', 'crate-grid')).toContain('shake');
+  });
+});
+
+describe('no shake when nothing is held, or when the held tool applies', () => {
+  it('no tool selected', () => {
+    const p = skipProblem(6, 5, [5, 10, 15, 20]);
+    expect(html(p, 'staging', null)).not.toContain('shake');
+  });
+
+  it('Skip-Drum held on a skip-counting order it can help with', () => {
+    const p = skipProblem(6, 5, [5, 10, 15, 20]);
+    expect(html(p, 'staging', 'skip-drum')).not.toContain('shake');
+  });
 });

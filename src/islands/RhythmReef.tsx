@@ -17,6 +17,8 @@ export function RhythmReef({ problem, phase, activeTool, onStagingDone }: Mechan
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const toolActive = activeTool !== null && toolApplies(activeTool, problem.skill);
+  // A held tool that can't help here is inert — a small shake, nothing else (UX_SPEC §6.5).
+  const toolInert = activeTool !== null && !toolActive;
   // While the tool holds the crossing, it's already fully counted out.
   const displayLit = toolActive ? seq.length : lit;
 
@@ -56,7 +58,7 @@ export function RhythmReef({ problem, phase, activeTool, onStagingDone }: Mechan
   };
 
   return (
-    <div className="reef-play">
+    <div className={`reef-play ${toolInert ? 'shake' : ''}`}>
       {phase === 'staging' && !playing && !toolActive && (
         <div className="harbor-hint">Tap the drum to hear the crossing!</div>
       )}

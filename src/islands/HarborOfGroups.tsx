@@ -14,6 +14,8 @@ export function HarborOfGroups({ problem, phase, activeTool, onStagingDone }: Me
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const toolActive = activeTool !== null && toolApplies(activeTool, problem.skill);
+  // A held tool that can't help here is inert — a small shake, nothing else (UX_SPEC §6.5).
+  const toolInert = activeTool !== null && !toolActive;
   // Square facts stage as equal rows — a square IS an array with matching sides.
   const isArray = toolActive || problem.skill === 'arrays' || problem.skill === 'square-facts';
   const groups = problem.a;
@@ -40,7 +42,7 @@ export function HarborOfGroups({ problem, phase, activeTool, onStagingDone }: Me
   };
 
   return (
-    <div className={`harbor-play ${isArray ? 'harbor-play--array' : ''}`}>
+    <div className={`harbor-play ${isArray ? 'harbor-play--array' : ''} ${toolInert ? 'shake' : ''}`}>
       {phase === 'staging' && !toolActive && (
         <div className="harbor-hint">
           {isArray

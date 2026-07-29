@@ -23,6 +23,12 @@ export interface SkillState {
   /** Global clock value after which the spaced re-check may be served. */
   recheckAt: number | null;
   reviewMisses: number;
+  /**
+   * Set true the first time this skill masters; never cleared. Optional and
+   * defaulted on read (ADR-0008) so old saves need no storage-key bump — it
+   * is how the tool rack knows a demoted skill's tool is 'worn', not gone.
+   */
+  everMastered?: boolean;
 }
 
 export interface Progress {
@@ -112,6 +118,7 @@ export function recordResult(
   if (s.recheckAt !== null && prev.clock >= s.recheckAt) {
     if (correct) {
       s.status = 'mastered';
+      s.everMastered = true;
       s.recheckAt = null;
       events.push({ type: 'mastered', skill: id });
       refreshUnlocks(p, events);

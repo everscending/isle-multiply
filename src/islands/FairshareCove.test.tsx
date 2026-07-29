@@ -56,14 +56,16 @@ describe('the missing factor never appears in rendered markup before the answer'
     ]) {
       const p = problem(a, b);
       for (const phase of phases) {
-        const markup = html(p, phase);
-        // Round labels are the only STAGED reveal; the tally legitimately
-        // restates `customers` and may coincidentally equal the answer (see
-        // fairshare.test.ts), so it is deliberately not part of this check.
-        const labelNumbers = [...markup.matchAll(/cove-round-label paper-card">(\d+)</g)].map((m) =>
-          Number(m[1]),
-        );
-        expect(labelNumbers).not.toContain(p.answer);
+        for (const activeTool of [null, 'back-spyglass'] as const) {
+          const markup = html(p, phase, activeTool);
+          // Round labels are the only STAGED reveal; the tally legitimately
+          // restates `customers` and may coincidentally equal the answer (see
+          // fairshare.test.ts), so it is deliberately not part of this check.
+          const labelNumbers = [...markup.matchAll(/cove-round-label paper-card">(\d+)</g)].map((m) =>
+            Number(m[1]),
+          );
+          expect(labelNumbers).not.toContain(p.answer);
+        }
       }
     }
   });
@@ -87,10 +89,60 @@ describe('dealing empties the heap by exactly `customers` crates worth per row',
   });
 });
 
-describe('activeTool is accepted and ignored', () => {
-  it('renders byte-identical markup whatever tool is active', () => {
+describe('Back-Spyglass deals the whole shipment instantly', () => {
+  it('every round is dealt and the heap is empty', () => {
     const p = problem(4, 3);
-    expect(html(p, 'staging', 'back-spyglass')).toBe(html(p, 'staging', null));
+    const markup = html(p, 'staging', 'back-spyglass');
+    expect(markup.match(/cove-row pop-in/g)?.length).toBe(4);
+    expect(markup.match(/cove-crate--tray/g)?.length).toBe(4 * 3);
+    expect(markup.match(/class="cove-crate"/g)).toBeFalsy();
+  });
+
+  it('the deal button is disabled and the tap hint is gone — nothing left to deal', () => {
+    const p = problem(4, 3);
+    const markup = html(p, 'staging', 'back-spyglass');
+    expect(markup.match(/ disabled(=""|\s|>)/g)?.length).toBe(1);
+    expect(markup).not.toContain('harbor-hint');
+  });
+
+  it('staging never numbers the rounds — round labels are teaching-only, tool or not', () => {
+    const p = problem(4, 3);
+    expect(html(p, 'staging', 'back-spyglass')).not.toContain('cove-round-label');
+  });
+});
+
+describe('Back-Spyglass is inert outside division (UX_SPEC §6.5)', () => {
+  it('a spiral-review order with a different skill is un-dealt — untouched by the wrong tool', () => {
+    const p: Problem = { ...problem(4, 3), skill: 'equal-groups' };
+    const markup = html(p, 'staging', 'back-spyglass');
+    expect(markup).not.toContain('cove-row');
+    expect(markup).toContain('harbor-hint');
+  });
+
+  it('shakes — a held tool that cannot help here gets a small shake, nothing else', () => {
+    const p: Problem = { ...problem(4, 3), skill: 'equal-groups' };
+    expect(html(p, 'staging', 'back-spyglass')).toContain('shake');
+  });
+});
+
+describe('Crate-Grid is inert on Fairshare Cove — it has nothing here to apply to', () => {
+  it('a division order with crate-grid active is un-dealt, and shakes', () => {
+    const p = problem(4, 3);
+    const markup = html(p, 'staging', 'crate-grid');
+    expect(markup).not.toContain('cove-row');
+    expect(markup).toContain('shake');
+  });
+});
+
+describe('no shake when nothing is held, or when the held tool applies', () => {
+  it('no tool selected', () => {
+    const p = problem(4, 3);
+    expect(html(p, 'staging', null)).not.toContain('shake');
+  });
+
+  it('Back-Spyglass held on a division order it can help with', () => {
+    const p = problem(4, 3);
+    expect(html(p, 'staging', 'back-spyglass')).not.toContain('shake');
   });
 });
 

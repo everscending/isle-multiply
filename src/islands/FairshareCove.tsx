@@ -7,18 +7,24 @@
 // missing factor the whole staging just walked the kid through counting.
 //
 // Every rule lives in fairshare.ts (pure); this file renders the view model.
-// `activeTool` is accepted and ignored — the Back-Spyglass's behaviour lands
-// with the tool-rack ticket (ADR-0008).
+// The Back-Spyglass tool (UX_SPEC §6.2) reuses this same staging rather than
+// reimplementing it: holding the tool deals the whole shipment at once, and
+// the existing handoff timer carries it to onStagingDone.
 
 import { useEffect, useRef, useState } from 'react';
 import type { MechanicProps } from '../screens/IslandScreen';
-import { coveView, dealRound, initialDeal, stagingDone, type DealState } from './fairshare';
+import { toolApplies } from '../engine/tools';
+import { coveView, dealRound, initialDeal, stagingDone, totalRounds, type DealState } from './fairshare';
 
 const HANDOFF_MS = 650; // let the last row's pop-in land before the chips arrive
 
-export function FairshareCove({ problem, phase, onStagingDone }: MechanicProps) {
+export function FairshareCove({ problem, phase, activeTool, onStagingDone }: MechanicProps) {
   const [state, setState] = useState<DealState>(initialDeal);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const toolActive = activeTool !== null && toolApplies(activeTool, problem.skill);
+  // A held tool that can't help here is inert — a small shake, nothing else (UX_SPEC §6.5).
+  const toolInert = activeTool !== null && !toolActive;
 
   useEffect(() => {
     setState(initialDeal);
@@ -35,10 +41,25 @@ export function FairshareCove({ problem, phase, onStagingDone }: MechanicProps) 
     if (stagingDone(problem, next)) timers.current.push(setTimeout(onStagingDone, HANDOFF_MS));
   };
 
-  const view = coveView(problem, state, phase);
+  // Back-Spyglass: deal the whole shipment at once, no round-by-round tapping.
+  useEffect(() => {
+    if (phase === 'staging' && toolActive && !stagingDone(problem, state)) {
+      const next: DealState = { dealt: totalRounds(problem) };
+      setState(next);
+      timers.current.push(setTimeout(onStagingDone, HANDOFF_MS));
+    }
+  }, [phase, toolActive, state, problem, onStagingDone]);
+
+  // The rendered view jumps to the fully-dealt heap instantly while the tool
+  // holds the order — it does not wait for the effect above to land the
+  // state update, so there is never a frame where the heap looks un-dealt
+  // with the tool held.
+  const displayState: DealState =
+    toolActive && !stagingDone(problem, state) ? { dealt: totalRounds(problem) } : state;
+  const view = coveView(problem, displayState, phase);
 
   return (
-    <div className="cove-play">
+    <div className={`cove-play ${toolInert ? 'shake' : ''}`}>
       {view.dealActive && (
         <div className="harbor-hint">Tap to deal a round — one to every customer!</div>
       )}

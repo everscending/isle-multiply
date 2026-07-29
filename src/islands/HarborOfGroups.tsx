@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MechanicProps } from '../screens/IslandScreen';
 import { toolApplies } from '../engine/tools';
+import { harborItemSize } from './harborRowLayout';
 
 export function HarborOfGroups({ problem, phase, activeTool, onStagingDone }: MechanicProps) {
   const [filled, setFilled] = useState(0);
@@ -20,6 +21,10 @@ export function HarborOfGroups({ problem, phase, activeTool, onStagingDone }: Me
   const isArray = toolActive || problem.skill === 'arrays' || problem.skill === 'square-facts';
   const groups = problem.a;
   const per = problem.b;
+  // The row stack wraps into a fixed 2-rows-per-column grid (screens.css) and
+  // shrinks the item size only as much as the largest reachable order needs,
+  // so it always clears the tool rack/answer chips below it (ticket #18).
+  const itemSize = harborItemSize(groups, per, isArray);
   // While the tool holds the order, it's already fully built — no waiting on taps.
   const displayFilled = toolActive ? groups : filled;
 
@@ -71,7 +76,7 @@ export function HarborOfGroups({ problem, phase, activeTool, onStagingDone }: Me
                     key={j}
                     src="/img/cargo-coconut.png"
                     alt=""
-                    width={isArray ? 30 : 34}
+                    width={itemSize}
                     className={isFilled ? 'pop-in' : 'harbor-item--empty'}
                     style={{ animationDelay: `${j * 45}ms` }}
                   />

@@ -360,6 +360,13 @@
   width: 100%;
 }
 
+/* Array staging (ticket #18) can't afford this gap twice (hint→rows,
+   rows→tally) on top of the row grid itself — see harborRowLayout.ts's
+   PLAY_GAP_ARRAY, which this mirrors. */
+.harbor-play--array {
+  gap: 10px;
+}
+
 .harbor-hint {
   font-family: var(--font-display);
   font-weight: 700;
@@ -379,9 +386,22 @@
   max-width: 1050px;
 }
 
+/* Array staging (ticket #18): a single tall column overflows `.island-play`'s
+   real budget once a handful of rows are ordered (square-facts reaches 9x9)
+   — `.stage` clips overflow with no scroll anywhere in the app, so the tail
+   silently pushed answer chips and the tool rack off-stage. Wrap into a fixed
+   2-rows-per-column grid instead — width grows via more columns rather than
+   height via a taller single column. Item size (harborRowLayout.ts, applied
+   inline per order) shrinks only as much as the largest reachable order
+   needs; gap/max-width here mirror that module's constants — keep both in
+   sync if either changes. */
 .harbor-groups--rows {
-  flex-direction: column;
-  gap: 10px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(2, auto);
+  justify-content: center;
+  gap: 6px 20px;
+  max-width: 1150px;
 }
 
 .harbor-crate {
@@ -411,8 +431,13 @@
 }
 
 .harbor-crate--row {
-  min-height: 60px;
-  padding: 7px 12px;
+  /* Sized by content (the item's inline `width`, harborRowLayout.ts) rather
+     than a fixed floor — the fixed 96px/130px `.harbor-crate` floors above
+     are exactly what the row grid can't afford for a dense order. Padding
+     mirrors harborRowLayout.ts's CRATE_PAD_BORDER_X/Y — keep both in sync. */
+  min-height: 0;
+  min-width: 0;
+  padding: 5px 12px;
 }
 
 .harbor-slots {

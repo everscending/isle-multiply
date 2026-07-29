@@ -7,6 +7,8 @@ import { ISLANDS, type IslandId, type SkillId } from '../engine/skills';
 import { nextSkill, recordResult, type MasteryEvent, type Progress } from '../engine/mastery';
 import { generateProblem, type Problem } from '../engine/problems';
 import { loadSave, newSave, writeSave, clearSave, type Save } from '../engine/storage';
+import { tallymanMemo, bottleChapter } from '../content/narrator';
+import { chapterUnlockedAt, type BottleChapter } from '../content/bottle';
 
 export const STOPS_PER_RUN = 4;
 
@@ -24,6 +26,10 @@ export interface RunState {
   events: MasteryEvent[];
   problem: Problem;
   arrived: boolean;
+  /** Chosen once on island entry (UX_SPEC §7) — same island, same memo. */
+  tallymanMemo: string | null;
+  /** The Bottle chapter unlocked during this run, if any — surfaced at Harbor Arrival. */
+  bottleChapter: BottleChapter | null;
 }
 
 function serveProblem(
@@ -35,6 +41,11 @@ function serveProblem(
   const skill: SkillId = nextSkill(progress, ISLANDS[islandId].skills, pinned);
   const s = progress.skills[skill];
   return generateProblem(skill, s.tier, avoid);
+}
+
+/** Rehydrates whatever Bottle chapter is still owed to the player, if any. */
+function pendingChapter(save: Save): BottleChapter | null {
+  return save.pendingBottleChapterAt === null ? null : chapterUnlockedAt(save.pendingBottleChapterAt);
 }
 
 export function useGame() {
@@ -78,6 +89,10 @@ export function useGame() {
         events: [],
         problem: serveProblem(save.progress, islandId, pin),
         arrived: false,
+        tallymanMemo: tallymanMemo(ISLANDS[islandId]),
+        // A chapter unlocked on an earlier, abandoned run carries forward
+        // until it's actually shown — never dropped by leaving mid-run.
+        bottleChapter: pendingChapter(save),
       });
       setPin(null);
       setScreen({ kind: 'island', islandId });
@@ -93,7 +108,7 @@ export function useGame() {
       const visited = save.visited.includes(run.islandId)
         ? save.visited
         : [...save.visited, run.islandId];
-      persist({ ...save, progress, visited });
+      const lifetimeDeliveries = save.lifetimeDeliveries + 1;
 
       const dropBack = events.find(
         (e): e is Extract<MasteryEvent, { type: 'drop-back' }> => e.type === 'drop-back',
@@ -102,6 +117,13 @@ export function useGame() {
 
       const stopIndex = run.stopIndex + 1;
       const done = stopIndex >= STOPS_PER_RUN;
+      // Once a chapter surfaces this run, keep it — a later stop's null must not clear it.
+      const chapter = bottleChapter(lifetimeDeliveries) ?? run.bottleChapter;
+      // Shown right now if we've arrived; otherwise held in the save so leaving
+      // mid-run (Back to Chart) can't lose it — cleared only once it's shown.
+      const pendingBottleChapterAt = done ? null : (chapter?.at ?? null);
+
+      persist({ ...save, progress, visited, lifetimeDeliveries, pendingBottleChapterAt });
       setRun({
         ...run,
         stopIndex,
@@ -109,6 +131,7 @@ export function useGame() {
         events: [...run.events, ...events],
         problem: done ? run.problem : serveProblem(progress, run.islandId, nextPin, run.problem),
         arrived: done,
+        bottleChapter: chapter,
       });
       // Consumed immediately by the serve above; otherwise held for the next run.
       setPin(done ? nextPin : null);
@@ -125,6 +148,10 @@ export function useGame() {
       events: [],
       problem: serveProblem(save.progress, run.islandId, pin),
       arrived: false,
+      tallymanMemo: tallymanMemo(ISLANDS[run.islandId]),
+      // The prior run just showed its pending chapter (cleared in completeStop),
+      // so this always starts clean.
+      bottleChapter: pendingChapter(save),
     });
     setPin(null);
   }, [save, run, pin]);

@@ -8,7 +8,7 @@
 import type { Problem } from '../engine/problems';
 import { SKILLS, type IslandDef } from '../engine/skills';
 import type { MasteryEvent } from '../engine/mastery';
-import { SKIP, TALLYMAN_MEMOS, line } from './characters';
+import { SKIP, TALLYMAN, TALLYMAN_MEMOS, line } from './characters';
 import { pickCargo, pickContainer } from './cargo';
 import { chapterUnlockedAt, type BottleChapter } from './bottle';
 
@@ -114,6 +114,13 @@ export const HARBOR_ARRIVAL_TITLE = 'Harbor Arrival';
 export const KEEP_SAILING_BUTTON = 'Keep sailing!';
 export const BACK_TO_CHART_BUTTON = 'Back to Chart';
 export const STEADY_SAILING_LINE = 'Steady sailing — the streak builds!';
+export const TALLYMAN_LABEL = TALLYMAN.name;
+export const BOTTLE_LABEL = 'A bottle washed ashore.';
+
+/** e.g. "— Skip" — the chapter's own signature, not a screen literal. */
+export function bottleAttribution(chapter: BottleChapter): string {
+  return `— ${chapter.signature}`;
+}
 
 export function deliveryProgressLabel(current: number, total: number): string {
   return `Delivery ${current} of ${total}`;

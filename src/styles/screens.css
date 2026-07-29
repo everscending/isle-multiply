@@ -217,6 +217,13 @@
   padding: 8px 20px;
 }
 
+.order-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 640px;
+}
+
 .order-card {
   display: flex;
   flex-direction: column;
@@ -235,6 +242,33 @@
   font-family: var(--font-display);
   font-size: 30px;
   line-height: 1.15;
+}
+
+/* Shared shape for a short chrome notice — a label line plus a short message.
+   Used by the Tallyman memo and the Bottle chapter, both non-blocking (§7). */
+.notice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.notice-label {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.notice-text {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 16px;
+  margin: 0;
+}
+
+/* Delivered by gull, on island entry (UX_SPEC §7). */
+.memo-card {
+  padding: 8px 20px;
+  max-width: 520px;
 }
 
 .delivery-dots {
@@ -741,6 +775,20 @@
 .arrival-line--gold {
   background: var(--gold);
   font-size: 24px;
+}
+
+/* The Bottle — keyed to lifetime deliveries, never to elapsed days. */
+.bottle-card {
+  gap: 4px;
+  padding: 12px 22px;
+  width: 100%;
+}
+
+.bottle-signature {
+  align-self: flex-end;
+  font-style: italic;
+  font-size: 13px;
+  color: var(--ink-soft);
 }
 
 .arrival-actions {

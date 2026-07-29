@@ -2,12 +2,18 @@
 // Status is derived from Progress on every render — this component holds no
 // state of its own, so it cannot drift from what was actually mastered.
 
-import { TOOLS, toolStatus, type ToolId } from '../engine/tools';
+import { TOOLS, toolStatus, type ToolId, type ToolStatus } from '../engine/tools';
 import type { Progress } from '../engine/mastery';
 import { ToolIcon } from './ToolIcon';
 import { selectTool } from './toolSelection';
 
 const TOOL_ORDER: ToolId[] = ['crate-grid', 'skip-drum', 'mirror', 'splitter', 'back-spyglass'];
+
+function pegLabel(name: string, status: ToolStatus, active: boolean): string {
+  if (status === 'unearned') return `${name} — not yet earned`;
+  const suffix = active ? ', selected' : '';
+  return status === 'worn' ? `${name}, worn${suffix}` : `${name}${suffix}`;
+}
 
 interface Props {
   progress: Progress;
@@ -23,12 +29,7 @@ export function ToolRack({ progress, activeTool, onChangeActiveTool, className =
         const def = TOOLS[id];
         const status = toolStatus(progress, id);
         const active = activeTool === id;
-        const label =
-          status === 'unearned'
-            ? `${def.name} — not yet earned`
-            : status === 'worn'
-              ? `${def.name}, worn${active ? ', selected' : ''}`
-              : `${def.name}${active ? ', selected' : ''}`;
+        const label = pegLabel(def.name, status, active);
         return (
           <button
             key={id}

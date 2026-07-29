@@ -897,3 +897,107 @@
 .tool-peg--active:not(:disabled):active {
   box-shadow: 0 0 0 4px var(--sea-1);
 }
+
+/* ============ Fairshare Cove ============ */
+
+.cove-play {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+/* The heap: loose, unsorted crates — deliberately NOT a grid, so its size
+   can't be pre-counted the way a fixed grid of empty slots could be. */
+.cove-heap {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 520px;
+  min-height: 40px;
+}
+
+.cove-crate {
+  width: 26px;
+  height: 26px;
+  background: var(--timber);
+  border: 3px solid var(--ink);
+  border-radius: 5px;
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.cove-deal-btn {
+  background: transparent;
+  border: none;
+  padding: 4px;
+  min-width: 90px;
+  min-height: 90px;
+  cursor: pointer;
+}
+
+.cove-deal-btn:disabled {
+  cursor: default;
+  opacity: 0.75;
+}
+
+.cove-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 360px;
+}
+
+.cove-trays {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding-bottom: 4px;
+  border-bottom: 4px dashed var(--ink-soft);
+}
+
+/* Same footprint and gap as .cove-row-crates below, so each customer's
+   crates stack up directly under their own tray. */
+.cove-tray {
+  width: 26px;
+  height: 22px;
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 0 0 8px 8px;
+}
+
+.cove-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Positioned OFF the flex flow so the round label (teaching only) never
+   shifts .cove-row-crates out of alignment with .cove-trays above it. */
+.cove-round-label {
+  position: absolute;
+  left: -12px;
+  top: 50%;
+  translate: -100% -50%;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  min-width: 30px;
+  text-align: center;
+  padding: 2px 10px;
+  background: var(--lime);
+}
+
+.cove-row-crates {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.cove-row-crates .cove-crate--tray {
+  width: 26px;
+  height: 22px;
+}

@@ -7,6 +7,7 @@
 import type { ComponentType } from 'react';
 import type { SkillId } from '../engine/skills';
 import type { MechanicProps } from '../screens/IslandScreen';
+import { FairshareCove } from './FairshareCove';
 import { HarborOfGroups } from './HarborOfGroups';
 import { RhythmReef } from './RhythmReef';
 import { SplitwoodMills } from './SplitwoodMills';
@@ -18,6 +19,8 @@ export function mechanicFor(skill: SkillId): ComponentType<MechanicProps> {
     case 'split':
     case 'mirror':
       return SplitwoodMills;
+    case 'division':
+      return FairshareCove;
     default:
       return HarborOfGroups;
   }

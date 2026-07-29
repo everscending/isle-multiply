@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { ISLANDS, ISLAND_ORDER, SKILLS, type IslandId } from '../engine/skills';
 import type { Progress } from '../engine/mastery';
+import type { ToolId } from '../engine/tools';
+import { ToolRack } from '../ui/ToolRack';
 
 interface Props {
   playerName: string;
@@ -51,6 +53,7 @@ const HUES: Record<IslandId, string> = {
 export function ChartScreen({ playerName, progress, onSailIn }: Props) {
   const firstOpen = ISLAND_ORDER.filter((id) => isOpen(progress, id)).pop() ?? 'harbor';
   const [selected, setSelected] = useState<IslandId>(firstOpen);
+  const [activeTool, setActiveTool] = useState<ToolId | null>(null);
 
   const masteredCount = Object.values(progress.skills).filter((s) => s.status === 'mastered').length;
 
@@ -116,6 +119,13 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
         className="chart-boat bob"
         width={170}
         style={{ left: POSITIONS[selected].x - 150, top: POSITIONS[selected].y + 60 }}
+      />
+
+      <ToolRack
+        progress={progress}
+        activeTool={activeTool}
+        onChangeActiveTool={setActiveTool}
+        className="tool-rack--chart"
       />
     </div>
   );

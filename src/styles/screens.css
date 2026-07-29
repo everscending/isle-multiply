@@ -796,3 +796,104 @@
   gap: 18px;
   margin-top: 6px;
 }
+
+/* ============ tool rack (UX_SPEC §6) ============ */
+
+.tool-rack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 10px 22px;
+  background: var(--timber-dark);
+  border-top: 4px solid var(--ink);
+  border-bottom: 4px solid var(--ink);
+}
+
+.tool-rack--island {
+  min-height: 88px;
+}
+
+.tool-rack--chart {
+  position: absolute;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  width: 560px;
+  border-radius: 16px;
+  border: 4px solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(58, 46, 42, 0.28);
+  z-index: 5;
+}
+
+.tool-peg {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  min-width: 64px;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 5px 0 var(--ink);
+  cursor: pointer;
+  transition: transform 0.06s ease, box-shadow 0.06s ease, filter 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.tool-peg:not(:disabled):active {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+/* Per-tool accent colour — carried by the icon via currentColor. */
+.tool-peg--crate-grid { color: var(--timber); }
+.tool-peg--skip-drum { color: var(--coral); }
+.tool-peg--mirror { color: var(--teal); }
+.tool-peg--splitter { color: var(--lime); }
+.tool-peg--back-spyglass { color: var(--sea-2); }
+
+/* Unearned: a faint silhouette on an empty peg — a next goal, not a lock. */
+.tool-peg--unearned {
+  color: var(--ink-soft);
+  background: rgba(255, 246, 227, 0.35);
+  border-style: dashed;
+  box-shadow: none;
+  cursor: default;
+}
+
+.tool-peg--unearned svg {
+  opacity: 0.3;
+}
+
+/* Worn: demoted, but never removed — dulled, still fully usable. */
+.tool-peg--worn {
+  filter: saturate(0.35) brightness(0.94);
+  opacity: 0.78;
+}
+
+.tool-peg--worn::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 14px;
+  height: 14px;
+  background: var(--parchment);
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  transform: rotate(12deg);
+}
+
+.tool-peg--active {
+  box-shadow: 0 0 0 4px var(--sea-1), 0 5px 0 var(--ink);
+}
+
+.tool-peg--active:not(:disabled):active {
+  box-shadow: 0 0 0 4px var(--sea-1);
+}

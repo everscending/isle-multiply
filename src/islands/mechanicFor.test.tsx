@@ -9,6 +9,7 @@ import { IslandScreen } from '../screens/IslandScreen';
 import type { RunState } from '../game/useGame';
 import type { Problem } from '../engine/problems';
 import { ISLAND_ORDER } from '../engine/skills';
+import { initProgress } from '../engine/mastery';
 import { mechanicFor } from './mechanicFor';
 import { HarborOfGroups } from './HarborOfGroups';
 import { RhythmReef } from './RhythmReef';
@@ -38,6 +39,7 @@ const shellHtml = (p: Problem, islandId: RunState['islandId']) =>
         tallymanMemo: null,
         bottleChapter: null,
       }}
+      progress={initProgress()}
       onStopComplete={noop}
       onKeepSailing={noop}
       onBackToChart={noop}

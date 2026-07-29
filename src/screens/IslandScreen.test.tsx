@@ -8,6 +8,7 @@ import { renderToString } from 'react-dom/server';
 import { IslandScreen } from './IslandScreen';
 import type { RunState } from '../game/useGame';
 import type { Problem } from '../engine/problems';
+import { initProgress } from '../engine/mastery';
 import { BOTTLE_CHAPTERS } from '../content/bottle';
 import { TALLYMAN_MEMOS } from '../content/characters';
 
@@ -28,7 +29,13 @@ const baseRun: RunState = {
 
 const html = (run: RunState) =>
   renderToString(
-    <IslandScreen run={run} onStopComplete={noop} onKeepSailing={noop} onBackToChart={noop} />,
+    <IslandScreen
+      run={run}
+      progress={initProgress()}
+      onStopComplete={noop}
+      onKeepSailing={noop}
+      onBackToChart={noop}
+    />,
   );
 
 describe('the Tallyman memo (on island entry, UX_SPEC §7)', () => {

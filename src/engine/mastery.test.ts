@@ -166,6 +166,13 @@ describe('recordResult', () => {
     });
   });
 
+  it('everMastered: set true on the mastered transition and survives a later demotion untouched', () => {
+    const { perCall } = play('equal-groups', [...resolveToMastered, false, false]);
+    expect(perCall[16].state.everMastered).toBeUndefined(); // not yet mastered
+    expect(perCall[17].state.everMastered).toBe(true); // call 18 (index 17): mastered
+    expect(perCall[19].state).toMatchObject({ status: 'practicing', everMastered: true }); // demoted, flag untouched
+  });
+
   it('drop-back: two consecutive misses at tier 0 name the weakest unmastered prerequisite, both as an event and in state', () => {
     let progress = initProgress();
     progress = withSkill(progress, 'equal-groups', { status: 'practicing', tier: 1 });

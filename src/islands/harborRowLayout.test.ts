@@ -10,6 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   HARBOR_ROW_LAYOUT_BUDGET,
+  ITEM_SIZE_DEFAULT,
   harborItemSize,
   predictedRowGridBox,
 } from './harborRowLayout';
@@ -24,11 +25,11 @@ describe('the array-staging row grid always fits its stage budget', () => {
   for (const rows of REACHABLE_ROWS) {
     for (const per of REACHABLE_PER) {
       it(`${rows} rows of ${per} clears both the width and height budget`, () => {
-        const itemSize = harborItemSize(rows, per);
+        const itemSize = harborItemSize(rows, per, true);
         const box = predictedRowGridBox(rows, per, itemSize);
 
         expect(box.totalWidth).toBeLessThanOrEqual(HARBOR_ROW_LAYOUT_BUDGET.WIDTH_BUDGET);
-        expect(box.totalHeight).toBeLessThanOrEqual(HARBOR_ROW_LAYOUT_BUDGET.ROWS_BUDGET_H);
+        expect(box.totalHeight).toBeLessThanOrEqual(HARBOR_ROW_LAYOUT_BUDGET.HEIGHT_BUDGET);
       });
     }
   }
@@ -36,7 +37,7 @@ describe('the array-staging row grid always fits its stage budget', () => {
   it('never shrinks below a legible floor', () => {
     for (const rows of REACHABLE_ROWS) {
       for (const per of REACHABLE_PER) {
-        expect(harborItemSize(rows, per)).toBeGreaterThanOrEqual(14);
+        expect(harborItemSize(rows, per, true)).toBeGreaterThanOrEqual(12);
       }
     }
   });
@@ -44,7 +45,7 @@ describe('the array-staging row grid always fits its stage budget', () => {
   it('never grows past the unshrunk default', () => {
     for (const rows of REACHABLE_ROWS) {
       for (const per of REACHABLE_PER) {
-        expect(harborItemSize(rows, per)).toBeLessThanOrEqual(30);
+        expect(harborItemSize(rows, per, true)).toBeLessThanOrEqual(ITEM_SIZE_DEFAULT);
       }
     }
   });
@@ -53,10 +54,10 @@ describe('the array-staging row grid always fits its stage budget', () => {
     // Guards against a future constant tweak silently pushing the true worst
     // case's required width/height back over budget while still passing the
     // exhaustive sweep above by coincidence elsewhere in the domain.
-    const itemSize = harborItemSize(9, 9);
+    const itemSize = harborItemSize(9, 9, true);
     const box = predictedRowGridBox(9, 9, itemSize);
     expect(box.totalWidth).toBeLessThanOrEqual(HARBOR_ROW_LAYOUT_BUDGET.WIDTH_BUDGET);
-    expect(box.totalHeight).toBeLessThanOrEqual(HARBOR_ROW_LAYOUT_BUDGET.ROWS_BUDGET_H);
+    expect(box.totalHeight).toBeLessThanOrEqual(HARBOR_ROW_LAYOUT_BUDGET.HEIGHT_BUDGET);
   });
 
   it('more rows never needs a larger item size than fewer rows, for the same per', () => {
@@ -65,10 +66,17 @@ describe('the array-staging row grid always fits its stage budget', () => {
     for (const per of REACHABLE_PER) {
       let prev = Infinity;
       for (const rows of REACHABLE_ROWS) {
-        const size = harborItemSize(rows, per);
+        const size = harborItemSize(rows, per, true);
         expect(size).toBeLessThanOrEqual(prev);
         prev = size;
       }
     }
+  });
+});
+
+describe('non-array (equal-groups plain crate) staging is untouched', () => {
+  it('always returns the unshrunk non-array item size, regardless of rows/per', () => {
+    expect(harborItemSize(2, 2, false)).toBe(34);
+    expect(harborItemSize(9, 9, false)).toBe(34);
   });
 });

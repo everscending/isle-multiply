@@ -24,7 +24,7 @@ export function HarborOfGroups({ problem, phase, activeTool, onStagingDone }: Me
   // The row stack wraps into a fixed 2-rows-per-column grid (screens.css) and
   // shrinks the item size only as much as the largest reachable order needs,
   // so it always clears the tool rack/answer chips below it (ticket #18).
-  const itemSize = isArray ? harborItemSize(groups, per) : 34;
+  const itemSize = harborItemSize(groups, per, isArray);
   // While the tool holds the order, it's already fully built — no waiting on taps.
   const displayFilled = toolActive ? groups : filled;
 

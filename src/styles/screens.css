@@ -394,6 +394,12 @@
   border-radius: 12px;
   padding: 4px 18px;
   min-height: 36px;
+  /* Forces its own compositor layer from first paint — same starved-raster
+     bug as `.island-chart-btn` (ticket #19): this sits directly over the
+     Harbor backdrop's heaviest SVG paint (the dock/parrot art) and, unlike
+     the chart button, has no `:active` state to ever force a later repaint,
+     so without this it silently never appears — see ticket #21. */
+  will-change: transform;
 }
 
 .harbor-groups {
@@ -492,6 +498,12 @@
   font-weight: 800;
   font-size: 34px;
   padding: 6px 30px;
+  /* Same starved-first-paint bug as `.harbor-hint` above — see that rule's
+     comment and ticket #21. This is the "= ?" equation card the player is
+     supposed to see right after staging; without this it silently never
+     painted, taking the answer along with it since the player had nothing
+     to reference when the chips popped in below. */
+  will-change: transform;
 }
 
 /* ============ Rhythm Reef ============ */

@@ -159,15 +159,25 @@ export function recordResult(
 
 /**
  * Pick the next skill to serve on an island.
- * Mostly the island's weakest active skill; ~1 in 4 problems is spiral review
- * of any mastered skill (invisible assessment: review hides inside deliveries).
+ * A pin (from a drop-back) always wins, even for a skill outside this
+ * island's own set — mechanics route by skill, so it stages wherever served.
+ * Otherwise mostly the island's weakest active skill; ~1 in 4 problems is
+ * spiral review of any mastered skill (invisible assessment: review hides
+ * inside deliveries).
  */
-export function nextSkill(p: Progress, islandSkills: SkillId[]): SkillId {
+export function nextSkill(
+  p: Progress,
+  islandSkills: SkillId[],
+  pinned?: SkillId | null,
+  rng: () => number = Math.random,
+): SkillId {
+  if (pinned != null) return pinned;
+
   const mastered = (Object.keys(p.skills) as SkillId[]).filter(
     (id) => p.skills[id].status === 'mastered',
   );
-  if (mastered.length > 0 && Math.random() < 0.25) {
-    return mastered[Math.floor(Math.random() * mastered.length)];
+  if (mastered.length > 0 && rng() < 0.25) {
+    return mastered[Math.floor(rng() * mastered.length)];
   }
 
   const active = islandSkills.filter((id) => {

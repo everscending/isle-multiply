@@ -3,6 +3,7 @@ import { ISLANDS, ISLAND_ORDER, SKILLS, type IslandId } from '../engine/skills';
 import type { Progress } from '../engine/mastery';
 import type { ToolId } from '../engine/tools';
 import { ToolRack } from '../ui/ToolRack';
+import { FOGGED_POS, POSITIONS } from './chartLayout';
 
 interface Props {
   playerName: string;
@@ -19,15 +20,6 @@ function isOpen(p: Progress, id: IslandId): boolean {
 function isAwake(p: Progress, id: IslandId): boolean {
   return ISLANDS[id].skills.every((s) => p.skills[s].status === 'mastered');
 }
-
-const POSITIONS: Record<IslandId, { x: number; y: number }> = {
-  harbor: { x: 250, y: 520 },
-  reef: { x: 560, y: 330 },
-  mills: { x: 880, y: 500 },
-  cove: { x: 1060, y: 250 },
-};
-
-const FOGGED_POS = { x: 210, y: 200 };
 
 function IslandArt({ awake, hue }: { awake: boolean; hue: string }) {
   return (

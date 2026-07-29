@@ -1,30 +1,49 @@
 // Harbor of Groups: the player physically BUILDS the multiplication before
 // answering it. Equal-groups orders load crates one group at a time; array
 // orders stack the deck row by row. The staging is the pedagogy: every tap
-// is "one more group of b".
+// is "one more group of b". Crate-Grid (UX_SPEC §6.2) snaps that whole build
+// into place at once, laid out as an array — the tool's job is the staging,
+// never the answer (ADR-0007).
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { MechanicProps } from '../screens/IslandScreen';
+import { toolApplies } from '../engine/tools';
 
-export function HarborOfGroups({ problem, phase, onStagingDone }: MechanicProps) {
+export function HarborOfGroups({ problem, phase, activeTool, onStagingDone }: MechanicProps) {
   const [filled, setFilled] = useState(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const toolActive = activeTool !== null && toolApplies(activeTool, problem.skill);
+  // A held tool that can't help here is inert — a small shake, nothing else (UX_SPEC §6.5).
+  const toolInert = activeTool !== null && !toolActive;
   // Square facts stage as equal rows — a square IS an array with matching sides.
-  const isArray = problem.skill === 'arrays' || problem.skill === 'square-facts';
+  const isArray = toolActive || problem.skill === 'arrays' || problem.skill === 'square-facts';
   const groups = problem.a;
   const per = problem.b;
+  // While the tool holds the order, it's already fully built — no waiting on taps.
+  const displayFilled = toolActive ? groups : filled;
 
   useEffect(() => setFilled(0), [problem]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  // Crate-Grid: snap the whole order into the array at once.
+  useEffect(() => {
+    if (phase === 'staging' && toolActive && filled < groups) {
+      setFilled(groups);
+      timers.current.push(setTimeout(onStagingDone, 550));
+    }
+  }, [phase, toolActive, filled, groups, onStagingDone]);
 
   const fillNext = (i: number) => {
-    if (phase !== 'staging' || i !== filled) return;
+    if (phase !== 'staging' || toolActive || i !== filled) return;
     const n = filled + 1;
     setFilled(n);
-    if (n >= groups) setTimeout(onStagingDone, 550);
+    if (n >= groups) timers.current.push(setTimeout(onStagingDone, 550));
   };
 
   return (
-    <div className={`harbor-play ${isArray ? 'harbor-play--array' : ''}`}>
-      {phase === 'staging' && (
+    <div className={`harbor-play ${isArray ? 'harbor-play--array' : ''} ${toolInert ? 'shake' : ''}`}>
+      {phase === 'staging' && !toolActive && (
         <div className="harbor-hint">
           {isArray
             ? `Tap each row to stack it — ${groups} rows of ${per}`
@@ -34,8 +53,8 @@ export function HarborOfGroups({ problem, phase, onStagingDone }: MechanicProps)
 
       <div className={`harbor-groups ${isArray ? 'harbor-groups--rows' : ''}`}>
         {Array.from({ length: groups }, (_, i) => {
-          const isFilled = i < filled;
-          const isNext = phase === 'staging' && i === filled;
+          const isFilled = i < displayFilled;
+          const isNext = phase === 'staging' && !toolActive && i === filled;
           return (
             <button
               key={i}
@@ -70,7 +89,7 @@ export function HarborOfGroups({ problem, phase, onStagingDone }: MechanicProps)
       </div>
 
       <div className="harbor-tally paper-card paper-card--parchment">
-        {filled} × {per} {phase !== 'staging' && <span>= ?</span>}
+        {displayFilled} × {per} {phase !== 'staging' && <span>= ?</span>}
       </div>
     </div>
   );

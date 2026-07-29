@@ -10,6 +10,7 @@ import type { RunState } from '../game/useGame';
 import { STOPS_PER_RUN } from '../game/useGame';
 import type { ToolId } from '../engine/tools';
 import { mechanicFor } from '../islands/mechanicFor';
+import { IslandBackdrop } from '../islands/IslandBackdrop';
 import { ToolRack } from '../ui/ToolRack';
 import {
   type Phase,
@@ -90,7 +91,11 @@ export function IslandScreen({ run, progress, onStopComplete, onKeepSailing, onB
   );
 
   return (
-    <div className={`island-screen island-screen--${run.islandId}`}>
+    <div className="island-screen">
+      <div className="island-backdrop">
+        <IslandBackdrop id={run.islandId} />
+      </div>
+
       <header className="island-header">
         <button className="btn-chunk btn-chunk--ghost island-chart-btn" onClick={onBackToChart}>
           {CHART_BUTTON}

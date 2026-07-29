@@ -38,6 +38,24 @@ const html = (run: RunState) =>
     />,
   );
 
+describe('the island backdrop (ticket #16)', () => {
+  it('is present and precedes the header in DOM order', () => {
+    // `.island-screen` never establishes its own stacking context, so the
+    // backdrop relies on plain DOM order (not z-index) to paint behind the
+    // header/play/footer content — see the comment on `.island-backdrop` in
+    // screens.css. If this ever regresses to appear after the header, the
+    // backdrop would still be visually correct today, but a future z-index
+    // added to `.island-backdrop` (e.g. a well-intentioned "z-index: -1") would
+    // silently hide it behind `.island-screen`'s own opaque background again.
+    const markup = html(baseRun);
+    const backdropIndex = markup.indexOf('island-backdrop');
+    const headerIndex = markup.indexOf('island-header');
+    expect(backdropIndex).toBeGreaterThan(-1);
+    expect(headerIndex).toBeGreaterThan(-1);
+    expect(backdropIndex).toBeLessThan(headerIndex);
+  });
+});
+
 describe('the Tallyman memo (on island entry, UX_SPEC §7)', () => {
   it('is absent when the run has none', () => {
     expect(html(baseRun)).not.toContain('memo-card');

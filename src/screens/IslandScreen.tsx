@@ -5,10 +5,12 @@
 import { useEffect, useState } from 'react';
 import { ISLANDS } from '../engine/skills';
 import type { Problem } from '../engine/problems';
+import type { Progress } from '../engine/mastery';
 import type { RunState } from '../game/useGame';
 import { STOPS_PER_RUN } from '../game/useGame';
 import type { ToolId } from '../engine/tools';
 import { mechanicFor } from '../islands/mechanicFor';
+import { ToolRack } from '../ui/ToolRack';
 import {
   type Phase,
   orderLine,
@@ -36,17 +38,19 @@ export interface MechanicProps {
 
 interface Props {
   run: RunState;
+  progress: Progress;
   onStopComplete: (firstTry: boolean) => void;
   onKeepSailing: () => void;
   onBackToChart: () => void;
 }
 
-export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart }: Props) {
+export function IslandScreen({ run, progress, onStopComplete, onKeepSailing, onBackToChart }: Props) {
   const island = ISLANDS[run.islandId];
   const problem = run.problem;
   const [phase, setPhase] = useState<Phase>('staging');
   const [wrongOnce, setWrongOnce] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
+  const [activeTool, setActiveTool] = useState<ToolId | null>(null);
 
   // New stop → reset the local lifecycle.
   useEffect(() => {
@@ -77,7 +81,7 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
     <Mechanic
       problem={problem}
       phase={phase}
-      activeTool={null} // the tool-rack ticket supplies the live selection
+      activeTool={activeTool}
       onStagingDone={() => setPhase('asking')}
     />
   );
@@ -154,6 +158,13 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
           </button>
         )}
       </footer>
+
+      <ToolRack
+        progress={progress}
+        activeTool={activeTool}
+        onChangeActiveTool={setActiveTool}
+        className="tool-rack--island"
+      />
 
       {run.arrived && (
         <HarborArrival

@@ -1,0 +1,39 @@
+<svg viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg">
+  <!-- Splitwood Mills scene backdrop: watermill + stacked timber.
+       Placeholder art promoted 1:1 from src/islands/IslandBackdrop.tsx (ticket
+       #22) — the painterly HERO replacement for this slot is still tracked in
+       assets/INVENTORY.md (island-mills-bg, gen) and drops in as a file swap.
+       Tokens (src/styles/tokens.css): #aee9f7=sky, #a4e022=lime,
+       #17b3d1=sea-1, #3a2e2a=ink, #2ec4b6=teal, #1d9e92=teal-dark,
+       #f7e6c4=parchment, #ff6b57=coral, #a3672a=timber-dark,
+       #d98f43=timber -->
+
+  <!-- sky / forest floor -->
+  <rect x="0" y="0" width="1280" height="300" fill="#aee9f7"/>
+  <rect x="0" y="300" width="1280" height="500" fill="#a4e022"/>
+  <!-- the mill stream at the shoreline, not open sea — this is an inland forest scene -->
+  <rect x="0" y="720" width="1280" height="80" fill="#17b3d1"/>
+
+  <!-- forest line along the top edges -->
+  <circle cx="60" cy="280" r="70" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="3.5"/>
+  <circle cx="160" cy="280" r="55" fill="#1d9e92" stroke="#3a2e2a" stroke-width="3.5"/>
+  <circle cx="1120" cy="280" r="70" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="3.5"/>
+  <circle cx="1220" cy="280" r="55" fill="#1d9e92" stroke="#3a2e2a" stroke-width="3.5"/>
+
+  <!-- watermill, left-mid -->
+  <rect x="260" y="380" width="170" height="260" fill="#f7e6c4" stroke="#3a2e2a" stroke-width="4"/>
+  <path d="M250 380 L345 300 L440 380 Z" fill="#ff6b57" stroke="#3a2e2a" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="190" cy="470" r="78" fill="none" stroke="#3a2e2a" stroke-width="4"/>
+  <circle cx="190" cy="470" r="14" fill="#a3672a" stroke="#3a2e2a" stroke-width="3"/>
+  <line x1="204" y1="470" x2="268" y2="470" stroke="#3a2e2a" stroke-width="4"/>
+  <line x1="197" y1="482.12" x2="229" y2="537.55" stroke="#3a2e2a" stroke-width="4"/>
+  <line x1="183" y1="482.12" x2="151" y2="537.55" stroke="#3a2e2a" stroke-width="4"/>
+  <line x1="176" y1="470" x2="112" y2="470" stroke="#3a2e2a" stroke-width="4"/>
+  <line x1="183" y1="457.88" x2="151" y2="402.45" stroke="#3a2e2a" stroke-width="4"/>
+  <line x1="197" y1="457.88" x2="229" y2="402.45" stroke="#3a2e2a" stroke-width="4"/>
+
+  <!-- stacked timber planks, bottom-right -->
+  <rect x="940" y="640" width="230" height="26" rx="4" fill="#d98f43" stroke="#3a2e2a" stroke-width="3.5"/>
+  <rect x="952" y="606" width="230" height="26" rx="4" fill="#d98f43" stroke="#3a2e2a" stroke-width="3.5"/>
+  <rect x="940" y="572" width="230" height="26" rx="4" fill="#d98f43" stroke="#3a2e2a" stroke-width="3.5"/>
+</svg>

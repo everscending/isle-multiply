@@ -1,0 +1,53 @@
+<svg viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg">
+  <!-- Harbor of Groups scene backdrop: dock + crates + palm.
+       Placeholder art promoted 1:1 from src/islands/IslandBackdrop.tsx (ticket
+       #22) — the painterly HERO replacement for this slot is still tracked in
+       assets/INVENTORY.md (island-harbor-bg, gen) and drops in as a file swap.
+       Tokens (src/styles/tokens.css): #aee9f7=sky, #17b3d1=sea-1,
+       #3a2e2a=ink, #ff6b57=coral, #2ec4b6=teal, #a4e022=lime,
+       #ecd5a4=parchment-dark, #f7e6c4=parchment, #d98f43=timber,
+       #a3672a=timber-dark -->
+
+  <!-- sky / harbor water -->
+  <rect x="0" y="0" width="1280" height="340" fill="#aee9f7"/>
+  <rect x="0" y="340" width="1280" height="460" fill="#17b3d1"/>
+
+  <!-- pennant flags strung across the harbor sky, island to island -->
+  <path d="M150 90 Q640 40 1130 110" fill="none" stroke="#3a2e2a" stroke-width="3" stroke-dasharray="2 10"/>
+  <path d="M134 90 L166 90 L150 124 Z" fill="#ff6b57" stroke="#3a2e2a" stroke-width="3.5"/>
+  <path d="M274 79.84 L306 79.84 L290 113.84 Z" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="3.5"/>
+  <path d="M414 72.26 L446 72.26 L430 106.26 Z" fill="#ff6b57" stroke="#3a2e2a" stroke-width="3.5"/>
+  <path d="M554 69.32 L586 69.32 L570 103.32 Z" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="3.5"/>
+  <path d="M694 72.18 L726 72.18 L710 106.18 Z" fill="#ff6b57" stroke="#3a2e2a" stroke-width="3.5"/>
+  <path d="M834 80.83 L866 80.83 L850 114.83 Z" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="3.5"/>
+  <path d="M974 94.13 L1006 94.13 L990 128.13 Z" fill="#ff6b57" stroke="#3a2e2a" stroke-width="3.5"/>
+  <path d="M1114 110 L1146 110 L1130 144 Z" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="3.5"/>
+
+  <!-- the harbor's own shore, so the dock reads as built off land, not floating on open water -->
+  <ellipse cx="-60" cy="820" rx="520" ry="340" fill="#ecd5a4" stroke="#3a2e2a" stroke-width="4"/>
+  <ellipse cx="1340" cy="820" rx="280" ry="280" fill="#ecd5a4" stroke="#3a2e2a" stroke-width="4"/>
+
+  <!-- dock jutting from the shore out over the water -->
+  <rect x="0" y="560" width="430" height="28" fill="#d98f43" stroke="#3a2e2a" stroke-width="4"/>
+  <rect x="40" y="588" width="20" height="110" fill="#a3672a" stroke="#3a2e2a" stroke-width="3.5"/>
+  <rect x="200" y="588" width="20" height="110" fill="#a3672a" stroke="#3a2e2a" stroke-width="3.5"/>
+  <rect x="360" y="588" width="20" height="110" fill="#a3672a" stroke="#3a2e2a" stroke-width="3.5"/>
+
+  <!-- stacked cargo crates on the pier itself — kept clear of the parrot's
+       corner in the footer below, which sits on top of this backdrop -->
+  <g transform="translate(235 470)">
+    <rect width="60" height="60" rx="4" fill="#f7e6c4" stroke="#3a2e2a" stroke-width="3.5"/>
+    <path d="M0 30 H60 M30 0 V60" stroke="#3a2e2a" stroke-width="3" opacity="0.6"/>
+  </g>
+  <g transform="translate(305 495)">
+    <rect width="50" height="50" rx="4" fill="#f7e6c4" stroke="#3a2e2a" stroke-width="3.5"/>
+    <path d="M0 25 H50 M25 0 V50" stroke="#3a2e2a" stroke-width="3" opacity="0.6"/>
+  </g>
+
+  <!-- palm on the right-hand shore -->
+  <g transform="translate(1150 760)">
+    <rect x="-7" y="-92" width="14" height="92" rx="5" fill="#a3672a" stroke="#3a2e2a" stroke-width="3.5"/>
+    <path d="M-5 -86 Q-64 -78 -50 -32 Q-18 -54 -3 -42 Z" fill="#2ec4b6" stroke="#3a2e2a" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M5 -86 Q68 -78 56 -32 Q22 -54 3 -42 Z" fill="#a4e022" stroke="#3a2e2a" stroke-width="3.5" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,0 +1,38 @@
+<svg viewBox="0 0 1280 800" xmlns="http://www.w3.org/2000/svg">
+  <!-- Fairshare Cove scene backdrop: market stalls + beach.
+       Placeholder art promoted 1:1 from src/islands/IslandBackdrop.tsx (ticket
+       #22) — the painterly HERO replacement for this slot is still tracked in
+       assets/INVENTORY.md (island-cove-bg, gen) and drops in as a file swap.
+       Tokens (src/styles/tokens.css): #aee9f7=sky, #2ec4b6=teal,
+       #3a2e2a=ink, #ecd5a4=parchment-dark, #f7e6c4=parchment,
+       #fff6e3=paper, #ff6b57=coral, #d98f43=timber, #d94f3d=coral-dark -->
+
+  <!-- sky / cove water -->
+  <rect x="0" y="0" width="1280" height="300" fill="#aee9f7"/>
+  <rect x="0" y="300" width="1280" height="500" fill="#2ec4b6"/>
+
+  <!-- beach curving up out of the water -->
+  <path d="M0 660 Q400 590 640 640 Q900 590 1280 650 L1280 800 L0 800 Z" fill="#ecd5a4" stroke="#3a2e2a" stroke-width="3.5"/>
+
+  <!-- market stalls, one per side -->
+  <g transform="translate(90 470)">
+    <rect x="0" y="50" width="140" height="90" fill="#f7e6c4" stroke="#3a2e2a" stroke-width="3.5"/>
+    <path d="M-14 50 H154 L140 0 H0 Z" fill="#fff6e3" stroke="#3a2e2a" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M-14 50 L5 0 L44 0 L25 50 Z" fill="#ff6b57"/>
+    <path d="M25 50 L44 0 L83 0 L64 50 Z" fill="#d98f43"/>
+    <path d="M64 50 L83 0 L122 0 L103 50 Z" fill="#ff6b57"/>
+    <path d="M103 50 L122 0 L161 0 L142 50 Z" fill="#d98f43"/>
+  </g>
+  <g transform="translate(1050 470)">
+    <rect x="0" y="50" width="140" height="90" fill="#f7e6c4" stroke="#3a2e2a" stroke-width="3.5"/>
+    <path d="M-14 50 H154 L140 0 H0 Z" fill="#fff6e3" stroke="#3a2e2a" stroke-width="3.5" stroke-linejoin="round"/>
+    <path d="M-14 50 L5 0 L44 0 L25 50 Z" fill="#ff6b57"/>
+    <path d="M25 50 L44 0 L83 0 L64 50 Z" fill="#d98f43"/>
+    <path d="M64 50 L83 0 L122 0 L103 50 Z" fill="#ff6b57"/>
+    <path d="M103 50 L122 0 L161 0 L142 50 Z" fill="#d98f43"/>
+  </g>
+
+  <!-- small boats pulled ashore -->
+  <path d="M420 720 Q490 700 560 720 L545 745 L435 745 Z" fill="#d98f43" stroke="#3a2e2a" stroke-width="3.5"/>
+  <path d="M720 730 Q790 710 860 730 L845 755 L735 755 Z" fill="#d94f3d" stroke="#3a2e2a" stroke-width="3.5"/>
+</svg>

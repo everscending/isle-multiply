@@ -1,6 +1,7 @@
 // Regression test for ticket #21: `.harbor-hint` and `.harbor-tally` sit
-// directly over the Harbor backdrop's heaviest SVG paint (the dock/parrot
-// art), same as `.island-chart-btn` did for ticket #19 — without forcing
+// directly over the Harbor backdrop's heaviest paint (the dock art — a
+// rasterized PNG since ticket #22), same as `.island-chart-btn` did for
+// ticket #19 — without forcing
 // their own compositor layer from first paint, their initial raster is
 // silently dropped (starved by that sibling paint) and they never appear,
 // since neither has an `:active` state to force a later repaint the way the

@@ -224,7 +224,7 @@
   pointer-events: none;
 }
 
-.island-backdrop svg {
+.island-backdrop img {
   display: block;
   width: 100%;
   height: 100%;
@@ -396,7 +396,7 @@
   min-height: 36px;
   /* Forces its own compositor layer from first paint — same starved-raster
      bug as `.island-chart-btn` (ticket #19): this sits directly over the
-     Harbor backdrop's heaviest SVG paint (the dock/parrot art) and, unlike
+     Harbor backdrop's heaviest paint (the dock art) and, unlike
      the chart button, has no `:active` state to ever force a later repaint,
      so without this it silently never appears — see ticket #21. */
   will-change: transform;

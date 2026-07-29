@@ -26,10 +26,10 @@ reserved for the 3 mastery moments only.
 
 | Asset | Size (1x) | Status | Notes |
 |---|---|---|---|
-| island-harbor-bg | 1280×800 | todo/gen | Harbor of Groups scene backdrop |
-| island-reef-bg | 1280×800 | todo/gen | Rhythm Reef scene backdrop |
-| island-mills-bg | 1280×800 | todo/gen | Splitwood Mills scene backdrop |
-| island-cove-bg | 1280×800 | todo/gen | Fairshare Cove scene backdrop |
+| island-harbor-bg | 1280×800 | svg/gen | Harbor of Groups scene backdrop. Placeholder built. |
+| island-reef-bg | 1280×800 | svg/gen | Rhythm Reef scene backdrop. Placeholder built. |
+| island-mills-bg | 1280×800 | svg/gen | Splitwood Mills scene backdrop. Placeholder built. |
+| island-cove-bg | 1280×800 | svg/gen | Fairshare Cove scene backdrop. Placeholder built. |
 | island-fogged | 320×280 | todo | Fog-wrapped island silhouette for the Chart |
 | chart-map-bg | 1280×800 | todo/gen | The Chart: parchment sea map, HERO of heroes |
 | island-thumb-harbor | 280×240 | todo | Chart thumbnail, asleep + awake variants |

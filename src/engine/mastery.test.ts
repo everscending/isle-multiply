@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { initProgress, nextSkill, recordResult, type Progress, type SkillState } from './mastery';
+import {
+  initProgress,
+  nextSkill,
+  recordResult,
+  type MasteryEvent,
+  type Progress,
+  type SkillState,
+} from './mastery';
 import type { SkillId } from './skills';
 
 /** Helper: mutate a fresh Progress's skill state in place for test setup. */
@@ -55,18 +62,119 @@ describe('nextSkill', () => {
   });
 });
 
-describe('recordResult drop-back', () => {
-  it('still emits drop-back naming the weakest unmastered prerequisite at tier 0 after 2 misses', () => {
-    const p = initProgress();
-    // 'arrays' prereq is 'equal-groups'; unlock arrays by satisfying its prereq's status.
-    let progress = p;
+/**
+ * One test per `MasteryEvent` variant (ARCHITECTURE §5.2 / ADR-0003), against
+ * the engine's live constants (WINDOW=5, NEEDED=4, RECHECK_GAP=5) — every
+ * sequence below is a hard-coded count tied to those exact values, not a
+ * self-correcting loop, so a change to any of them breaks a test here rather
+ * than passing silently.
+ *
+ * All sequences are driven against 'equal-groups' (no prerequisites, 3 tiers)
+ * from a fresh Progress, chosen from ground truth captured by actually running
+ * recordResult, not hand-derived arithmetic. `perCall[i]` is the result of the
+ * (i + 1)-th answer in the sequence — e.g. `perCall[3]` is the 4th call.
+ */
+describe('recordResult', () => {
+  function play(skill: SkillId, results: boolean[]) {
+    let progress = initProgress();
+    const perCall: { events: MasteryEvent[]; state: SkillState }[] = [];
+    for (const correct of results) {
+      const out = recordResult(progress, skill, correct);
+      progress = out.progress;
+      perCall.push({ events: out.events, state: { ...progress.skills[skill] } });
+    }
+    return { progress, perCall };
+  }
+
+  // 4-of-4 correct reaches tier 1 (call 4); 4 more reaches tier 2, the top tier
+  // (call 8); 4 more at the top tier arms the re-check instead of tiering up
+  // (call 12, recheckAt = clock(12) + RECHECK_GAP(5) = 17); further correct
+  // answers keep the clock advancing without resolving until it reaches 17,
+  // resolving on the first answer at/after that (call 18).
+  const reachTier1 = [true, true, true, true];
+  const reachTier2 = [...reachTier1, true, true, true, true];
+  const armRecheck = [...reachTier2, true, true, true, true];
+  const approachRecheckGap = [...armRecheck, true, true, true, true, true]; // clock -> 17, still unresolved
+  const resolveToMastered = [...approachRecheckGap, true]; // call 18: correct, gap elapsed
+
+  it('tier-up: NEEDED-of-WINDOW correct at the current tier advances exactly one tier and resets the window', () => {
+    const { perCall } = play('equal-groups', reachTier1);
+    expect(perCall[3].events).toEqual([
+      { type: 'tier-up', skill: 'equal-groups', tier: 1 },
+      { type: 'unlocked', skill: 'arrays' },
+    ]);
+    expect(perCall[3].state).toMatchObject({ status: 'practicing', tier: 1, window: [], missStreak: 0 });
+  });
+
+  it('rejects a false tier-up: 3-of-5 correct is not enough to advance a tier', () => {
+    const { perCall } = play('equal-groups', [true, true, true, false, false]);
+    expect(perCall.flatMap((c) => c.events)).toEqual([]);
+    expect(perCall[4].state.tier).toBe(0);
+  });
+
+  it('unlocked: a skill whose sole prerequisite just tiered up becomes ready', () => {
+    const { progress, perCall } = play('equal-groups', reachTier1);
+    expect(perCall[3].events).toContainEqual({ type: 'unlocked', skill: 'arrays' });
+    expect(progress.skills['arrays'].status).toBe('ready');
+  });
+
+  it('recheck-armed: reaching NEEDED-of-WINDOW at the top tier arms a spaced re-check instead of tiering up further', () => {
+    const { perCall } = play('equal-groups', armRecheck);
+    expect(perCall[11].events).toEqual([{ type: 'recheck-armed', skill: 'equal-groups' }]);
+    expect(perCall[11].state).toMatchObject({ tier: 2, recheckAt: 17 });
+  });
+
+  it('recheck-armed does not resolve before RECHECK_GAP has elapsed, even on a correct answer', () => {
+    const { perCall } = play('equal-groups', [...armRecheck, true]);
+    expect(perCall[12].events).toEqual([]);
+    expect(perCall[12].state).toMatchObject({ status: 'practicing', recheckAt: 17 });
+  });
+
+  it('mastered: a correct answer once the re-check gap has elapsed resolves the skill to mastered', () => {
+    const { perCall } = play('equal-groups', resolveToMastered);
+    expect(perCall[17].events).toEqual([{ type: 'mastered', skill: 'equal-groups' }]);
+    expect(perCall[17].state).toMatchObject({ status: 'mastered', tier: 2, recheckAt: null });
+  });
+
+  it('recheck wrong: an incorrect answer once the gap has elapsed resets the window instead of demoting', () => {
+    const { perCall } = play('equal-groups', [...approachRecheckGap, false]);
+    expect(perCall[17].events).toEqual([]);
+    expect(perCall[17].state).toMatchObject({
+      status: 'practicing',
+      tier: 2,
+      window: [],
+      missStreak: 1,
+      recheckAt: null,
+    });
+  });
+
+  it('tier-down: two consecutive misses above tier 0 drops exactly one tier and resets the window', () => {
+    const { perCall } = play('equal-groups', [true, true, true, true, false, false]);
+    expect(perCall[5].events).toEqual([{ type: 'tier-down', skill: 'equal-groups', tier: 0 }]);
+    expect(perCall[5].state).toMatchObject({ tier: 0, window: [], missStreak: 0 });
+  });
+
+  it('demoted: two consecutive review misses on a mastered skill drops it back to practicing', () => {
+    const { perCall } = play('equal-groups', [...resolveToMastered, false, false]);
+    expect(perCall[19].events).toEqual([{ type: 'demoted', skill: 'equal-groups' }]);
+    expect(perCall[19].state).toMatchObject({
+      status: 'practicing',
+      tier: 2,
+      window: [],
+      missStreak: 0,
+      reviewMisses: 0,
+    });
+  });
+
+  it('drop-back: two consecutive misses at tier 0 name the weakest unmastered prerequisite, both as an event and in state', () => {
+    let progress = initProgress();
     progress = withSkill(progress, 'equal-groups', { status: 'practicing', tier: 1 });
     progress = withSkill(progress, 'arrays', { status: 'practicing', tier: 0 });
 
     const first = recordResult(progress, 'arrays', false);
     const second = recordResult(first.progress, 'arrays', false);
 
-    const dropBack = second.events.find((e) => e.type === 'drop-back');
-    expect(dropBack).toEqual({ type: 'drop-back', skill: 'arrays', to: 'equal-groups' });
+    expect(second.events).toEqual([{ type: 'drop-back', skill: 'arrays', to: 'equal-groups' }]);
+    expect(second.progress.skills['arrays']).toMatchObject({ tier: 0, window: [], missStreak: 0 });
   });
 });

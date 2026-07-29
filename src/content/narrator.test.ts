@@ -16,6 +16,10 @@ import {
   STEADY_SAILING_LINE,
   TALLYMAN_LABEL,
   BOTTLE_LABEL,
+  TITLE_TAGLINE,
+  CHART_INTRO_DECREE,
+  CHART_INTRO_ASIDE,
+  CHART_INTRO_SIGNATURE,
   type Phase,
 } from './narrator';
 import { SKIP, TALLYMAN, TALLYMAN_MEMOS } from './characters';
@@ -225,6 +229,23 @@ describe('TALLYMAN_LABEL', () => {
   });
 });
 
+describe('TITLE_TAGLINE', () => {
+  it('is the Decree itself, not the retired premise', () => {
+    expect(TITLE_TAGLINE).toBe(TALLYMAN.decree);
+  });
+});
+
+describe('the Chart intro beat', () => {
+  it('is the Decree plus one of Skip’s own asides, not screen literals', () => {
+    expect(CHART_INTRO_DECREE).toBe(TALLYMAN.decree);
+    expect(SKIP.lore).toContain(CHART_INTRO_ASIDE);
+  });
+
+  it('signs the aside as Skip', () => {
+    expect(CHART_INTRO_SIGNATURE).toBe(`— ${SKIP.name}`);
+  });
+});
+
 describe('growthLine', () => {
   it('names the skill in every event type', () => {
     for (const event of ONE_EVENT_PER_TYPE) {
@@ -299,6 +320,10 @@ describe('the ~25-word voice rule (a general rule, not a fixed example list)', (
       STEADY_SAILING_LINE,
       TALLYMAN_LABEL,
       BOTTLE_LABEL,
+      TITLE_TAGLINE,
+      CHART_INTRO_DECREE,
+      CHART_INTRO_ASIDE,
+      CHART_INTRO_SIGNATURE,
       deliveryProgressLabel(3, 5),
       arrivalSummary(4, 5, ISLANDS.harbor.name),
     ]) {

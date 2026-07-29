@@ -22,6 +22,7 @@ export default function App() {
         <ChartScreen
           playerName={game.save.playerName}
           progress={game.save.progress}
+          lifetimeDeliveries={game.save.lifetimeDeliveries}
           onSailIn={game.sailIn}
         />
       )}

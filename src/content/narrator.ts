@@ -117,6 +117,20 @@ export const STEADY_SAILING_LINE = 'Steady sailing — the streak builds!';
 export const TALLYMAN_LABEL = TALLYMAN.name;
 export const BOTTLE_LABEL = 'A bottle washed ashore.';
 
+/** The Title screen's tagline — the Decree itself, not the retired
+ *  "islands went quiet" premise (see STORY.md §1, "why this premise and not
+ *  the old one"). */
+export const TITLE_TAGLINE = TALLYMAN.decree;
+
+/** First-visit-only beat on the Chart: the Decree plus one of Skip's own
+ *  asides, shown before the player has made a single delivery. Closes the gap
+ *  where a new captain could pick an island and sail in without ever
+ *  learning why any of this is happening (ticket #20). Not the Prologue
+ *  (STORY.md §4) and must not spoil the central mystery (STORY.md §2). */
+export const CHART_INTRO_DECREE = TALLYMAN.decree;
+export const CHART_INTRO_ASIDE = SKIP.lore[0];
+export const CHART_INTRO_SIGNATURE = `— ${SKIP.name}`;
+
 /** e.g. "— Skip" — the chapter's own signature, not a screen literal. */
 export function bottleAttribution(chapter: BottleChapter): string {
   return `— ${chapter.signature}`;

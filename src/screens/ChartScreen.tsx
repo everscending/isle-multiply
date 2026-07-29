@@ -4,10 +4,17 @@ import type { Progress } from '../engine/mastery';
 import type { ToolId } from '../engine/tools';
 import { ToolRack } from '../ui/ToolRack';
 import { FOGGED_POS, POSITIONS } from './chartLayout';
+import {
+  CHART_INTRO_ASIDE,
+  CHART_INTRO_DECREE,
+  CHART_INTRO_SIGNATURE,
+  TALLYMAN_LABEL,
+} from '../content/narrator';
 
 interface Props {
   playerName: string;
   progress: Progress;
+  lifetimeDeliveries: number;
   onSailIn: (id: IslandId) => void;
 }
 
@@ -42,7 +49,7 @@ const HUES: Record<IslandId, string> = {
   cove: '#2ec4b6',
 };
 
-export function ChartScreen({ playerName, progress, onSailIn }: Props) {
+export function ChartScreen({ playerName, progress, lifetimeDeliveries, onSailIn }: Props) {
   const firstOpen = ISLAND_ORDER.filter((id) => isOpen(progress, id)).pop() ?? 'harbor';
   const [selected, setSelected] = useState<IslandId>(firstOpen);
   const [activeTool, setActiveTool] = useState<ToolId | null>(null);
@@ -63,6 +70,15 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
           </span>
         </div>
       </header>
+
+      {lifetimeDeliveries === 0 && (
+        <div className="chart-intro paper-card paper-card--parchment notice-card">
+          <span className="notice-label">{TALLYMAN_LABEL}</span>
+          <p className="notice-text">{CHART_INTRO_DECREE}</p>
+          <p className="notice-text chart-intro-aside">{CHART_INTRO_ASIDE}</p>
+          <span className="bottle-signature">{CHART_INTRO_SIGNATURE}</span>
+        </div>
+      )}
 
       {ISLAND_ORDER.map((id) => {
         const open = isOpen(progress, id);

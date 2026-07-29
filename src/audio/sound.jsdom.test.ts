@@ -124,3 +124,53 @@ describe('playDrumHit when AudioContext construction throws', () => {
     expect(() => playDrumHit()).not.toThrow();
   });
 });
+
+describe('playDrumHit when resume() rejects', () => {
+  beforeEach(() => {
+    class RejectingAudioContext extends FakeAudioContext {
+      state: 'running' | 'suspended' = 'suspended';
+      resume = vi.fn().mockRejectedValue(new Error('gesture required'));
+    }
+    FakeAudioContext.instances = [];
+    vi.stubGlobal('AudioContext', RejectingAudioContext);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('does not throw and does not produce an unhandled rejection', async () => {
+    const { playDrumHit } = await import('./sound');
+    expect(() => playDrumHit()).not.toThrow();
+  });
+});
+
+describe('playDrumHit when starting the oscillator throws', () => {
+  beforeEach(() => {
+    class ThrowingOscillator extends FakeOscillator {
+      start(): void {
+        throw new Error('cannot start twice');
+      }
+    }
+    class AudioContextWithThrowingStart extends FakeAudioContext {
+      createOscillator() {
+        const osc = new ThrowingOscillator();
+        this.oscillators.push(osc);
+        return osc as unknown as OscillatorNode;
+      }
+    }
+    FakeAudioContext.instances = [];
+    vi.stubGlobal('AudioContext', AudioContextWithThrowingStart);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.resetModules();
+  });
+
+  it('does not throw', async () => {
+    const { playDrumHit } = await import('./sound');
+    expect(() => playDrumHit()).not.toThrow();
+  });
+});

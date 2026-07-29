@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isle Multiply — Architecture Diagram</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Archivo+Expanded:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --slag:#0A1420; --iron:#101E2E; --iron2:#152A3D; --edge:#22384C; --edge2:#33526B;
+    --bone:#F1EAD9; --ash:#93A7B4; --ash2:#5C7080;
+    --tide:#F2784B; --gold:#FFC24B; --teal:#3FD8C4; --crit:#FF5C6C; --warn:#F7A43B;
+    --violet:#8C9EFF; --heat:linear-gradient(90deg,#7A3410,#F2784B 55%,#FFC24B);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  :where(.grid,.cards,.zones,.inv,.screens)>*{min-width:0}
+  :where(h1,h2,h3,h4,p,li,dd,td,th){overflow-wrap:anywhere}
+  html,body{margin:0}
+  body{background:var(--slag);color:var(--bone);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:1.55}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  h1,h2,h3,h4{margin:0;font-family:"Archivo",sans-serif;letter-spacing:-.01em}
+  .stamp{font-family:"Archivo Expanded","Archivo",sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.01em}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 24px 90px}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ash2)}
+  header .bar{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+  .mark{width:34px;height:34px;border-radius:8px;background:var(--heat);position:relative;box-shadow:0 0 26px -4px var(--tide);flex:none}
+  .mark::after{content:"";position:absolute;inset:6px 6px 0;border-radius:5px 5px 0 0;background:linear-gradient(180deg,transparent,var(--slag))}
+  h1{font-size:33px;font-weight:800}
+  .lede{color:var(--ash);max-width:820px;margin-top:12px;font-size:15px}
+  .thesis{display:inline-block;margin-top:14px;border:1px solid var(--edge);border-left:3px solid var(--tide);border-radius:8px;padding:10px 15px;background:var(--iron)}
+  .thesis b{background:var(--heat);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .badge{font-family:"IBM Plex Mono",monospace;font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--edge);color:var(--ash)}
+  .badge.q{color:var(--teal);border-color:rgba(63,208,196,.35)} .badge.g{color:var(--gold);border-color:rgba(255,194,75,.3)} .badge.e{color:var(--tide);border-color:rgba(242,120,75,.35)}
+  .sec{margin-top:42px}
+  .seclbl{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+  .seclbl h2{font-size:20px;font-weight:800}
+  .seclbl .n{font-family:"Archivo Expanded",sans-serif;font-weight:900;color:var(--tide);font-size:14px}
+  .seclbl .ln{height:1px;background:var(--edge);flex:1;align-self:center}
+  .note{color:var(--ash);font-size:13px;margin:0 0 14px}
+
+  /* ---- hand-built SVG diagram ---- */
+  .diagram{background:radial-gradient(130% 120% at 8% 0%,#0d1a12,#0d141f 46%);border:1px solid var(--edge);border-radius:14px;padding:14px 10px 6px;overflow-x:auto}
+  .diagram svg{display:block;min-width:1120px;width:100%;height:auto}
+  .lane{fill-opacity:.05;stroke-width:1.3}
+  .lane-orch{fill:var(--violet);stroke:#3d4570}
+  .lane-eng{fill:var(--teal);stroke:#215c58}
+  .lane-data{fill:var(--gold);stroke:#5c4a1c}
+  .lanelbl{fill:var(--ash2);font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;font-weight:600}
+  .box{stroke-width:1.5}
+  .box-llm{fill:#0d2a27;stroke:var(--teal)}
+  .box-code{fill:#191c30;stroke:var(--violet)}
+  .box-tool{fill:#1a1c24;stroke:var(--ash2)}
+  .box-data{fill:#1c1408;stroke:var(--gold)}
+  .box-ext{fill:#241014;stroke:var(--crit)}
+  .box-gate{fill:#2a1c08;stroke:var(--warn)}
+  .box-input{fill:#12181f;stroke:var(--ash)}
+  .box-out{fill:#0f1c1b;stroke:var(--teal)}
+  .t{fill:var(--bone);font-family:"Archivo",sans-serif;font-size:13px;font-weight:700}
+  .tsm{fill:var(--bone);font-family:"Archivo",sans-serif;font-size:12px;font-weight:700}
+  .b{fill:var(--ash);font-family:"IBM Plex Mono",monospace;font-size:10px}
+  .kindtag{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.06em}
+  .arrow{stroke:var(--tide);stroke-width:1.9;fill:none}
+  .arrow-d{stroke:var(--ash2);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+  .arrow-q{stroke:var(--teal);stroke-width:1.7;fill:none}
+  .albl{fill:var(--ash);font-family:"IBM Plex Mono",monospace;font-size:9.5px}
+  .albl-q{fill:var(--teal);font-family:"IBM Plex Mono",monospace;font-size:9.5px}
+  .num{fill:var(--tide)}
+  .num-t{fill:#1a0d05;font-family:"IBM Plex Mono",monospace;font-size:11px;font-weight:700;text-anchor:middle}
+  .callout{fill:none;stroke:var(--warn);stroke-width:1.3;stroke-dasharray:5 4}
+  .callout-t{fill:var(--warn);font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--ash)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:13px;height:13px;border-radius:4px;flex:none}
+
+  .zones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .zone{border-radius:12px;padding:15px 16px;border:1px solid var(--edge)}
+  .zone.pure{background:linear-gradient(180deg,rgba(63,208,196,.06),transparent);border-color:rgba(63,208,196,.28)}
+  .zone.orch{background:linear-gradient(180deg,rgba(140,148,255,.06),transparent);border-color:rgba(140,148,255,.28)}
+  .zone.gap{background:linear-gradient(180deg,rgba(247,164,59,.07),transparent);border-color:rgba(247,164,59,.32)}
+  .zone h4{font-size:13px;margin-bottom:5px}
+  .zone p{color:var(--ash);font-size:12.5px;margin:0}
+  .zone .tag{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .card{background:var(--iron);border:1px solid var(--edge);border-radius:13px;padding:16px 17px;position:relative}
+  .card.llm{border-left:3px solid var(--teal)}
+  .card.code{border-left:3px solid var(--violet)}
+  .card.tool{border-left:3px solid var(--ash2)}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card h3{font-size:15px;font-weight:700}
+  .kind{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:5px;white-space:nowrap}
+  .kind.llm{color:var(--teal);border:1px solid rgba(63,208,196,.35)}
+  .kind.code{color:var(--violet);border:1px solid rgba(140,148,255,.35)}
+  .kind.tool{color:var(--ash);border:1px solid var(--edge)}
+  .card .role{color:var(--ash);font-size:12.5px;margin:7px 0 10px}
+  .io{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:11.5px;font-family:"IBM Plex Mono",monospace}
+  .io dt{color:var(--ash2)} .io dd{margin:0;color:var(--bone)}
+  .model{margin-top:10px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--gold);display:flex;align-items:center;gap:6px}
+  .trust{position:absolute;bottom:14px;right:16px;font-family:"IBM Plex Mono",monospace;font-size:10px}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .panel{background:var(--iron);border:1px solid var(--edge);border-radius:12px;padding:16px 18px}
+  .panel h4{font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-family:"IBM Plex Mono",monospace;font-size:11px;padding:3px 9px;border-radius:6px;background:#0c0e12;border:1px solid var(--edge);color:var(--ash)}
+  .chip.v{color:var(--teal)}
+  .flowline{font-family:"IBM Plex Mono",monospace;font-size:11.5px;color:var(--ash);line-height:1.9}
+  .flowline b{color:var(--bone)} .arrowc{color:var(--tide)}
+
+  .inv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .rule{border:1px solid var(--edge);border-radius:12px;padding:15px 16px;background:linear-gradient(180deg,rgba(242,120,75,.04),transparent)}
+  .rule .k{font-family:"Archivo Expanded",sans-serif;font-weight:900;font-size:12px;color:var(--tide);text-transform:uppercase;letter-spacing:.04em}
+  .rule h4{font-size:14px;margin:5px 0 6px}
+  .rule p{color:var(--ash);font-size:12.5px;margin:0}
+  .rule .adr{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ash2);margin-top:8px}
+
+  .screens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .scr{border:1px solid var(--edge);border-radius:10px;padding:13px 14px;background:var(--iron)}
+  .scr h4{font-size:13px;margin-bottom:4px}
+  .scr p{color:var(--ash);font-size:12px;margin:0}
+  .scr.gold{border-color:rgba(255,194,75,.35);background:rgba(255,194,75,.05)}
+
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .stat{background:var(--iron);border:1px solid var(--edge);border-radius:10px;padding:10px 14px;min-width:150px}
+  .stat b{display:block;font-family:"Archivo Expanded",sans-serif;font-size:17px;color:var(--gold)}
+  .stat span{color:var(--ash2);font-size:11px;font-family:"IBM Plex Mono",monospace}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th{text-align:left;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ash2);padding:9px 12px;border-bottom:1px solid var(--edge)}
+  td{padding:9px 12px;border-bottom:1px solid #1f2229;vertical-align:top}
+  td.id{font-family:"IBM Plex Mono",monospace;color:var(--gold);white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  .adr-wrap{background:var(--iron);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--edge);color:var(--ash2);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  @media(max-width:820px){.zones,.cards,.grid,.inv,.screens{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="bar"><div class="mark"></div><h1 class="stamp">Isle Multiply</h1>
+      <span class="eyebrow" style="border:1px solid var(--edge);padding:5px 11px;border-radius:20px">Architecture · v1</span></div>
+    <p class="lede">A static, <b style="color:var(--bone)">client-authoritative</b> K-5 multiplication game: one authoritative <span class="mono" style="color:var(--gold)">Progress</span> object, one pure reducer, and a React tree that is nothing more than a renderer over it. No backend, no accounts, zero server latency in the learning loop.</p>
+    <div class="thesis"><b>The game state IS the mastery model.</b> &nbsp;Not a wrapper around it — no score, no coins, no streaks; nothing exists that could be earned without moving the model.</div>
+    <div class="badges">
+      <span class="badge e">8 skills · 5 islands</span>
+      <span class="badge q">engine/ — pure, no React deps</span>
+      <span class="badge g">no score · no coins · no streaks</span>
+      <span class="badge">client-authoritative v1</span>
+      <span class="badge">React + TS + Vite · iPad-first</span>
+    </div>
+  </header>
+
+  <!-- SYSTEM MAP -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">01</span><h2>System map — one problem, end to end</h2><span class="ln"></span></div>
+    <p class="note">The delivery loop that runs on every tap: a kid stages a problem, the shell asks, the engine judges — first-try only — and hands back the next stop. Four stops close a run. Nothing here ever needs a network round-trip.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1320 780" xmlns="http://www.w3.org/2000/svg" role="img"
+        aria-label="Isle Multiply system map: the Kid taps to stage a problem via a Mechanic component, IslandScreen runs the phase machine and calls useGame on completion, useGame calls the pure engine's recordResult which returns updated progress and events, then nextSkill and generateProblem pick the next stop and the loop repeats; skills.ts, storage.ts, mastery rules and distractor generation sit as satellite engine modules; a static CDN cold-loads the app once and localStorage persists the single save after every answer; a dashed boundary marks the engine as pure and portable, with client authority as a named, reversible trade for v1.">
+        <defs>
+          <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F2784B"/></marker>
+          <marker id="arrd" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#5C7080"/></marker>
+          <marker id="arrq" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3FD8C4"/></marker>
+        </defs>
+
+        <!-- ===== lane backdrops ===== -->
+        <rect class="lane lane-orch" x="438" y="118" width="430" height="130" rx="11"/>
+        <text class="lanelbl" x="454" y="137">ORCHESTRATION (§7)</text>
+        <rect class="lane lane-eng" x="866" y="118" width="420" height="356" rx="11"/>
+        <text class="lanelbl" x="880" y="137">ENGINE — PURE (§3–6)</text>
+        <rect class="lane lane-data" x="20" y="556" width="1266" height="200" rx="11"/>
+        <text class="lanelbl" x="36" y="578">DATA PLANE — ONE LOCALSTORAGE KEY</text>
+
+        <!-- ===== ROW 1 : the per-problem pipeline ===== -->
+        <!-- Kid -->
+        <rect class="box box-input" x="20" y="150" width="186" height="92" rx="9"/>
+        <text class="kindtag" x="192" y="167" text-anchor="end" fill="#93A7B4">ACTOR</text>
+        <text class="t" x="34" y="180">Kid</text>
+        <text class="b" x="34" y="201">taps to stage, picks a chip<tspan x="34" dy="14">no accounts, no login</tspan><tspan x="34" dy="14">feedback must be instant</tspan></text>
+
+        <!-- Mechanic -->
+        <rect class="box box-tool" x="236" y="150" width="186" height="92" rx="9"/>
+        <text class="kindtag" x="405" y="167" text-anchor="end" fill="#93A7B4">MECHANIC</text>
+        <text class="t" x="250" y="180">islands/*</text>
+        <text class="b" x="250" y="201">HarborOfGroups · RhythmReef<tspan x="250" dy="14">physically stages the problem</tspan><tspan x="250" dy="14">routes by skill, not island</tspan></text>
+
+        <!-- IslandScreen -->
+        <rect class="box box-code" x="452" y="150" width="186" height="92" rx="9"/>
+        <text class="kindtag" x="621" y="167" text-anchor="end" fill="#8C9EFF">CODE</text>
+        <text class="t" x="466" y="180">IslandScreen</text>
+        <text class="b" x="466" y="201">staging→asking→teaching/<tspan x="466" dy="14">celebrating/revealed</tspan><tspan x="466" dy="14">owns chips + correctness</tspan></text>
+
+        <!-- useGame -->
+        <rect class="box box-code" x="668" y="150" width="186" height="92" rx="9"/>
+        <text class="kindtag" x="837" y="167" text-anchor="end" fill="#8C9EFF">CODE</text>
+        <text class="t" x="682" y="180">useGame</text>
+        <text class="b" x="682" y="201">the only stateful hook<tspan x="682" dy="14">completeStop() · persists</tspan><tspan x="682" dy="14">sole caller into engine/</tspan></text>
+
+        <!-- mastery.ts -->
+        <rect class="box box-llm" x="884" y="150" width="186" height="92" rx="9"/>
+        <text class="kindtag" x="1053" y="167" text-anchor="end" fill="#3FD8C4">PURE</text>
+        <text class="t" x="898" y="180">engine/mastery.ts</text>
+        <text class="b" x="898" y="201">recordResult(progress,<tspan x="898" dy="14">skill, correct)</tspan><tspan x="898" dy="14">→ {progress, events}</tspan></text>
+
+        <!-- nextSkill / generateProblem -->
+        <rect class="box box-llm" x="1100" y="150" width="186" height="92" rx="9"/>
+        <text class="kindtag" x="1269" y="167" text-anchor="end" fill="#3FD8C4">PURE</text>
+        <text class="t" x="1114" y="180">nextSkill()</text>
+        <text class="b" x="1114" y="201">+ generateProblem()<tspan x="1114" dy="14">skills.ts DAG · problems.ts</tspan><tspan x="1114" dy="14">picks the next stop</tspan></text>
+
+        <!-- main flow arrows + numbered steps -->
+        <line class="arrow" x1="422" y1="196" x2="450" y2="196" marker-end="url(#arr)"/>
+        <line class="arrow" x1="638" y1="196" x2="666" y2="196" marker-end="url(#arr)"/>
+        <line class="arrow" x1="854" y1="196" x2="882" y2="196" marker-end="url(#arr)"/>
+        <line class="arrow" x1="1070" y1="196" x2="1098" y2="196" marker-end="url(#arr)"/>
+        <g><circle class="num" cx="436" cy="258" r="9"/><text class="num-t" x="436" y="262">1</text></g>
+        <g><circle class="num" cx="652" cy="258" r="9"/><text class="num-t" x="652" y="262">2</text></g>
+        <g><circle class="num" cx="868" cy="258" r="9"/><text class="num-t" x="868" y="262">3</text></g>
+        <g><circle class="num" cx="1084" cy="258" r="9"/><text class="num-t" x="1084" y="262">4</text></g>
+
+        <!-- ===== ROW 2 : engine + presentation satellites ===== -->
+        <rect class="box box-data" x="452" y="300" width="186" height="72" rx="9"/>
+        <text class="t tsm" x="466" y="326">skills.ts — the taxonomy</text>
+        <text class="b" x="466" y="346">8-skill prerequisite DAG<tspan x="466" dy="13">islands are a VIEW onto it</tspan></text>
+        <line class="arrow" x1="524" y1="300" x2="524" y2="244" marker-end="url(#arr)"/>
+
+        <rect class="box box-data" x="668" y="300" width="186" height="72" rx="9"/>
+        <text class="t tsm" x="682" y="326">storage.ts</text>
+        <text class="b" x="682" y="346">localStorage save/load<tspan x="682" dy="13">defensive: bad parse → null</tspan></text>
+        <line class="arrow-d" x1="724" y1="242" x2="724" y2="298" marker-end="url(#arrd)"/>
+        <text class="albl" x="732" y="288">calls</text>
+
+        <rect class="box box-data" x="884" y="300" width="186" height="72" rx="9"/>
+        <text class="t tsm" x="898" y="326">mastery rules</text>
+        <text class="b" x="898" y="346">tier up 4/5 · down 2-miss<tspan x="898" dy="13">spaced re-check · demotion</tspan></text>
+        <line class="arrow-d" x1="977" y1="242" x2="977" y2="298"/>
+
+        <rect class="box box-data" x="1100" y="300" width="186" height="72" rx="9"/>
+        <text class="t tsm" x="1114" y="326">distractors</text>
+        <text class="b" x="1114" y="346">off-by-one-group/item<tspan x="1114" dy="13">neighbor facts, not random</tspan></text>
+        <line class="arrow-d" x1="1193" y1="242" x2="1193" y2="298" marker-end="url(#arrd)"/>
+
+        <!-- loop-back: next stop — routed below row 2, clear of every box -->
+        <path class="arrow" d="M1286,200 L1306,200 L1306,396 L350,396 L350,244" fill="none" marker-end="url(#arr)"/>
+        <text class="albl" x="560" y="390">next stop — repeats ×4, then Harbor Arrival</text>
+
+        <!-- ===== ROW 2b : externals + output ===== -->
+        <rect class="box box-ext" x="20" y="410" width="186" height="64" rx="9"/>
+        <text class="t" x="34" y="438">Static host (CDN)</text>
+        <text class="b" x="34" y="457">index.html + hashed JS/CSS/PNGs</text>
+        <line class="arrow" x1="113" y1="410" x2="113" y2="244" marker-end="url(#arr)"/>
+        <text class="albl" x="121" y="332">one cold load</text>
+
+        <rect class="box box-out" x="884" y="410" width="186" height="64" rx="9"/>
+        <text class="t" x="898" y="438">Harbor Arrival overlay</text>
+        <text class="b" x="898" y="457">renders MasteryEvent[]</text>
+        <line class="arrow-q" x1="977" y1="372" x2="977" y2="408" marker-end="url(#arrq)"/>
+        <text class="albl-q" x="985" y="393">events</text>
+
+        <!-- trust-boundary callout around the engine lane -->
+        <rect class="callout" x="866" y="118" width="420" height="356" rx="10"/>
+        <text class="callout-t" x="1076" y="486" text-anchor="middle">client-authoritative today — no grades, no stakes;</text>
+        <text class="callout-t" x="1076" y="500" text-anchor="middle">server replay becomes authoritative once outcomes are reported (§10.3)</text>
+
+        <!-- ===== DATA PLANE (bus + stores) ===== -->
+        <rect class="box box-data" x="40" y="596" width="900" height="46" rx="9"/>
+        <text class="t" x="56" y="619">localStorage — ONE KEY</text>
+        <text class="b" x="290" y="619">isle-multiply-save-v1 · { playerName, progress: {clock, skills}, visited[] }</text>
+
+        <rect class="box box-data" x="40" y="668" width="230" height="66" rx="9"/>
+        <text class="t tsm" x="54" y="693">Save schema</text>
+        <text class="b" x="54" y="712">clock = problems answered<tspan x="54" dy="13">never wall time — can't be farmed</tspan></text>
+
+        <rect class="box box-code" x="300" y="668" width="230" height="66" rx="9"/>
+        <text class="t tsm" x="314" y="693">content/narrator.ts</text>
+        <text class="b" x="314" y="712">single source of player copy<tspan x="314" dy="13">seeded by problem, not random</tspan></text>
+
+        <rect class="box box-out" x="560" y="668" width="380" height="66" rx="9"/>
+        <text class="t tsm" x="574" y="693">ui/Stage.tsx  <tspan fill="#5C7080" font-size="10">+ screens/</tspan></text>
+        <text class="b" x="574" y="712">1280×800 fixed stage, scale-to-fit · Title · Chart · Island</text>
+
+        <!-- data-plane connections -->
+        <path class="arrow-d" d="M854,190 L869,190 L869,596" fill="none" marker-end="url(#arrd)"/>
+        <text class="albl" x="877" y="525">persist after every answer</text>
+        <path class="arrow-q" d="M310,596 L310,244" fill="none" marker-end="url(#arrq)"/>
+        <text class="albl-q" x="240" y="525">seeded copy, no inline strings</text>
+        <line class="arrow-d" x1="120" y1="642" x2="120" y2="666" marker-end="url(#arrd)"/>
+        <text class="albl" x="128" y="660">schema</text>
+        <path class="arrow-d" d="M415,668 L415,548" fill="none" marker-end="url(#arrd)"/>
+        <text class="albl" x="423" y="562">typed copy → every screen</text>
+
+      </svg>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:#0d2a27;border:1.5px solid #3FD8C4"></span> Pure engine module</span>
+      <span><span class="sw" style="background:#191c30;border:1.5px solid #8C9EFF"></span> Orchestration code</span>
+      <span><span class="sw" style="background:#1a1c24;border:1.5px solid #5C7080"></span> Mechanic component</span>
+      <span><span class="sw" style="background:#1c1408;border:1.5px solid #FFC24B"></span> Data store</span>
+      <span><span class="sw" style="background:#241014;border:1.5px solid #FF5C6C"></span> External (CDN)</span>
+      <span><span class="sw" style="background:transparent;border-top:2px solid #F2784B;border-radius:0;height:2px;width:20px"></span> control flow</span>
+      <span><span class="sw" style="background:transparent;border-top:2px dashed #5C7080;border-radius:0;height:0;width:20px"></span> data read / write</span>
+    </div>
+  </section>
+
+  <!-- TRUST / DEPENDENCY GRADIENT -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">02</span><h2>The dependency direction</h2><span class="ln"></span></div>
+    <p class="note">Dependencies point one way — presentation → orchestration → engine — never the reverse. That's what makes the engine a spec, not just an implementation detail.</p>
+    <div class="zones">
+      <div class="zone pure"><span class="tag" style="color:var(--teal)">pure</span><h4>engine/</h4><p>Imports nothing from screens, islands, ui, or React. Unit-testable without a DOM, reasoned about as a spec, and liftable verbatim into a server-side replay worker (§10) — the same <span class="mono">recordResult()</span> this repo ships is what a consumer would run at scale.</p></div>
+      <div class="zone orch"><span class="tag" style="color:var(--violet)">orchestrated</span><h4>game/useGame.ts</h4><p>The only stateful orchestrator and the sole caller into <span class="mono">engine/</span>. Screens and islands never touch the engine directly — they route through the hook, which also owns persistence.</p></div>
+      <div class="zone gap"><span class="tag" style="color:var(--warn)">named debt</span><h4>Convention, not a lint rule</h4><p>The one-way rule is enforced by discipline today (<a href="docs/adr/0005-dependency-rule-stays-a-convention.md" style="color:inherit">ADR-0005</a>) — nothing mechanically stops a screen from importing engine internals and quietly breaking the portability claim in §10.</p></div>
+    </div>
+  </section>
+
+  <!-- ROSTER -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">03</span><h2>The roster — engine, orchestrator, mechanic seam</h2><span class="ln"></span></div>
+    <div class="cards">
+      <div class="card llm"><div class="top"><h3>skills.ts</h3><span class="kind llm">PURE</span></div>
+        <p class="role">The taxonomy: 8 skills of multiplicative reasoning over a prerequisite graph, plus <span class="mono">IslandDef</span> as a view onto that same graph. A list would only support "next level" — a graph supports <b>prerequisite drop-back</b>.</p>
+        <dl class="io"><dt>out</dt><dd>SkillDef[], IslandDef[]</dd></dl>
+        <div class="model">◈ CCSS 3.OA.A.1 / 3.OA.B.5 / 3.OA.A.6 / 4.NBT.B.5</div><span class="trust" style="color:var(--teal)">taxonomy</span></div>
+      <div class="card llm"><div class="top"><h3>mastery.ts</h3><span class="kind llm">PURE</span></div>
+        <p class="role">The whole learning model in ~190 lines. <span class="mono">structuredClone</span> in, new object out, no mutation, no side effects, no clock but its own — every transition announced as a <span class="mono">MasteryEvent</span>.</p>
+        <dl class="io"><dt>in</dt><dd>Progress, skillId, correct</dd><dt>out</dt><dd>{ progress, events }</dd></dl>
+        <div class="model">◈ WINDOW · NEEDED · RECHECK_GAP</div><span class="trust" style="color:var(--teal)">the product</span></div>
+      <div class="card llm"><div class="top"><h3>problems.ts</h3><span class="kind llm">PURE</span></div>
+        <p class="role">Procedural generation — no content pipeline, no authored question bank. <span class="mono">a, b</span> are semantic factors so a mechanic can physically <b>stage</b> the problem, not print a string. Distractors are plausible mistakes, not random numbers.</p>
+        <dl class="io"><dt>in</dt><dd>skill, tier, avoid[]</dd><dt>out</dt><dd>Problem{a,b,answer,choices}</dd></dl>
+        <div class="model">◈ FACTOR_TIERS · repeat-avoidance ×10</div><span class="trust" style="color:var(--teal)">generation</span></div>
+      <div class="card llm"><div class="top"><h3>storage.ts</h3><span class="kind llm">PURE</span></div>
+        <p class="role">localStorage save/load behind one key. Reads are defensive — any parse failure or shape mismatch returns <span class="mono">null</span> and the game starts fresh rather than crashing on a corrupt save.</p>
+        <dl class="io"><dt>in</dt><dd>Save</dd><dt>out</dt><dd>Save | null</dd></dl>
+        <div class="model">◈ isle-multiply-save-v1</div><span class="trust" style="color:var(--teal)">persistence</span></div>
+      <div class="card code" style="grid-column:1/-1"><div class="top"><h3>game/useGame.ts — the only stateful orchestrator</h3><span class="kind code">CODE</span></div>
+        <p class="role">Screen routing (title | chart | island) + run state + persistence, and the sole caller into <span class="mono">engine/</span>. Writes to localStorage after <b>every answer</b>, not at session end — a kid closing the iPad mid-run loses at most the current stop.</p>
+      </div>
+      <div class="card tool" style="grid-column:1/-1"><div class="top"><h3>The mechanic contract — the main extension seam</h3><span class="kind tool">MECHANIC</span></div>
+        <p class="role"><span class="mono">MechanicProps { problem, phase, activeTool, onStagingDone }</span> — the shell owns the phase machine, the chips, correctness, and the engine call; the mechanic owns only the physical staging of one problem. A new island is one component plus one router line. Mechanics route by <b>skill</b>, not island, which is what makes spiral review work.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DATA PLANE + CONTRACTS -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">04</span><h2>Data plane &amp; the event vocabulary</h2><span class="ln"></span></div>
+    <div class="grid">
+      <div class="panel"><h4><span class="sw" style="background:#1c1408;border:1.4px solid #FFC24B"></span> localStorage — one key, one save</h4>
+        <p class="note" style="margin-bottom:10px"><span class="mono">Save = { playerName, progress: {clock, skills}, visited[] }</span>. The schema version lives in the storage <b>key</b> — a breaking change bumps <span class="mono">-v1 → -v2</span>, orphaning old saves rather than misreading them.</p>
+        <div class="chips"><span class="chip">status</span><span class="chip">tier</span><span class="chip">window[]</span><span class="chip">missStreak</span><span class="chip">recheckAt</span><span class="chip">reviewMisses</span></div>
+      </div>
+      <div class="panel"><h4><span class="sw" style="background:#0d2a27;border:1.4px solid #3FD8C4"></span> MasteryEvent — the UI renders the log</h4>
+        <p class="note" style="margin-bottom:10px">The UI never inspects state deltas to figure out what happened — it renders the event log <span class="mono">recordResult()</span> emits, verbatim, in the Harbor Arrival overlay.</p>
+        <div class="chips"><span class="chip v">tier-up</span><span class="chip v">tier-down</span><span class="chip v">mastered</span><span class="chip v">demoted</span><span class="chip v">drop-back</span><span class="chip v">review-correct</span></div>
+      </div>
+    </div>
+    <div class="panel" style="margin-top:14px">
+      <h4>Message flow — one delivery stop</h4>
+      <div class="flowline">
+        Kid&nbsp;taps <span class="arrowc">→</span> Mechanic&nbsp;stages <span class="arrowc">→</span> <b>onStagingDone()</b> <span class="arrowc">→</span> phase=asking <span class="arrowc">→</span> chip&nbsp;picked <span class="arrowc">→</span> <b>completeStop(firstTry)</b> <span class="arrowc">→</span> useGame <span class="arrowc">→</span> <b>recordResult()</b> <span class="arrowc">→</span> {progress,&nbsp;events} <span class="arrowc">→</span> persist <span class="arrowc">→</span> <b>nextSkill&nbsp;+&nbsp;generateProblem</b> <span class="arrowc">→</span> next stop
+      </div>
+    </div>
+  </section>
+
+  <!-- INVARIANTS -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">05</span><h2>What makes it trustworthy — the invariants</h2><span class="ln"></span></div>
+    <p class="note">Six rules that hold the "game state IS the mastery model" thesis together. Each is enforced in the reducer or by convention, not by hope.</p>
+    <div class="inv">
+      <div class="rule"><div class="k">One authoritative object</div><h4>Everything visible derives from Progress</h4><p>Which islands are sailable, which are lit gold, problem difficulty, what comes next — all pure functions of one object. No score, no coins, no streaks; nothing exists that could be earned without moving the model.</p><div class="adr">§1</div></div>
+      <div class="rule"><div class="k">First-try only</div><h4>Retries teach, they never assess</h4><p>The engine only ever sees first-try correctness. Crediting a second-attempt answer would make the model believe something false. Wrong answers cost nothing — no lives, no score decrement.</p><div class="adr">§5.4</div></div>
+      <div class="rule"><div class="k">Logical clock</div><h4>Spacing is measured in problems, not minutes</h4><p><span class="mono">clock</span> is total problems answered ever. Mastery can't be farmed by waiting, and a kid who puts the iPad down for a week loses nothing.</p><div class="adr">§5.1</div></div>
+      <div class="rule"><div class="k">Drop-back outranks everything</div><h4>Repair the foundation first</h4><p>A pinned prerequisite is served next regardless of which island the player is standing on, then the pin clears — ahead of spiral review, ahead of the island's own weakest skill.</p><div class="adr">ADR-0001</div></div>
+      <div class="rule"><div class="k">Injected randomness</div><h4>Selection is testable by construction</h4><p><span class="mono">nextSkill</span> / <span class="mono">generateProblem</span> take an <span class="mono">rng</span> parameter defaulted to <span class="mono">Math.random</span> — the seam exists solely so the selection logic can be tested deterministically.</p><div class="adr">ADR-0002</div></div>
+      <div class="rule"><div class="k">The engine is portable</div><h4>No React import anywhere in engine/</h4><p>The same function this repo ships is what a server-side consumer would replay unchanged at 1M interactions/min — going server-authoritative is a config change, not a rewrite (§10.3).</p><div class="adr">§10</div></div>
+    </div>
+  </section>
+
+  <!-- HUMAN SURFACE -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">06</span><h2>The player-facing surface</h2><span class="ln"></span></div>
+    <p class="note">Three screens switched by a discriminated union in <span class="mono">useGame</span>, plus the pluggable mechanics that stage each skill family. One fixed 1280×800 stage, scaled uniformly to fit — iPad, laptop, and projector identical by construction.</p>
+    <div class="screens">
+      <div class="scr"><h4>TitleScreen</h4><p>Name picker or continue. No auth, no login — the storage key is the only identity.</p></div>
+      <div class="scr gold"><h4>ChartScreen</h4><p>The map, the level select, and the progress display, simultaneously — islands light gold when every skill inside is mastered. The mastery artifact <em>is</em> the navigation.</p></div>
+      <div class="scr"><h4>IslandScreen</h4><p>Shared shell — order card, delivery-run dots, play area, parrot, answer chips — plus the Harbor Arrival overlay.</p></div>
+      <div class="scr"><h4>HarborOfGroups</h4><p>Tap-to-load equal groups / arrays / squares. Currently also routes <span class="mono">mirror</span>, <span class="mono">split</span>, <span class="mono">division</span> pending their own mechanics (§11).</p></div>
+      <div class="scr"><h4>RhythmReef</h4><p>Skip-counting hop sequence — one physical representation per skill, wherever spiral review serves it.</p></div>
+    </div>
+  </section>
+
+  <!-- SCALING -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">07</span><h2>Scaling to 1M interactions/min — the telemetry-only path</h2><span class="ln"></span></div>
+    <p class="note">The learning loop never needs the network — mastery runs on the client, so scaling is a telemetry problem, not a request/response problem. Nothing here is built yet (<a href="docs/adr/0006-telemetry-is-designed-not-built.md" style="color:inherit">ADR-0006</a>); it's the design a school-scale deployment would need.</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1320 320" xmlns="http://www.w3.org/2000/svg" role="img"
+        aria-label="Scaling diagram: Clients batch events to a stateless Ingest tier, which produces to Kafka or Kinesis partitioned by learnerId, consumed by workers that replay recordResult and fold state into a per-learner KV store feeding a Read API, while the raw stream also lands in a Warehouse feeding Analytics.">
+        <defs>
+          <marker id="arr2" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F2784B"/></marker>
+        </defs>
+        <rect class="box box-input" x="20" y="40" width="186" height="90" rx="9"/>
+        <text class="t" x="34" y="70">Clients</text>
+        <text class="b" x="34" y="91">engine runs locally<tspan x="34" dy="14">buffer + batch flush</tspan></text>
+
+        <rect class="box box-code" x="236" y="40" width="186" height="90" rx="9"/>
+        <text class="kindtag" x="405" y="57" text-anchor="end" fill="#8C9EFF">CODE</text>
+        <text class="t" x="250" y="70">Ingest</text>
+        <text class="b" x="250" y="91">stateless, autoscaled<tspan x="250" dy="14">validate + produce</tspan></text>
+
+        <rect class="box box-data" x="452" y="40" width="186" height="90" rx="9"/>
+        <text class="t" x="466" y="70">Kafka / Kinesis</text>
+        <text class="b" x="466" y="91">partition key = learnerId<tspan x="466" dy="14">per-key ordering, free</tspan></text>
+
+        <rect class="box box-code" x="668" y="40" width="186" height="90" rx="9"/>
+        <text class="kindtag" x="837" y="57" text-anchor="end" fill="#8C9EFF">CODE</text>
+        <text class="t" x="682" y="70">Consumers</text>
+        <text class="b" x="682" y="91">replay recordResult()<tspan x="682" dy="14">same fn this repo ships</tspan></text>
+
+        <rect class="box box-data" x="884" y="40" width="186" height="90" rx="9"/>
+        <text class="t" x="898" y="70">Learner state store</text>
+        <text class="b" x="898" y="91">DynamoDB / Redis<tspan x="898" dy="14">PK = learnerId</tspan></text>
+
+        <rect class="box box-out" x="1100" y="40" width="186" height="90" rx="9"/>
+        <text class="t" x="1114" y="70">Read API</text>
+        <text class="b" x="1114" y="91">resume · dashboards</text>
+
+        <line class="arrow" x1="206" y1="85" x2="234" y2="85" marker-end="url(#arr2)"/>
+        <line class="arrow" x1="422" y1="85" x2="450" y2="85" marker-end="url(#arr2)"/>
+        <line class="arrow" x1="638" y1="85" x2="666" y2="85" marker-end="url(#arr2)"/>
+        <line class="arrow" x1="854" y1="85" x2="882" y2="85" marker-end="url(#arr2)"/>
+        <line class="arrow" x1="1070" y1="85" x2="1098" y2="85" marker-end="url(#arr2)"/>
+
+        <line class="arrow" x1="761" y1="130" x2="761" y2="188" marker-end="url(#arr2)"/>
+        <rect class="box box-data" x="668" y="190" width="186" height="80" rx="9"/>
+        <text class="t" x="682" y="220">Warehouse</text>
+        <text class="b" x="682" y="241">S3 + Snowflake/BigQuery<tspan x="682" dy="14">the raw stream, unfolded</tspan></text>
+
+        <line class="arrow" x1="854" y1="230" x2="882" y2="230" marker-end="url(#arr2)"/>
+        <rect class="box box-out" x="884" y="190" width="186" height="80" rx="9"/>
+        <text class="t" x="898" y="220">Analytics</text>
+        <text class="b" x="898" y="241">item difficulty, ladder<tspan x="898" dy="14">calibration, abandon points</tspan></text>
+      </svg>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>~16,700/s</b><span>events sustained at 1M/min</span></div>
+      <div class="stat"><b>~3,300/s</b><span>requests after batching ≤10/60s</span></div>
+      <div class="stat"><b>~7 GB/hr</b><span>total firehose, ~2 MB/s</span></div>
+      <div class="stat"><b>8–16</b><span>consumer workers, autoscaled on lag</span></div>
+      <div class="stat"><b>learnerId</b><span>the only partition key — no hot key, no distributed txn</span></div>
+    </div>
+  </section>
+
+  <!-- ADR INDEX -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">08</span><h2>Decision index — the 8 ADRs</h2><span class="ln"></span></div>
+    <div class="adr-wrap">
+      <table>
+        <thead><tr><th>ADR</th><th>Decision</th><th>Governs</th></tr></thead>
+        <tbody>
+          <tr><td class="id">0001</td><td>Drop-back serves the prerequisite in place, not by sailing back</td><td>Selection · <span class="mono">nextSkill</span></td></tr>
+          <tr><td class="id">0002</td><td>Engine randomness is injected, not called directly</td><td>Testability</td></tr>
+          <tr><td class="id">0003</td><td>Vitest for engine tests; the production build is the UI gate</td><td>Test strategy</td></tr>
+          <tr><td class="id">0004</td><td>A narrator module owns player-facing copy</td><td>content/narrator.ts</td></tr>
+          <tr><td class="id">0005</td><td>The engine's one-way dependency rule stays a convention</td><td>Module boundary</td></tr>
+          <tr><td class="id">0006</td><td>Telemetry is designed, not built</td><td>§10 scaling</td></tr>
+          <tr><td class="id">0007</td><td>Tool use counts as first-try correct, and a tool never gives the answer</td><td>Assessment rules</td></tr>
+          <tr><td class="id">0008</td><td>The tool seam is pinned; rack state is derived from one new <span class="mono">everMastered</span> flag</td><td>Mechanic contract</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <span>Isle Multiply · architecture diagram · derived from ARCHITECTURE.md, PLANNING.md, docs/adr/0001–0008</span>
+    <span class="mono">The game state IS the mastery model</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isle Multiply — Dashboard &amp; Scaling Architecture (v2 concept)</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Archivo+Expanded:wght@700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --slag:#0A1420; --iron:#101E2E; --iron2:#152A3D; --edge:#22384C; --edge2:#33526B;
+    --bone:#F1EAD9; --ash:#93A7B4; --ash2:#5C7080;
+    --tide:#F2784B; --gold:#FFC24B; --teal:#3FD8C4; --crit:#FF5C6C; --warn:#F7A43B;
+    --violet:#8C9EFF; --heat:linear-gradient(90deg,#7A3410,#F2784B 55%,#FFC24B);
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  :where(.grid,.cards,.zones,.inv,.screens,.tiers)>*{min-width:0}
+  :where(h1,h2,h3,h4,p,li,dd,td,th){overflow-wrap:anywhere}
+  html,body{margin:0}
+  body{background:var(--slag);color:var(--bone);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:14px;line-height:1.55}
+  .mono{font-family:"IBM Plex Mono",monospace}
+  h1,h2,h3,h4{margin:0;font-family:"Archivo",sans-serif;letter-spacing:-.01em}
+  .stamp{font-family:"Archivo Expanded","Archivo",sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:.01em}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 24px 90px}
+  .eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--ash2)}
+  header .bar{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+  .mark{width:34px;height:34px;border-radius:8px;background:var(--heat);position:relative;box-shadow:0 0 26px -4px var(--tide);flex:none}
+  .mark::after{content:"";position:absolute;inset:6px 6px 0;border-radius:5px 5px 0 0;background:linear-gradient(180deg,transparent,var(--slag))}
+  h1{font-size:33px;font-weight:800}
+  .lede{color:var(--ash);max-width:860px;margin-top:12px;font-size:15px}
+  .thesis{display:inline-block;margin-top:14px;border:1px solid var(--edge);border-left:3px solid var(--tide);border-radius:8px;padding:10px 15px;background:var(--iron)}
+  .thesis b{background:var(--heat);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .badge{font-family:"IBM Plex Mono",monospace;font-size:11px;padding:4px 10px;border-radius:6px;border:1px solid var(--edge);color:var(--ash)}
+  .badge.q{color:var(--teal);border-color:rgba(63,208,196,.35)} .badge.g{color:var(--gold);border-color:rgba(255,194,75,.3)} .badge.e{color:var(--tide);border-color:rgba(242,120,75,.35)} .badge.w{color:var(--warn);border-color:rgba(247,164,59,.35)}
+  .sec{margin-top:42px}
+  .seclbl{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+  .seclbl h2{font-size:20px;font-weight:800}
+  .seclbl .n{font-family:"Archivo Expanded",sans-serif;font-weight:900;color:var(--tide);font-size:14px}
+  .seclbl .ln{height:1px;background:var(--edge);flex:1;align-self:center}
+  .note{color:var(--ash);font-size:13px;margin:0 0 14px}
+
+  .diagram{background:radial-gradient(130% 120% at 8% 0%,#0d1a12,#0d141f 46%);border:1px solid var(--edge);border-radius:14px;padding:14px 10px 6px;overflow-x:auto}
+  .diagram svg{display:block;min-width:1180px;width:100%;height:auto}
+  .box{stroke-width:1.5}
+  .box-llm{fill:#0d2a27;stroke:var(--teal)}
+  .box-code{fill:#191c30;stroke:var(--violet)}
+  .box-tool{fill:#1a1c24;stroke:var(--ash2)}
+  .box-data{fill:#1c1408;stroke:var(--gold)}
+  .box-ext{fill:#241014;stroke:var(--crit)}
+  .box-gate{fill:#2a1c08;stroke:var(--warn)}
+  .box-input{fill:#12181f;stroke:var(--ash)}
+  .box-out{fill:#0f1c1b;stroke:var(--teal)}
+  .t{fill:var(--bone);font-family:"Archivo",sans-serif;font-size:13px;font-weight:700}
+  .tsm{fill:var(--bone);font-family:"Archivo",sans-serif;font-size:12px;font-weight:700}
+  .b{fill:var(--ash);font-family:"IBM Plex Mono",monospace;font-size:10px}
+  .kindtag{font-family:"IBM Plex Mono",monospace;font-size:8.5px;letter-spacing:.06em}
+  .arrow{stroke:var(--tide);stroke-width:1.9;fill:none}
+  .arrow-d{stroke:var(--ash2);stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+  .arrow-q{stroke:var(--teal);stroke-width:1.7;fill:none}
+  .albl{fill:var(--ash);font-family:"IBM Plex Mono",monospace;font-size:9.5px}
+  .albl-q{fill:var(--teal);font-family:"IBM Plex Mono",monospace;font-size:9.5px}
+  .callout{fill:none;stroke:var(--warn);stroke-width:1.3;stroke-dasharray:5 4}
+  .callout-t{fill:var(--warn);font-family:"IBM Plex Mono",monospace;font-size:10px;font-weight:600}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--ash)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .sw{width:13px;height:13px;border-radius:4px;flex:none}
+
+  .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .tier{background:var(--iron);border:1px solid var(--edge);border-radius:13px;padding:17px 18px;position:relative}
+  .tier.t1{border-top:3px solid var(--ash2)}
+  .tier.t2{border-top:3px solid var(--teal)}
+  .tier.t3{border-top:3px solid var(--tide)}
+  .tier .cnt{font-family:"Archivo Expanded",sans-serif;font-weight:900;font-size:22px;color:var(--gold)}
+  .tier .rate{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ash);margin:2px 0 12px}
+  .tier ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+  .tier li{font-size:12.5px;color:var(--ash);padding-left:14px;position:relative}
+  .tier li::before{content:"—";position:absolute;left:0;color:var(--ash2)}
+  .tier li b{color:var(--bone)}
+  .tier .why{margin-top:12px;padding-top:11px;border-top:1px dashed var(--edge);font-size:12px;color:var(--ash2);font-style:italic}
+
+  .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .card{background:var(--iron);border:1px solid var(--edge);border-radius:13px;padding:16px 17px;position:relative}
+  .card.llm{border-left:3px solid var(--teal)}
+  .card.code{border-left:3px solid var(--violet)}
+  .card.gate{border-left:3px solid var(--warn)}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card h3{font-size:15px;font-weight:700}
+  .kind{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:5px;white-space:nowrap}
+  .kind.llm{color:var(--teal);border:1px solid rgba(63,208,196,.35)}
+  .kind.code{color:var(--violet);border:1px solid rgba(140,148,255,.35)}
+  .kind.gate{color:var(--warn);border:1px solid rgba(247,164,59,.35)}
+  .card .role{color:var(--ash);font-size:12.5px;margin:7px 0 0}
+
+  .inv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+  .rule{border:1px solid var(--edge);border-radius:12px;padding:15px 16px;background:linear-gradient(180deg,rgba(242,120,75,.04),transparent)}
+  .rule .k{font-family:"Archivo Expanded",sans-serif;font-weight:900;font-size:12px;color:var(--tide);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .rule h4{font-size:14px;margin:5px 0 6px}
+  .rule p{color:var(--ash);font-size:12.5px;margin:0}
+  .rule .adr{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ash2);margin-top:8px}
+  .feas{font-family:"IBM Plex Mono",monospace;font-size:9.5px;padding:2px 7px;border-radius:5px;white-space:nowrap}
+  .feas.now{color:var(--teal);border:1px solid rgba(63,208,196,.35)}
+  .feas.later{color:var(--warn);border:1px solid rgba(247,164,59,.35)}
+
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .stat{background:var(--iron);border:1px solid var(--edge);border-radius:10px;padding:10px 14px;min-width:150px}
+  .stat b{display:block;font-family:"Archivo Expanded",sans-serif;font-size:17px;color:var(--gold)}
+  .stat span{color:var(--ash2);font-size:11px;font-family:"IBM Plex Mono",monospace}
+
+  .panel{background:var(--iron);border:1px solid var(--edge);border-radius:12px;padding:16px 18px}
+  .panel h4{font-size:13px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+
+  footer{margin-top:44px;padding-top:18px;border-top:1px solid var(--edge);color:var(--ash2);font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+  @media(max-width:900px){.tiers,.cards,.inv{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="bar"><div class="mark"></div><h1 class="stamp">Isle Multiply</h1>
+      <span class="eyebrow" style="border:1px solid var(--edge);padding:5px 11px;border-radius:20px">Architecture · v2 concept — dashboard &amp; scaling</span></div>
+    <p class="lede">Companion to <span class="mono">ARCHITECTURE_DIAGRAM.html</span>. That doc covers the v1 gameplay engine, which is unchanged here: client-authoritative, zero network in the learning loop. This doc covers what's <b style="color:var(--bone)">new</b> — a remote progress store and a parent/tutor dashboard ("Harbor Master's Ledger") — and how the whole system grows across three concrete scale tiers: 1,000 users, 100,000 users, and 1,000,000 users.</p>
+    <div class="thesis"><b>Nothing here is built.</b> &nbsp;Parent dashboards and any backend are v1 non-goals (CLAUDE.md). This is the design a v2 would need, sized so the interview conversation about scale has real numbers behind it.</div>
+    <div class="badges">
+      <span class="badge w">concept — not implemented</span>
+      <span class="badge q">gameplay engine untouched — see ARCHITECTURE.md §1–9</span>
+      <span class="badge g">learnerId is the only partition key, at every tier</span>
+      <span class="badge e">1K → 100K → 1M, same shape, cheaper infra scaled up</span>
+    </div>
+  </header>
+
+  <!-- 01: SYSTEM MAP -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">01</span><h2>What's new — the dashboard's place in the system</h2><span class="ln"></span></div>
+    <p class="note">This extends §10 of ARCHITECTURE.md unchanged up through the learner state store. Two boxes are new: a <b style="color:var(--bone)">rollup</b> that pre-computes cross-learner aggregates (so the benchmark chart never scans live), and the <b style="color:var(--bone)">dashboard UI</b> itself, auth-gated separately from the game (which still has no accounts).</p>
+    <div class="diagram">
+      <svg viewBox="0 0 1320 320" xmlns="http://www.w3.org/2000/svg" role="img"
+        aria-label="Dashboard architecture: Clients batch telemetry to a stateless Ingest tier, which produces to a partitioned queue keyed by learnerId, consumed by workers replaying recordResult into a per-learner KV store, which feeds a Read API; the raw stream also lands in a Warehouse feeding Analytics, and separately feeds a Rollup service computing cohort and grade-benchmark aggregates; the Read API serves both the per-learner KV store and the Rollup into a new, auth-gated Harbor Master's Ledger dashboard UI.">
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#F2784B"/></marker>
+          <marker id="arr3q" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#3FD8C4"/></marker>
+        </defs>
+
+        <!-- Row 1 -->
+        <rect class="box box-input" x="20" y="40" width="150" height="90" rx="9"/>
+        <text class="t" x="34" y="70">Clients</text>
+        <text class="b" x="34" y="91">engine runs locally<tspan x="34" dy="14">≤10 events / 60s flush</tspan></text>
+
+        <rect class="box box-code" x="194" y="40" width="150" height="90" rx="9"/>
+        <text class="kindtag" x="336" y="57" text-anchor="end" fill="#8C9EFF">CODE</text>
+        <text class="t" x="208" y="70">Ingest</text>
+        <text class="b" x="208" y="91">stateless, autoscaled<tspan x="208" dy="14">validate + produce</tspan></text>
+
+        <rect class="box box-data" x="368" y="40" width="150" height="90" rx="9"/>
+        <text class="t" x="382" y="70">Queue / log</text>
+        <text class="b" x="382" y="91">partition key = learnerId<tspan x="382" dy="14">per-key ordering, free</tspan></text>
+
+        <rect class="box box-code" x="542" y="40" width="150" height="90" rx="9"/>
+        <text class="kindtag" x="684" y="57" text-anchor="end" fill="#8C9EFF">CODE</text>
+        <text class="t" x="556" y="70">Consumers</text>
+        <text class="b" x="556" y="91">replay recordResult()<tspan x="556" dy="14">same fn this repo ships</tspan></text>
+
+        <rect class="box box-data" x="716" y="40" width="150" height="90" rx="9"/>
+        <text class="t" x="730" y="70">Learner state</text>
+        <text class="b" x="730" y="91">DynamoDB / Redis / PG<tspan x="730" dy="14">PK = learnerId</tspan></text>
+
+        <rect class="box box-out" x="890" y="40" width="150" height="90" rx="9"/>
+        <text class="t" x="904" y="70">Read API</text>
+        <text class="b" x="904" y="91">point-read: 1 learner<tspan x="904" dy="14">cheap at every tier</tspan></text>
+
+        <rect class="box box-gate" x="1064" y="40" width="150" height="90" rx="9"/>
+        <text class="kindtag" x="1206" y="57" text-anchor="end" fill="#F7A43B">NEW</text>
+        <text class="t" x="1078" y="70">Harbor Master's</text>
+        <text class="b" x="1078" y="91">Ledger dashboard<tspan x="1078" dy="14">parent / tutor UI</tspan></text>
+
+        <line class="arrow" x1="170" y1="85" x2="192" y2="85" marker-end="url(#arr3)"/>
+        <line class="arrow" x1="344" y1="85" x2="366" y2="85" marker-end="url(#arr3)"/>
+        <line class="arrow" x1="518" y1="85" x2="540" y2="85" marker-end="url(#arr3)"/>
+        <line class="arrow" x1="692" y1="85" x2="714" y2="85" marker-end="url(#arr3)"/>
+        <line class="arrow" x1="866" y1="85" x2="888" y2="85" marker-end="url(#arr3)"/>
+        <line class="arrow" x1="1040" y1="85" x2="1062" y2="85" marker-end="url(#arr3)"/>
+
+        <!-- auth callout around dashboard -->
+        <rect class="callout" x="1054" y="30" width="170" height="110" rx="10"/>
+        <text class="callout-t" x="1139" y="160" text-anchor="middle">auth-gated by guardianId — separate from the game, which still has no accounts</text>
+
+        <!-- Row 2 -->
+        <line class="arrow" x1="617" y1="130" x2="617" y2="188" marker-end="url(#arr3)"/>
+        <rect class="box box-data" x="542" y="190" width="150" height="80" rx="9"/>
+        <text class="t" x="556" y="220">Warehouse</text>
+        <text class="b" x="556" y="241">S3 + Snowflake/BigQuery<tspan x="556" dy="14">the raw stream, unfolded</tspan></text>
+
+        <line class="arrow" x1="692" y1="230" x2="714" y2="230" marker-end="url(#arr3)"/>
+        <rect class="box box-out" x="716" y="190" width="150" height="80" rx="9"/>
+        <text class="t" x="730" y="220">Analytics</text>
+        <text class="b" x="730" y="241">item difficulty, ladder<tspan x="730" dy="14">calibration, abandon points</tspan></text>
+
+        <!-- rollup: fed from KV store, feeds Read API -->
+        <path class="arrow-q" d="M791,130 L791,150 L905,150 L905,188" fill="none" marker-end="url(#arr3q)"/>
+        <rect class="box box-gate" x="890" y="190" width="150" height="80" rx="9"/>
+        <text class="kindtag" x="1032" y="207" text-anchor="end" fill="#F7A43B">NEW</text>
+        <text class="t" x="904" y="220">Rollup</text>
+        <text class="b" x="904" y="241">cohort + grade-benchmark<tspan x="904" dy="14">stats, updated continuously</tspan></text>
+        <line class="arrow-q" x1="965" y1="190" x2="965" y2="132" marker-end="url(#arr3q)"/>
+        <text class="albl-q" x="972" y="165">feeds</text>
+        <text class="albl" x="800" y="146">per-learner state, folded</text>
+      </svg>
+    </div>
+    <div class="legend">
+      <span><span class="sw" style="background:#0d2a27;border:1.5px solid #3FD8C4"></span> Pure engine fn (unchanged)</span>
+      <span><span class="sw" style="background:#191c30;border:1.5px solid #8C9EFF"></span> Orchestration / infra code</span>
+      <span><span class="sw" style="background:#1c1408;border:1.5px solid #FFC24B"></span> Data store / log</span>
+      <span><span class="sw" style="background:#2a1c08;border:1.5px solid #F7A43B"></span> New for v2 (dashboard, rollup)</span>
+      <span><span class="sw" style="background:transparent;border-top:2px dashed #F7A43B;border-radius:0;height:0;width:20px"></span> auth / trust boundary</span>
+    </div>
+  </section>
+
+  <!-- 02: SCALE TIERS -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">02</span><h2>Growing into it — three scale tiers</h2><span class="ln"></span></div>
+    <p class="note">Assumption, stated so the numbers are checkable: at peak (a school's math block), ~20% of registered learners are concurrently active, each completing ~5 problems/min. That gives a fixed 100× step between tiers, and the 1M tier lands exactly on the ~16,700 events/sec figure ARCHITECTURE.md §10 already derived from "1M interactions/min" — the two framings agree.</p>
+    <div class="tiers">
+      <div class="tier t1">
+        <div class="cnt">1,000 users</div>
+        <div class="rate">~17 events/sec peak (200 concurrent × 5/min)</div>
+        <ul>
+          <li><b>Compute:</b> one Railway service — the same static host as today, plus a small API</li>
+          <li><b>Write path:</b> ingest endpoint writes straight to Postgres (upsert per learnerId) — <b>no queue</b></li>
+          <li><b>Store:</b> a single managed Postgres instance</li>
+          <li><b>Dashboard reads:</b> same Postgres, no replica, no cache, live benchmark query is fine</li>
+        </ul>
+        <div class="why">This tier is "add a table and an endpoint," not "build a pipeline."</div>
+      </div>
+      <div class="tier t2">
+        <div class="cnt">100,000 users</div>
+        <div class="rate">~1,700 events/sec peak (20,000 concurrent × 5/min)</div>
+        <ul>
+          <li><b>Compute:</b> ingest becomes its own stateless service, 2–4 autoscaled instances behind a load balancer</li>
+          <li><b>Write path:</b> a managed queue (SQS/Cloud Tasks, FIFO grouped by learnerId) absorbs bursts; 1–3 workers drain it with batched upserts</li>
+          <li><b>Store:</b> managed Postgres + a <b>read replica</b> so dashboard reads never contend with writes</li>
+          <li><b>Dashboard reads:</b> cohort/benchmark can still be a live aggregate query — Postgres handles this row count fine</li>
+        </ul>
+        <div class="why">Kafka isn't justified yet — a FIFO queue already gives per-learner ordering for free.</div>
+      </div>
+      <div class="tier t3">
+        <div class="cnt">1,000,000 users</div>
+        <div class="rate">~16,700 events/sec peak (200,000 concurrent × 5/min)</div>
+        <ul>
+          <li><b>Compute:</b> stateless autoscaled ingest tier; 8–16 consumer workers replaying the same <span class="mono">recordResult()</span> unchanged</li>
+          <li><b>Write path:</b> Kafka/Kinesis, <b>partitioned by learnerId</b> — the ordering a queue gave free at tier 2 now needs a real log</li>
+          <li><b>Store:</b> DynamoDB/Redis, PK = learnerId, ~2 KB per learner, single-key ops throughout</li>
+          <li><b>Dashboard reads:</b> point-reads stay cheap off the KV store; benchmark/cohort numbers move to the <b>Rollup</b> — a live scan over 1M+ rows is the wrong shape for a point-read store</li>
+        </ul>
+        <div class="why">This is §10 of ARCHITECTURE.md, unchanged, plus the Rollup this doc adds.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03: PRESSURE TESTING -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">03</span><h2>Validating the design — what to pressure-test</h2><span class="ln"></span></div>
+    <p class="note">Telemetry is designed, not built (ADR-0006), so most of this is post-submission work. Two items are marked <span class="feas now">NOW</span> — buildable today with zero new infra — because they're worth actually doing before an interview claims a number. The rest are marked <span class="feas later">AT SCALE</span> — the plan for when the pipeline exists.</p>
+    <div class="inv">
+      <div class="rule"><div class="k">Client stress <span class="feas now">NOW</span></div><h4>Rapid-fire answers + storage pressure</h4><p>Script hundreds of answers/sec through <span class="mono">recordResult</span> and the localStorage save path to confirm the "write wrapped, degrade to unpersisted" behavior (§8) actually holds when the quota is exhausted, and that a long offline session doesn't leak memory in the telemetry buffer once it exists.</p></div>
+      <div class="rule"><div class="k">Synthetic load generator <span class="feas now">NOW</span></div><h4>Reuse the real engine to make fake traffic real</h4><p>Drive many parallel instances of the same <span class="mono">recordResult</span> / <span class="mono">nextSkill</span> this repo ships, sampling a realistic correct/incorrect distribution, to produce an event stream worth replaying against the pipeline — representative load, not made-up shapes.</p></div>
+      <div class="rule"><div class="k">Ingest burst test <span class="feas later">AT SCALE</span></div><h4>k6 / Locust / Artillery against the ingest tier</h4><p>The ingest endpoint receives batched <em>requests</em>, not raw events — at the 60-second/10-event client flush policy (ARCHITECTURE.md §10.2), that's <b>~330 req/s</b> at tier 2 and <b>~3,300 req/s</b> at tier 3, not the raw 1,700 / 16,700 events/sec those tiers generate. Sustain those request rates plus 3–5× bursts for a "start of school day" spike, and verify autoscaling triggers and p99 latency before the queue backs up.</p></div>
+      <div class="rule"><div class="k">Hot-key test <span class="feas later">AT SCALE</span></div><h4>Prove learnerId has no hot partition</h4><p>Run one synthetic stream skewed toward a single fast-tapping learner, and a second (deliberately wrong) stream grouped by <span class="mono">schoolId</span> instead — the first should show even partition load, the second should show the hot-key problem this design avoids.</p></div>
+      <div class="rule"><div class="k">Idempotent replay <span class="feas later">AT SCALE</span></div><h4>Kill a consumer mid-batch, restart, diff the result</h4><p>Because <span class="mono">recordResult</span> is a pure reducer over an ordered log, replaying from the last committed offset should be bit-for-bit identical to an uninterrupted run. This is the single test that lets "server replay becomes authoritative" (§10.3) be trusted at all.</p></div>
+      <div class="rule"><div class="k">Client/server differential <span class="feas later">AT SCALE</span></div><h4>Replay real sessions server-side</h4><p>For sampled real client sessions, replay the identical event sequence through the server-side engine and assert the resulting <span class="mono">Progress</span> matches what the client showed — catches drift between a shipped client's engine version and the server's.</p></div>
+      <div class="rule"><div class="k">Dashboard read-path test <span class="feas later">AT SCALE</span></div><h4>Point-reads and rollups scale differently</h4><p>Load-test the Read API's point-read path (low absolute QPS — parents checking one child) separately from the Rollup's cohort/benchmark path, since the second is the one likely to be under-tested if treated as an afterthought.</p></div>
+      <div class="rule"><div class="k">Soak test <span class="feas later">AT SCALE</span></div><h4>Hours, not minutes</h4><p>Sustain the tier-3 rate for hours to catch consumer lag drift, GC pauses, and store throttling trends a five-minute burst test won't reveal.</p></div>
+    </div>
+  </section>
+
+  <!-- 04: WHAT DOESN'T CHANGE -->
+  <section class="sec">
+    <div class="seclbl"><span class="n">04</span><h2>What doesn't change</h2><span class="ln"></span></div>
+    <div class="cards">
+      <div class="card llm"><div class="top"><h3>The gameplay engine</h3><span class="kind llm">UNCHANGED</span></div>
+        <p class="role">Every invariant in ARCHITECTURE.md §5 — one authoritative <span class="mono">Progress</span> object, first-try-only assessment, the logical clock, drop-back priority — holds exactly as built. This doc only adds what happens to the events <em>after</em> the client emits them.</p></div>
+      <div class="card llm"><div class="top"><h3>Zero network in the learning loop</h3><span class="kind llm">UNCHANGED</span></div>
+        <p class="role">A kid's answer is judged locally in microseconds regardless of which tier the backend is running at. Network failure degrades the dashboard's freshness, never the lesson.</p></div>
+      <div class="card gate"><div class="top"><h3>Parent dashboards remain a v1 non-goal</h3><span class="kind gate">STATUS</span></div>
+        <p class="role">Per CLAUDE.md, this whole document is a roadmap artifact for the "how would this scale" conversation, not scoped work for the Wednesday or Sunday deadline.</p></div>
+      <div class="card gate"><div class="top"><h3>Client authority, until it isn't</h3><span class="kind gate">STATUS</span></div>
+        <p class="role">Per §10.3 of ARCHITECTURE.md, the moment outcomes are reported to a school, server-side replay becomes authoritative and the client is treated as a prediction — a config change in this design, not a rewrite, because the engine has no React dependency.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Isle Multiply · dashboard &amp; scaling architecture · v2 concept, derived from ARCHITECTURE.md §10, DASHBOARD_UX_MOCK.html, CLAUDE.md non-goals</span>
+    <span class="mono">learnerId is the only partition key, at every tier</span>
+  </footer>
+</div>
+</body>
+</html>

@@ -22,9 +22,10 @@ app emits an event today.
 ## Consequences
 
 - §10 must stay rigorous, because it is now the *entire* artifact: the event shape, the
-  ~120-byte figure, the batching arithmetic (16,700 events/sec → ~1,700 req/s → ~2 MB/s),
-  and the reason `learnerId` is the partition key (mastery is a sequential state machine, so
-  per-learner ordering is required and cross-learner parallelism is free).
+  ~120-byte figure, the batching arithmetic (≤10 events or 60s, whichever first →
+  16,700 events/sec → ~3,300 req/s → ~2 MB/s), and the reason `learnerId` is the partition
+  key (mastery is a sequential state machine, so per-learner ordering is required and
+  cross-learner parallelism is free).
 - The strongest evidence for the claim is not a stub but a property the repo already has:
   `engine/` has no React dependency, so a consumer can import `recordResult` unchanged. That
   is worth demonstrating in the interview by opening the file.

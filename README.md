@@ -3,6 +3,57 @@
 A K-5 math game for Nerdy (Gauntlet Week 4): grades 4-5 multiplicative reasoning
 as an island trade-route adventure. React + TypeScript + Vite; no backend (v1).
 
+## What we've built
+
+**Target user:** Kids roughly grades 4-5 (ages ~9-11), playing solo, iPad-first,
+no adult help assumed, no login (name picker only). No accounts/multiplayer/
+parent dashboard in v1.
+
+**Basic building blocks**
+- **Two screens total:** the **World Map / Chart** (a boat's chart — doubles as
+  the progress display, not a separate menu) and the **Island play screen**
+  (one screen per skill, each with its own minigame).
+- **Delivery run** is the session unit: one leg of the route, 3-4 stops, ends
+  at the next harbor. Each run opens with 2-3 spiral-review problems
+  ("checking cargo from earlier islands") before new material.
+- **Mastery engine** (~100 lines of TS, the actual product core): per-skill
+  state over a prerequisite graph. A skill is **mastered** at 4-of-last-5
+  correct at its tier, confirmed later by one spaced re-check. Struggling on a
+  skill quietly **drops the kid back** to the prerequisite tier — no shame
+  framing. Mastered skills stay in rotation (**spiral review**) and can be
+  **demoted** if missed twice.
+- **No quiz screens** — problems appear inside the delivery-run play, at the
+  moment of motivation, not as isolated tests.
+- **Feedback teaches, doesn't punish:** a wrong answer shows the shipment
+  short/spilled (the gap *is* the feedback); nothing is taken away; the
+  customer waits patiently.
+- **Tool rack:** each mastered skill grants a tool (a re-usable ability shown
+  on the boat) — tools are never taken away, but a demoted skill's tool shows
+  a "worn" state until re-sharpened.
+
+**Skills taught (one per island — the minigame *is* the skill)**
+
+| Island | Skill | What the kid does |
+|---|---|---|
+| Harbor of Groups | Equal groups + arrays | Drag cargo into equal crates, arrange into rows — sees 3×4 as an array before it's a number sentence |
+| Rhythm Reef | Skip counting ×2/×5/×10 | Hops dock posts to a drumbeat landing on multiples |
+| Splitwood Mills | Breaking hard facts into anchors (the Split, + Mirror/Squares) | A big order (7×8) gets sawed into two easy sub-orders (7×5 + 7×3), solved and joined |
+| Fairshare Cove | Division as missing factor | Deals a shipment equally among customers; solves "6 × ? = 24" via the dealt rows |
+| *(5th island)* | Area model | Stretch goal — fogged/not yet built |
+
+**How progression works:** Mastering an island's skill **wakes it** (lights,
+music, harbor traffic return) and hands over that island's tool, permanently
+usable afterward. A letter then arrives from the next island, whose fog thins
+to a silhouette — pulling the kid onward. The Chart shows all islands' state
+at a glance: lit/awake = mastered, fogged = not yet reached. First run is a
+cold open (no title/tutorial); returning kids see their lit islands and boat
+parked at the next stop.
+
+**Current build status:** all four v1 islands + Chart screen + mastery engine
++ harbor-arrival (session-end) summary are implemented and testable now. Not
+yet built: juice pass (squash-and-stretch, sound), the animated multi-step
+island-waking sequence (spec'd, not coded), and Step 8 kid-lens validation.
+
 ## Develop
 
 ```

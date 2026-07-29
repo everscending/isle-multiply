@@ -484,7 +484,7 @@ a server, which means the play experience is O(1) in user count.
 
 ```mermaid
 flowchart LR
-  C["Clients<br/>engine runs locally"] -->|"batched POST<br/>~10 events / 5s"| ING["Ingest (stateless)<br/>autoscaled Node/TS behind ALB"]
+  C["Clients<br/>engine runs locally"] -->|"batched POST<br/>≤10 events / 60s"| ING["Ingest (stateless)<br/>autoscaled Node/TS behind ALB"]
   C -.->|"static assets"| CDN["CDN"]
   ING --> Q["Kafka / Kinesis<br/>partition key = learnerId"]
   Q --> W["Consumers<br/>replay engine, fold state"]
@@ -496,19 +496,31 @@ flowchart LR
 
 ### 10.2 The reasoning, layer by layer
 
-**Client.** Events are appended to a local buffer and flushed in batches
-(~10 events / 5s, plus a `visibilitychange` flush). Batching turns 16,700
-events/sec into **~1,700 requests/sec** — an order of magnitude of load removed
-before it ever leaves the device. Each event is ~120 bytes
+**Client.** Events are appended to a local buffer and flushed on whichever
+comes first — **10 events accumulated, or 60 seconds elapsed** — plus an
+immediate `visibilitychange` flush so backgrounding or closing the tab never
+strands more than a few seconds of activity. At real K-5 pace (~5 problems/min
+per actively-playing kid), the 60-second timer is what fires almost every
+flush; the 10-event cap is a burst safety valve for unusually fast play, not
+the normal trigger. That means a typical batch carries **~5 events, not 10** —
+worth stating plainly because an earlier draft of this section assumed a 5-
+second window would fill to the 10-event cap, which real pacing doesn't
+support (a 5-second window at this pace fills well under one event on average).
+At 1M interactions/min (16,700 events/sec, ~200K concurrent learners), that
+works out to **~3,300 requests/sec** — a ~5× reduction in request count versus
+raw event volume, not the order of magnitude a fuller batch would give, but
+still the right lever: the 60-second window is chosen to match how a kid
+actually plays, not to hit a target ratio. Each event is ~120 bytes
 (`learnerId, skill, tier, correct, latencyMs, clock, ts`), so the whole firehose
-is **~2 MB/s ≈ 7 GB/hour**. That is a small number, and saying so is the point:
-the workload is high-count, low-volume.
+is **~2 MB/s ≈ 7 GB/hour** regardless of batching window — batching trades
+request *count* for request *size*, not total bytes. That bandwidth figure is
+the one worth remembering: the workload is high-count, low-volume.
 
 **Ingest.** Stateless, does nothing but validate and produce to the log.
 Trivially horizontally scalable, no sticky sessions, no shared state. At
-1,700 req/s a handful of containers behind a load balancer covers it with room
-to spare. It's Node/TypeScript so it shares the event type definitions with the
-client — the wire contract is a compiled artifact, not a wiki page.
+~3,300 req/s a handful of containers behind a load balancer covers it with
+room to spare. It's Node/TypeScript so it shares the event type definitions
+with the client — the wire contract is a compiled artifact, not a wiki page.
 
 **The log.** Kafka/Kinesis, **partitioned by `learnerId`**. This is the one
 non-obvious constraint: mastery is a *sequential state machine*, so events for

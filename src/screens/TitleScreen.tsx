@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Save } from '../engine/storage';
+import { TITLE_TAGLINE } from '../content/narrator';
 
 interface Props {
   save: Save | null;
@@ -20,7 +21,7 @@ export function TitleScreen({ save, onStart, onContinue, onReset }: Props) {
       <h1 className="title-logo tilt-l">
         Isle <span>Multiply</span>
       </h1>
-      <p className="title-tag">The islands went quiet. Sail the orders. Wake them up.</p>
+      <p className="title-tag">{TITLE_TAGLINE}</p>
 
       {save ? (
         <div className="title-actions">

@@ -267,7 +267,7 @@ punishing exploration would suppress it.
 
 ---
 
-## 7. Narrative cadence *(specified — four beats)*
+## 7. Narrative cadence *(specified — five beats)*
 
 All copy comes from `content/narrator.ts` ([ADR-0004](docs/adr/0004-narrator-module-owns-player-facing-copy.md));
 screens contain no literal player-facing strings. Canon is [STORY.md](STORY.md).
@@ -278,6 +278,7 @@ screens contain no literal player-facing strings. Canon is [STORY.md](STORY.md).
 | **Tallyman memo** | On island entry | `tallymanMemo(island)` |
 | **Bottle chapter** | At Harbor Arrival, keyed to **lifetime deliveries** | `bottleChapter(n)` |
 | **Crew member joins** | On island-waking (§4, step 3) | `characters.ts` |
+| **Chart intro** | First visit to the Chart, before any delivery | `CHART_INTRO_DECREE` / `CHART_INTRO_ASIDE` |
 
 **Voice rules (binding):**
 

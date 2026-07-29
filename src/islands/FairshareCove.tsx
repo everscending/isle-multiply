@@ -7,18 +7,26 @@
 // missing factor the whole staging just walked the kid through counting.
 //
 // Every rule lives in fairshare.ts (pure); this file renders the view model.
-// `activeTool` is accepted and ignored — the Back-Spyglass's behaviour lands
-// with the tool-rack ticket (ADR-0008).
+// The Back-Spyglass tool (UX_SPEC §6.2) reuses this same staging rather than
+// reimplementing it: holding the tool deals every round but the last one at
+// once — the same "reveal the run-up, leave the goal hidden" shape as
+// Rhythm Reef's Skip-Drum — so the missing factor stays the one thing the
+// child still has to find by dealing that final round themselves.
 
 import { useEffect, useRef, useState } from 'react';
 import type { MechanicProps } from '../screens/IslandScreen';
-import { coveView, dealRound, initialDeal, stagingDone, type DealState } from './fairshare';
+import { toolApplies } from '../engine/tools';
+import { coveView, dealRound, initialDeal, stagingDone, totalRounds, type DealState } from './fairshare';
 
 const HANDOFF_MS = 650; // let the last row's pop-in land before the chips arrive
 
-export function FairshareCove({ problem, phase, onStagingDone }: MechanicProps) {
+export function FairshareCove({ problem, phase, activeTool, onStagingDone }: MechanicProps) {
   const [state, setState] = useState<DealState>(initialDeal);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const toolActive = activeTool !== null && toolApplies(activeTool, problem.skill);
+  // A held tool that can't help here is inert — a small shake, nothing else (UX_SPEC §6.5).
+  const toolInert = activeTool !== null && !toolActive;
 
   useEffect(() => {
     setState(initialDeal);
@@ -35,10 +43,27 @@ export function FairshareCove({ problem, phase, onStagingDone }: MechanicProps) 
     if (stagingDone(problem, next)) timers.current.push(setTimeout(onStagingDone, HANDOFF_MS));
   };
 
-  const view = coveView(problem, state, phase);
+  // Back-Spyglass never produces the final answer (ADR-0007): it deals every
+  // round but the last one, so the missing factor is still the one round the
+  // child has to deal — and tap for — themselves.
+  const roundsBeforeLast = Math.max(0, totalRounds(problem) - 1);
+
+  useEffect(() => {
+    if (phase === 'staging' && toolActive && state.dealt < roundsBeforeLast) {
+      setState({ dealt: roundsBeforeLast });
+    }
+  }, [phase, toolActive, state, roundsBeforeLast]);
+
+  // The rendered view jumps to "one round left" instantly while the tool
+  // holds the order — it does not wait for the effect above to land the
+  // state update, so there is never a frame where the heap looks un-dealt
+  // with the tool held.
+  const displayState: DealState =
+    toolActive && state.dealt < roundsBeforeLast ? { dealt: roundsBeforeLast } : state;
+  const view = coveView(problem, displayState, phase);
 
   return (
-    <div className="cove-play">
+    <div className={`cove-play ${toolInert ? 'shake' : ''}`}>
       {view.dealActive && (
         <div className="harbor-hint">Tap to deal a round — one to every customer!</div>
       )}

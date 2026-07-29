@@ -6,11 +6,14 @@
 // 90° and is visibly the same amount — commutativity as a picture.
 //
 // Every rule lives in splitwood.ts (pure); this file renders the view model
-// and runs the animation clock. `activeTool` is accepted and ignored — the
-// Splitter's behaviour lands with the tool-rack ticket (ADR-0008).
+// and runs the animation clock. The Splitter and Mirror tools (UX_SPEC §6.2)
+// reuse this same staging rather than reimplementing it: holding the tool
+// jumps straight to the cut/flipped view the child would otherwise produce by
+// hand, and the existing rejoin/handoff timers carry it to onStagingDone.
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MechanicProps } from '../screens/IslandScreen';
+import { toolApplies } from '../engine/tools';
 import {
   cut,
   defaultAnchor,
@@ -31,12 +34,16 @@ export function SplitwoodMills(props: MechanicProps) {
 
 /* ---------- the Split: saw, price, rejoin ---------- */
 
-function SplitStage({ problem, phase, onStagingDone }: MechanicProps) {
+function SplitStage({ problem, phase, activeTool, onStagingDone }: MechanicProps) {
   const [state, setState] = useState<CutState>({ kind: 'uncut' });
   const [sawGap, setSawGap] = useState(() => defaultAnchor(problem.b));
   const [dragging, setDragging] = useState(false);
   const stackRef = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const toolActive = activeTool !== null && toolApplies(activeTool, problem.skill);
+  // A held tool that can't help here is inert — a small shake, nothing else (UX_SPEC §6.5).
+  const toolInert = activeTool !== null && !toolActive;
 
   useEffect(() => {
     setState({ kind: 'uncut' });
@@ -46,16 +53,19 @@ function SplitStage({ problem, phase, onStagingDone }: MechanicProps) {
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const saw = (at: number) => {
-    if (phase !== 'staging') return;
-    setState((s) => {
-      const next = cut(s, problem.b, at);
-      if (next !== s) {
-        timers.current.push(setTimeout(() => setState((s2) => rejoin(s2)), PRICE_PAUSE_MS));
-      }
-      return next;
-    });
-  };
+  const saw = useCallback(
+    (at: number) => {
+      if (phase !== 'staging') return;
+      setState((s) => {
+        const next = cut(s, problem.b, at);
+        if (next !== s) {
+          timers.current.push(setTimeout(() => setState((s2) => rejoin(s2)), PRICE_PAUSE_MS));
+        }
+        return next;
+      });
+    },
+    [phase, problem.b],
+  );
 
   // The handoff is gated on stagingDone — the piles having rejoined — never
   // on the cut itself.
@@ -65,6 +75,15 @@ function SplitStage({ problem, phase, onStagingDone }: MechanicProps) {
     }
   }, [state, phase, onStagingDone]);
 
+  // The Splitter: cut at the default anchor immediately, no dragging needed.
+  // Reuses `saw` (and therefore the same rejoin/handoff path) rather than a
+  // second staging path.
+  useEffect(() => {
+    if (phase === 'staging' && toolActive && state.kind === 'uncut') {
+      saw(sawGap);
+    }
+  }, [phase, toolActive, state, sawGap, saw]);
+
   const gapFromX = (clientX: number): number => {
     const el = stackRef.current;
     if (!el) return sawGap;
@@ -73,11 +92,19 @@ function SplitStage({ problem, phase, onStagingDone }: MechanicProps) {
     return Math.min(problem.b - 1, Math.max(1, g));
   };
 
-  const view = splitView(problem, state, phase);
+  // The rendered view jumps to the cut instantly while the tool holds the
+  // order — it does not wait for the effect above to land the state update,
+  // so there is never a frame where the stack looks uncut with the tool
+  // held. Goes through the same `cut` constructor as a manual saw, rather
+  // than hand-building a CutState, so the legality/clamping rule has one
+  // definition.
+  const displayState: CutState =
+    phase === 'staging' && toolActive && state.kind === 'uncut' ? cut(state, problem.b, sawGap) : state;
+  const view = splitView(problem, displayState, phase);
   const pct = (g: number) => `${(g / problem.b) * 100}%`;
 
   return (
-    <div className="mill-play">
+    <div className={`mill-play ${toolInert ? 'shake' : ''}`}>
       {view.sawActive && (
         <div className="harbor-hint">Drag the saw and cut — the flags mark the easy spots!</div>
       )}
@@ -158,25 +185,42 @@ function SplitStage({ problem, phase, onStagingDone }: MechanicProps) {
 
 /* ---------- the Mirror: same stack, quarter turn ---------- */
 
-function MirrorStage({ problem, phase, onStagingDone }: MechanicProps) {
+function MirrorStage({ problem, phase, activeTool, onStagingDone }: MechanicProps) {
   const [rotated, setRotated] = useState(false);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const toolActive = activeTool !== null && toolApplies(activeTool, problem.skill);
+  // A held tool that can't help here is inert — a small shake, nothing else (UX_SPEC §6.5).
+  const toolInert = activeTool !== null && !toolActive;
 
   useEffect(() => setRotated(false), [problem]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  const view = mirrorView(problem, rotated, phase);
+  // The real (untainted) view, from the actual `rotated` state — this is
+  // what gates whether a turn is legal to perform right now. `flip` is
+  // guarded on this, not on the tool-adjusted display view below, so the
+  // "can this actually turn" rule has one definition (mirrorView's).
+  const actualView = mirrorView(problem, rotated, phase);
 
-  const flip = () => {
-    if (!view.flipActive) return;
+  const flip = useCallback(() => {
+    if (!actualView.flipActive) return;
     // The turn is a CSS transform on the SAME grid of planks — the DOM below
     // is untouched, so the visible quantity cannot change.
     setRotated(true);
     timers.current.push(setTimeout(onStagingDone, TURN_MS));
-  };
+  }, [actualView.flipActive, onStagingDone]);
+
+  // Mirror: turn the stack immediately, no tap needed.
+  useEffect(() => {
+    if (toolActive && actualView.flipActive) flip();
+  }, [toolActive, actualView.flipActive, flip]);
+
+  // The rendered view turns instantly while the tool holds the order — same
+  // "no half-turned frame" guarantee as the Splitter above.
+  const view = mirrorView(problem, toolActive || rotated, phase);
 
   return (
-    <div className="mill-play">
+    <div className={`mill-play ${toolInert ? 'shake' : ''}`}>
       {view.flipActive && (
         <div className="harbor-hint">Tap the mirror — turn the stack on its side!</div>
       )}

@@ -28,7 +28,7 @@ accept an off-palette result — palette drift is the thing you can't fix later.
 **parrot-idle** (replaces existing placeholder)
 > [style block] + A plump cheeky parrot mascot with a bright turquoise body,
 > lime green belly, coral red folded wing, golden yellow beak, and a tiny
-> three-feather crest in coral and gold, perched upright and smiling, facing
+> three-feather crest in coral and gold, floating in the air, upright and smiling, facing
 > slightly right, full body, centered
 
 **parrot-cheer**
@@ -49,12 +49,11 @@ accept an off-palette result — palette drift is the thing you can't fix later.
 ## 2. The Chart — map background (the screen players see most)
 
 **chart-map-bg** (1280×800 or 16:10)
-> [style block] + A wide top-down treasure map of a bright tropical sea made of
-> layered cut paper, five small distinct islands arranged in an arc across
-> vivid turquoise water with paper wave shapes, dashed sailing routes between
-> islands, two far islands wrapped in pale grey paper fog, warm parchment
-> border around the edges like an old sea chart, no labels, no text, 16:10
-> wide composition
+> Vibrant flat paper-cutout illustration for a children's game, layered
+> construction-paper collage style, hard offset paper, saturated tropical palette of bright turquoise, 
+> clean shapes, cheerful and eye-catching, no gradients, no photorealism, no text, plain solid background
+> A wide open bright tropical sea made of layered cut paper, vivid turquoise water with subtle crescent
+> paper wave shapes, no labels, no text, 16:10 wide composition
 
 ## 3. Island backdrops (16:10, one per island)
 

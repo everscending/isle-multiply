@@ -135,12 +135,12 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
       <main className="island-play">{mechanic}</main>
 
       <footer className="island-footer">
-        <div className="parrot-corner">
+        <div className={`parrot-corner ${phase === 'staging' ? 'bob' : ''}`}>
           <img
             src="/img/parrot-idle@2x.png"
             alt=""
             width={150}
-            className={phase === 'celebrating' ? 'wiggle' : phase === 'staging' ? 'bob' : ''}
+            className={phase === 'celebrating' ? 'wiggle' : ''}
           />
           <div className="parrot-bubble paper-card">{parrotLine(phase, problem)}</div>
         </div>

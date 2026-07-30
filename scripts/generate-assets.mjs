@@ -5,6 +5,15 @@
 // Usage:
 //   node scripts/generate-assets.mjs                       # every prompt in the pack
 //   node scripts/generate-assets.mjs island-harbor-bg ...   # only the named assets
+//   node scripts/generate-assets.mjs --ref=some.png a b     # pin a's/b's look to some.png
+//
+// The shared style block in ASSET_PROMPTS.md keeps prompts textually
+// consistent, but Ideogram still generates each call independently, so
+// palette/linework can drift between assets (see e.g. island-thumb-harbor
+// vs. island-thumb-reef). To lock a run together: pass --ref=<path> to pin
+// every asset in the run to an existing image's style, or generate 2+ assets
+// in one invocation with no --ref and the first result is automatically
+// used as the style anchor for the rest of that run.
 import sharp from "sharp";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -50,13 +59,32 @@ const [promptsMd, inventoryMd] = await Promise.all([
 const { prompts } = parseAssetPrompts(promptsMd);
 const dimensions = parseInventoryDimensions(inventoryMd);
 
+const cliArgs = process.argv.slice(2);
+const refFlagIndex = cliArgs.findIndex((arg) => arg === "--ref" || arg.startsWith("--ref="));
+let refPath;
+if (refFlagIndex !== -1) {
+  const inlineValue = cliArgs[refFlagIndex].split("=")[1];
+  refPath = inlineValue ?? cliArgs[refFlagIndex + 1];
+  if (!refPath) {
+    console.error("error: --ref requires a path, e.g. --ref=public/img/island-thumb-harbor.png");
+    process.exit(1);
+  }
+  cliArgs.splice(refFlagIndex, inlineValue ? 1 : 2);
+}
+
 let targets;
 try {
-  targets = resolveTargets(process.argv.slice(2), Object.keys(prompts));
+  targets = resolveTargets(cliArgs, Object.keys(prompts));
 } catch (err) {
   console.error(err.message);
   process.exit(1);
 }
+
+// Images every generation in this run should be visually anchored to. Seeded
+// from --ref if given; otherwise the first generated image in a multi-asset
+// run seeds it for the rest (see usage note above).
+let styleReferenceImages = refPath ? [await readFile(path.resolve(refPath))] : [];
+if (refPath) console.log(`→ pinning style to ${refPath} for this run`);
 
 await mkdir(outDir, { recursive: true });
 
@@ -73,7 +101,12 @@ for (const name of targets) {
 
   const aspectRatio = nearestAspectRatio(width, height);
   console.log(`→ generating ${name} (${aspectRatio})...`);
-  const image = await generateImage({ prompt: prompts[name], aspectRatio, apiKey });
+  const image = await generateImage({ prompt: prompts[name], aspectRatio, apiKey, styleReferenceImages });
+
+  if (styleReferenceImages.length === 0 && targets.length > 1) {
+    styleReferenceImages = [image];
+    console.log(`  (locking the rest of this run's style to ${name})`);
+  }
 
   const {
     data: raw,

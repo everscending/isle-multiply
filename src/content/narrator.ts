@@ -175,6 +175,25 @@ export function deliveryProgressLabel(current: number, total: number): string {
   return `Delivery ${current} of ${total}`;
 }
 
+/** ticket #34: the Chart header once the player is underway (`clock > 0`)
+ *  but hasn't mastered a skill yet — the true rung tally in place of
+ *  `CHART_NO_PROGRESS_LINE`, which is only accurate at `clock === 0`. */
+export function chartRungsProgressLine(earned: number, total: number): string {
+  return `${earned} of ${total} rungs climbed so far.`;
+}
+
+/** An island's rung tally, shown on its Chart plate (ticket #34) — e.g. "2 of 8". */
+export function islandRungsLabel(earned: number, total: number): string {
+  return `${earned} of ${total}`;
+}
+
+/** An open island button's full aria-label: its name plus the same rung
+ *  tally the visible meter shows (ticket #34) — e.g. "Harbor of Groups, 2 of
+ *  8". Composed here, not in ChartScreen, per ADR-0004. */
+export function islandAriaLabel(islandName: string, earned: number, total: number): string {
+  return `${islandName}, ${islandRungsLabel(earned, total)}`;
+}
+
 export function arrivalSummary(delivered: number, total: number, islandName: string): string {
   return `${delivered} of ${total} first-try deliveries at ${islandName}`;
 }

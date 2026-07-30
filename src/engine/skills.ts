@@ -33,8 +33,8 @@ export interface SkillDef {
 }
 
 export const SKILLS: Record<SkillId, SkillDef> = {
-  'equal-groups': { id: 'equal-groups', name: 'Crate Packing', prereqs: [], tiers: 3, island: 'harbor' },
-  arrays: { id: 'arrays', name: 'Deck Stacking', prereqs: ['equal-groups'], tiers: 3, island: 'harbor' },
+  'equal-groups': { id: 'equal-groups', name: 'Crate Packing', prereqs: [], tiers: 2, island: 'harbor' },
+  arrays: { id: 'arrays', name: 'Deck Stacking', prereqs: ['equal-groups'], tiers: 2, island: 'harbor' },
   'skip-counting': { id: 'skip-counting', name: 'Drum Hopping', prereqs: ['arrays'], tiers: 3, island: 'reef' },
   'square-facts': { id: 'square-facts', name: 'Square Sails', prereqs: ['arrays'], tiers: 2, island: 'reef' },
   mirror: { id: 'mirror', name: 'The Mirror', prereqs: ['skip-counting', 'square-facts'], tiers: 2, island: 'mills' },

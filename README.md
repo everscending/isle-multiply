@@ -38,21 +38,24 @@ parent dashboard in v1.
 | Harbor of Groups | Equal groups + arrays | Drag cargo into equal crates, arrange into rows — sees 3×4 as an array before it's a number sentence |
 | Rhythm Reef | Skip counting ×2/×5/×10 | Hops dock posts to a drumbeat landing on multiples |
 | Splitwood Mills | Breaking hard facts into anchors (the Split, + Mirror/Squares) | A big order (7×8) gets sawed into two easy sub-orders (7×5 + 7×3), solved and joined |
-| Fairshare Cove | Division as missing factor | Deals a shipment equally among customers; solves "6 × ? = 24" via the dealt rows |
-| *(5th island)* | Area model | Stretch goal — fogged/not yet built |
+| Fairshare Cove *(coming soon — charted, not yet sailable)* | Division as missing factor | Deals a shipment equally among customers; solves "6 × ? = 24" via the dealt rows |
+| *(no island)* | Area model | Stretch goal — not yet built |
 
 **How progression works:** Mastering an island's skill **wakes it** (lights,
 music, harbor traffic return) and hands over that island's tool, permanently
 usable afterward. A letter then arrives from the next island, whose fog thins
 to a silhouette — pulling the kid onward. The Chart shows all islands' state
-at a glance: lit/awake = mastered, fogged = not yet reached. First run is a
-cold open (no title/tutorial); returning kids see their lit islands and boat
-parked at the next stop.
+at a glance: lit/awake = mastered, fogged = either not yet reached or (Fairshare
+Cove, currently) charted-but-unreleased, named on its plate as "coming soon."
+First run is a cold open (no title/tutorial); returning kids see their lit
+islands and boat parked at the next stop.
 
-**Current build status:** all four v1 islands + Chart screen + mastery engine
-+ harbor-arrival (session-end) summary are implemented and testable now. Not
-yet built: juice pass (squash-and-stretch, sound), the animated multi-step
-island-waking sequence (spec'd, not coded), and Step 8 kid-lens validation.
+**Current build status:** three sailable v1 islands (Harbor, Reef, Mills) +
+Chart screen + mastery engine + harbor-arrival (session-end) summary are
+implemented and testable now. Fairshare Cove is fully built but held back
+behind a release flag as a "coming soon" teaser. Not yet built: juice pass
+(squash-and-stretch, sound), the animated multi-step island-waking sequence
+(spec'd, not coded), and Step 8 kid-lens validation.
 
 ## Develop
 

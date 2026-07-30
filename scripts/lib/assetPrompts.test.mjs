@@ -100,11 +100,12 @@ describe("parseAssetPrompts against the real prompt pack", () => {
     }
   });
 
-  it("keeps the title screen backdrop's upper center and lower corners empty", () => {
-    // The wordmark lands in the upper center and the parrot and boat in the
-    // bottom corners; detail generated there turns those cutouts into stickers.
+  it("keeps the title screen backdrop's upper center clear and islands in both bottom corners", () => {
+    // The wordmark lands in the upper center, so that has to stay open. The
+    // corner islands are deliberate, and sit behind the boat and the parrot.
     const { prompts } = parseAssetPrompts(real);
     expect(prompts["title-screen-bg"]).toMatch(/completely empty across the upper center/);
-    expect(prompts["title-screen-bg"]).toMatch(/lower left and lower right corners kept/);
+    expect(prompts["title-screen-bg"]).toMatch(/bottom left corner/);
+    expect(prompts["title-screen-bg"]).toMatch(/bottom right corner/);
   });
 });

@@ -206,21 +206,27 @@ the wordmark gets as a cutout.
 **title-screen-bg** (1280×800, the fixed stage size)
 > Vibrant flat paper-cutout illustration for a children's game, layered
 > construction-paper collage style, hard offset paper, a calm palette of pale
-> sky blue and bright turquoise only, clean shapes, cheerful, no gradients,
-> no photorealism, no text, plain solid background
+> sky blue and bright turquoise, with warm golden sand and green palm leaves
+> appearing only on the two small islands, clean shapes, cheerful, no
+> gradients, no photorealism, no text, plain solid background
 > A minimal open seascape built from two big flat shapes: the top half one
 > plain unbroken sheet of pale sky blue, completely empty across the upper
 > center, carrying a single small golden paper sun near the top left; the
 > bottom third flat turquoise water meeting the sky along a straight horizon
-> line low in the frame, a few small darker blue crescent ripples resting on
-> it, and the lower left and lower right corners kept as plain open water;
-> tiny fogged blue-grey island silhouettes sitting down on the horizon at the
-> far left and far right, wide 16:10 composition
+> line low in the frame, with a few small darker blue crescent ripples
+> resting on it; one small low sandy island with a green palm tree tucked
+> into the bottom left corner and a matching small low sandy island with a
+> green palm tree tucked into the bottom right corner, both kept compact and
+> hugging their corners so the open water between them stays clear; tiny
+> fogged blue-grey island silhouettes sitting down on the horizon at the far
+> left and far right, wide 16:10 composition
 
-The empty upper center is where the wordmark and tagline land, and the bare
-lower corners are where the parrot (bottom right) and boat (bottom left) are
-composited — see `screens.css`. Detail in either place turns those cutouts
-into stickers.
+The empty upper center is where the wordmark and tagline land — keep it clear.
+The two corner islands sit behind the boat (bottom left) and the parrot
+(bottom right), which are composited over them at `left: 110px` and
+`right: 130px` respectively (see `screens.css`), so they are deliberately low
+and compact. If a regeneration returns islands tall enough to crowd either
+cutout, re-roll rather than accept.
 
 **logo-wordmark** (generated at 3:1, cropped to 800×300 — see note below)
 > Vibrant flat paper-cutout illustration for a children's game, layered
@@ -233,8 +239,7 @@ into stickers.
 > golden yellow and cream — and every single letter carrying a thick warm
 > dark brown paper outline right around its edge so the whole word stays
 > crisp and legible when it is placed on a pale blue sky, the letters on
-> separate paper layers with hard offset shadows, a tiny golden sand island
-> with a green palm tree nestled in the letters, on a solid black
+> separate paper layers with hard offset shadows, on a solid black
 > background, wide composition, lettering confined to the center 70% of the
 > frame with generous empty background margin on the left and right sides,
 > no letters touching or near the edges

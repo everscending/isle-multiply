@@ -39,6 +39,21 @@ Counting by ones instead of grouping is the actual thing that separates a fluent
 every skip count, and every Split the player uses is *literally* an act of resistance. The
 tools aren't trophies. They're weapons, and they work on him.
 
+### Stated in-product
+
+Ticket #20 shipped copy that satisfied its own constraints without ever telling the player
+what this game is about — reusing `TALLYMAN.decree` unattributed and a Skip callback line
+written for act two. Ticket #30 fixed this: the premise above is now stated as four short
+beats (`PREMISE` in `src/content/characters.ts`), a stated goal (`GOAL_LINE`), and a
+who's-who entry each for the Tallyman and Skip (`WHOS_WHO`) — all data, per
+[ADR-0004](docs/adr/0004-narrator-module-owns-player-facing-copy.md). Rendering is two
+follow-up tickets: a persistent Captain's Orders panel on the Chart (#31) and a skippable
+Prologue beat on first launch (#32).
+
+**Binding on all three:** they introduce the Decree, the Tallyman, and Skip, and they must
+**never** hint that the Tallyman cannot multiply. That reveal stays
+[§2's](#2-the-central-mystery--and-the-ending) alone.
+
 ---
 
 ## 2. The central mystery — and the ending

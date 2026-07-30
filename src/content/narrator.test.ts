@@ -17,12 +17,13 @@ import {
   TALLYMAN_LABEL,
   BOTTLE_LABEL,
   TITLE_TAGLINE,
-  CHART_INTRO_DECREE,
-  CHART_INTRO_ASIDE,
-  CHART_INTRO_SIGNATURE,
+  CHART_NO_PROGRESS_LINE,
+  PREMISE_BEATS,
+  GOAL,
+  WHOS_WHO_ENTRIES,
   type Phase,
 } from './narrator';
-import { SKIP, TALLYMAN, TALLYMAN_MEMOS } from './characters';
+import { SKIP, TALLYMAN, TALLYMAN_MEMOS, PREMISE, GOAL_LINE, WHOS_WHO } from './characters';
 import { CARGO } from './cargo';
 import { BOTTLE_CHAPTERS } from './bottle';
 import { ISLANDS, SKILLS, type SkillId } from '../engine/skills';
@@ -231,19 +232,64 @@ describe('TALLYMAN_LABEL', () => {
 });
 
 describe('TITLE_TAGLINE', () => {
-  it('is the Decree itself, not the retired premise', () => {
-    expect(TITLE_TAGLINE).toBe(TALLYMAN.decree);
+  it('states the player’s position, not an unattributed villain quote', () => {
+    expect(TITLE_TAGLINE).not.toBe(TALLYMAN.decree);
+    expect(TITLE_TAGLINE.length).toBeGreaterThan(0);
   });
 });
 
-describe('the Chart intro beat', () => {
-  it('is the Decree plus one of Skip’s own asides, not screen literals', () => {
-    expect(CHART_INTRO_DECREE).toBe(TALLYMAN.decree);
-    expect(SKIP.lore).toContain(CHART_INTRO_ASIDE);
+describe('CHART_NO_PROGRESS_LINE', () => {
+  it('does not assert the retired "islands fell asleep" premise', () => {
+    expect(CHART_NO_PROGRESS_LINE).not.toMatch(/asleep/i);
+  });
+});
+
+describe('PREMISE_BEATS', () => {
+  it('re-exports characters.ts PREMISE verbatim', () => {
+    expect(PREMISE_BEATS).toEqual(PREMISE);
   });
 
-  it('signs the aside as Skip', () => {
-    expect(CHART_INTRO_SIGNATURE).toBe(`— ${SKIP.name}`);
+  it('has at least one beat each for the narrator, the Tallyman, and Skip', () => {
+    expect(PREMISE_BEATS.some((b) => b.speaker === null)).toBe(true);
+    expect(PREMISE_BEATS.some((b) => b.speaker === TALLYMAN.name)).toBe(true);
+    expect(PREMISE_BEATS.some((b) => b.speaker === SKIP.name)).toBe(true);
+  });
+
+  it('states the Decree verbatim, attributed to the Tallyman', () => {
+    const decreeBeat = PREMISE_BEATS.find((b) => b.speaker === TALLYMAN.name);
+    expect(decreeBeat?.text).toBe(TALLYMAN.decree);
+  });
+
+  it('does not hint at STORY.md §2’s reveal (the Tallyman cannot multiply)', () => {
+    for (const beat of PREMISE_BEATS) {
+      expect(beat.text.toLowerCase()).not.toContain('multiply');
+    }
+  });
+});
+
+describe('GOAL', () => {
+  it('re-exports characters.ts GOAL_LINE verbatim', () => {
+    expect(GOAL).toBe(GOAL_LINE);
+  });
+
+  it('is non-empty', () => {
+    expect(GOAL.length).toBeGreaterThan(0);
+  });
+});
+
+describe('WHOS_WHO_ENTRIES', () => {
+  it('re-exports characters.ts WHOS_WHO verbatim', () => {
+    expect(WHOS_WHO_ENTRIES).toEqual(WHOS_WHO);
+  });
+
+  it('has one entry each for the Tallyman and Skip', () => {
+    expect(WHOS_WHO_ENTRIES.map((e) => e.name).sort()).toEqual([SKIP.name, TALLYMAN.name].sort());
+  });
+
+  it('does not hint at STORY.md §2’s reveal', () => {
+    for (const entry of WHOS_WHO_ENTRIES) {
+      expect(entry.text.toLowerCase()).not.toContain('multiply');
+    }
   });
 });
 
@@ -322,13 +368,24 @@ describe('the ~25-word voice rule (a general rule, not a fixed example list)', (
       TALLYMAN_LABEL,
       BOTTLE_LABEL,
       TITLE_TAGLINE,
-      CHART_INTRO_DECREE,
-      CHART_INTRO_ASIDE,
-      CHART_INTRO_SIGNATURE,
+      CHART_NO_PROGRESS_LINE,
+      GOAL,
       deliveryProgressLabel(3, 5),
       arrivalSummary(4, 5, ISLANDS.harbor.name),
     ]) {
       expect(wordCount(s)).toBeLessThanOrEqual(WORD_LIMIT);
+    }
+  });
+
+  it('holds for every PREMISE beat', () => {
+    for (const beat of PREMISE_BEATS) {
+      expect(wordCount(beat.text)).toBeLessThanOrEqual(WORD_LIMIT);
+    }
+  });
+
+  it('holds for every WHOS_WHO entry', () => {
+    for (const entry of WHOS_WHO_ENTRIES) {
+      expect(wordCount(entry.text)).toBeLessThanOrEqual(WORD_LIMIT);
     }
   });
 

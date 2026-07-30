@@ -7,7 +7,7 @@ import { STAGE_H } from '../ui/Stage';
 // too low gets its name plate painted over by the rack (see ticket #17). These mirror the
 // actual rule sizes in screens.css so the derived safe line stays traceable to them —
 // keep both sides in sync if either changes.
-const ISLAND_ART_H = 140; // IslandArt svg height, ChartScreen.tsx
+const ISLAND_ART_H = 140; // IslandThumb img height, ChartScreen.tsx
 const ISLAND_GAP = 6; // .chart-island { gap }, screens.css
 const ISLAND_PLATE_H = 46; // .chart-island-plate padding+border+text, screens.css/tokens.css
 const RACK_BOTTOM_OFFSET = 22; // .tool-rack--chart { bottom }, screens.css

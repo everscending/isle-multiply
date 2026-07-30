@@ -84,7 +84,42 @@ accept an off-palette result — palette drift is the thing you can't fix later.
 > wooden boats pulled ashore, bright turquoise bay, wide 16:10 composition
 > with empty space center for gameplay, no characters, no text
 
-## 4. Island customers (one distinct animal per island)
+## 4. Island Chart thumbnails (one per island, 280×240)
+
+Same isolated-subject treatment as the mascot sheet and customers above — plain
+solid background, generated once per island. The Chart button's mastery-glow
+CSS treatment carries the awake/asleep distinction, so there's no separate
+awake variant to generate here (see ticket #24).
+
+**island-thumb-harbor** — Harbor of Groups
+> [style block] + A small tropical island floating on bright turquoise water,
+> seen from a slight angle: a short wooden dock jutting from its shore, a
+> couple of stacked cargo crates, one palm tree with lime green fronds, a
+> small coral pennant flag on a stick at the peak, compact single-island
+> composition, full island visible, centered
+
+**island-thumb-reef** — Rhythm Reef
+> [style block] + A small tropical island floating on bright turquoise water,
+> seen from a slight angle: a ring of wooden posts rising from the shallows
+> at its edge, a patch of coral in hot pink and orange, one palm tree with
+> lime green fronds, a small coral pennant flag on a stick at the peak,
+> compact single-island composition, full island visible, centered
+
+**island-thumb-mills** — Splitwood Mills
+> [style block] + A small tropical island floating on bright turquoise water,
+> seen from a slight angle: a tiny wooden watermill with a turning wheel, a
+> small stack of timber planks, one pine tree in deep green, a small coral
+> pennant flag on a stick at the peak, compact single-island composition,
+> full island visible, centered
+
+**island-thumb-cove** — Fairshare Cove
+> [style block] + A small tropical island floating on bright turquoise water,
+> seen from a slight angle: one striped coral-and-gold market stall, a small
+> wooden boat pulled onto its beach, one palm tree with lime green fronds, a
+> small coral pennant flag on a stick at the peak, compact single-island
+> composition, full island visible, centered
+
+## 5. Island customers (one distinct animal per island)
 
 **customer-otter** (Harbor of Groups)
 > [style block] + A friendly sea otter dockworker character in warm brown
@@ -106,7 +141,7 @@ accept an off-palette result — palette drift is the thing you can't fix later.
 > friendly eyes, one claw raised in greeting, wearing a tiny golden paper
 > visor, full body, centered
 
-## 5. Title art
+## 6. Title art
 
 **logo-wordmark**
 > [style block] + Whimsical hand-cut paper letters spelling "ISLE MULTIPLY"

@@ -28,26 +28,38 @@ function isAwake(p: Progress, id: IslandId): boolean {
   return ISLANDS[id].skills.every((s) => p.skills[s].status === 'mastered');
 }
 
-function IslandArt({ awake, hue }: { awake: boolean; hue: string }) {
+/** Generic fogged-island silhouette for the always-fogged horizon teaser —
+ * not one of the four real islands, so it has no island-thumb asset of its
+ * own (ticket #24). */
+function IslandArt() {
   return (
     <svg viewBox="0 0 200 140" width={200} height={140} aria-hidden>
       <ellipse cx="100" cy="112" rx="88" ry="24" fill="#0e8aa8" opacity="0.35" />
       <ellipse cx="100" cy="100" rx="80" ry="30" fill="#f7e6c4" stroke="#3a2e2a" strokeWidth="4" />
-      <ellipse cx="100" cy="94" rx="62" ry="20" fill={hue} stroke="#3a2e2a" strokeWidth="3.5" />
+      <ellipse cx="100" cy="94" rx="62" ry="20" fill="#9aa7ab" stroke="#3a2e2a" strokeWidth="3.5" />
       <rect x="95" y="34" width="8" height="52" rx="3" fill="#a3672a" stroke="#3a2e2a" strokeWidth="3" />
       <path d="M97 30 Q70 32 74 52 Q90 44 98 48 Z" fill="#2ec4b6" stroke="#3a2e2a" strokeWidth="3" strokeLinejoin="round" />
       <path d="M101 30 Q128 32 124 52 Q108 44 100 48 Z" fill="#a4e022" stroke="#3a2e2a" strokeWidth="3" strokeLinejoin="round" />
-      <path d="M99 28 L124 34 L99 42 Z" fill={awake ? '#ffd65c' : '#ff6b57'} stroke="#3a2e2a" strokeWidth="3" strokeLinejoin="round" />
+      <path d="M99 28 L124 34 L99 42 Z" fill="#ff6b57" stroke="#3a2e2a" strokeWidth="3" strokeLinejoin="round" />
     </svg>
   );
 }
 
-const HUES: Record<IslandId, string> = {
-  harbor: '#d98f43',
-  reef: '#ff6b57',
-  mills: '#8fbf4d',
-  cove: '#2ec4b6',
-};
+/** A real island's Chart node — generated art (assets/INVENTORY.md,
+ * island-thumb-*), one image per island. Awake vs. asleep is carried by the
+ * button's mastery-glow CSS, not by swapping art. */
+function IslandThumb({ id }: { id: IslandId }) {
+  return (
+    <img
+      src={`/img/island-thumb-${id}.png`}
+      srcSet={`/img/island-thumb-${id}.png 1x, /img/island-thumb-${id}@2x.png 2x`}
+      alt=""
+      width={200}
+      height={140}
+      className="chart-island-thumb"
+    />
+  );
+}
 
 export function ChartScreen({ playerName, progress, lifetimeDeliveries, onSailIn }: Props) {
   const firstOpen = ISLAND_ORDER.filter((id) => isOpen(progress, id)).pop() ?? 'harbor';
@@ -58,7 +70,14 @@ export function ChartScreen({ playerName, progress, lifetimeDeliveries, onSailIn
 
   return (
     <div className="chart-screen">
-      <div className="chart-waves" aria-hidden />
+      <img
+        src="/img/chart-map-bg.png"
+        srcSet="/img/chart-map-bg.png 1x, /img/chart-map-bg@2x.png 2x"
+        alt=""
+        className="chart-map-bg"
+        width={1280}
+        height={800}
+      />
 
       <header className="chart-header">
         <div className="paper-card paper-card--parchment chart-title tilt-l">
@@ -99,7 +118,7 @@ export function ChartScreen({ playerName, progress, lifetimeDeliveries, onSailIn
               onClick={() => setSelected(id)}
               aria-label={open ? island.name : 'A sleeping island, hidden in fog'}
             >
-              <IslandArt awake={awake} hue={HUES[id]} />
+              <IslandThumb id={id} />
             </button>
             <div className={`chart-island-plate paper-card ${selected === id ? '' : 'chart-island-plate--dim'}`}>
               {open ? island.name : '? ? ?'}
@@ -116,7 +135,7 @@ export function ChartScreen({ playerName, progress, lifetimeDeliveries, onSailIn
       {/* The fogged next island — always one more thing on the horizon. */}
       <div className="chart-island chart-island--fogged" style={{ left: FOGGED_POS.x, top: FOGGED_POS.y }}>
         <div className="chart-fog" aria-hidden>
-          <IslandArt awake={false} hue="#9aa7ab" />
+          <IslandArt />
         </div>
         <div className="chart-island-plate paper-card chart-island-plate--dim">? ? ?</div>
       </div>

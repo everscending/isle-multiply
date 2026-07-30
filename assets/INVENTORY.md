@@ -32,10 +32,10 @@ reserved for the 3 mastery moments only.
 | island-cove-bg | 1280×800 | svg/gen | Fairshare Cove scene backdrop. Placeholder built. |
 | island-fogged | 320×280 | todo | Fog-wrapped island silhouette for the Chart |
 | chart-map-bg | 1280×800 | todo/gen | The Chart: parchment sea map, HERO of heroes |
-| island-thumb-harbor | 280×240 | todo | Chart thumbnail, asleep + awake variants |
-| island-thumb-reef | 280×240 | todo | Chart thumbnail, asleep + awake variants |
-| island-thumb-mills | 280×240 | todo | Chart thumbnail, asleep + awake variants |
-| island-thumb-cove | 280×240 | todo | Chart thumbnail, asleep + awake variants |
+| island-thumb-harbor | 280×240 | svg/gen | Chart thumbnail. Placeholder built. Single image; awake expressed via mastery-glow, no asleep/awake variants |
+| island-thumb-reef | 280×240 | svg/gen | Chart thumbnail. Placeholder built. Single image; awake expressed via mastery-glow, no asleep/awake variants |
+| island-thumb-mills | 280×240 | svg/gen | Chart thumbnail. Placeholder built. Single image; awake expressed via mastery-glow, no asleep/awake variants |
+| island-thumb-cove | 280×240 | svg/gen | Chart thumbnail. Placeholder built. Single image; awake expressed via mastery-glow, no asleep/awake variants |
 
 ## Gameplay objects
 

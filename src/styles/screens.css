@@ -70,23 +70,32 @@
   font-size: 26px;
 }
 
-/* Both clear the open-water gap in title-screen-bg. Measured against the
-   backdrop, the first non-water pixels are at y=568 under the boat (a reed
-   tuft) and y=514 under the parrot (the sandbar sits higher on that side,
-   which is why the parrot ends up further up). Re-measure both if the
-   backdrop is ever regenerated. */
+/* The two cutouts share a visual waterline. The offsets differ by 23px
+   because the PNGs do not: boat-player's art reaches to within 3px of its
+   box bottom, parrot-idle's stops 26px short, so equal `bottom` values would
+   leave the parrot floating visibly higher. These numbers align the *ink*,
+   not the boxes — recompute both if either asset is regenerated with
+   different padding.
+
+   The boat sits clear of the reed tuft below it (open water down to y=567).
+   The parrot's tail does cross the sandbar behind it (water only to y=513);
+   that is accepted so the two stay level, and reads as a bird flying in
+   front of a distant island rather than resting on it. */
 .title-parrot {
   position: absolute;
   right: 130px;
-  bottom: 300px;
+  bottom: 222px;
 }
 
 .title-boat {
   position: absolute;
   left: 110px;
   bottom: 245px;
-  /* Half of bob's 2.4s period, so the boat and the parrot are never at the
-     top of their arc together — in lockstep they read as one moving object. */
+  /* Slower than the parrot's 2.4s — a hull rides a swell, a bird beats its
+     wings. Unequal periods also mean the two can never settle into lockstep,
+     which is what made them read as a single moving object when they shared
+     bob's duration outright. The negative delay separates them at t=0. */
+  animation-duration: 3.2s;
   animation-delay: -1.2s;
 }
 

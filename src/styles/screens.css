@@ -12,7 +12,8 @@
   pointer-events: none;
 }
 
-.chart-map-bg {
+.chart-map-bg,
+.title-screen-bg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -46,12 +47,27 @@
   filter: drop-shadow(5px 5px 0 var(--ink));
 }
 
+/* Both of these sit over title-screen-bg, and the tagline lands right on its
+   horizon. A single-offset shadow leaves them unreadable there, so the ink
+   goes all the way around — a hard outline, no blur, same as the cutouts. */
+.title-tag,
+.title-name-label {
+  color: var(--paper);
+  text-shadow:
+    2px 2px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink);
+}
+
 .title-tag {
   position: relative;
   font-family: var(--font-display);
   font-size: 26px;
-  color: var(--paper);
-  text-shadow: 2px 2px 0 var(--ink);
 }
 
 .title-parrot {
@@ -78,8 +94,6 @@
 .title-name-label {
   font-family: var(--font-display);
   font-size: 22px;
-  color: var(--paper);
-  text-shadow: 2px 2px 0 var(--ink);
 }
 
 .title-name {

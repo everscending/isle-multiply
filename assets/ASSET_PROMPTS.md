@@ -205,21 +205,25 @@ the wordmark gets as a cutout.
 
 **title-screen-bg** (1280×800, the fixed stage size)
 > Vibrant flat paper-cutout illustration for a children's game, layered
-> construction-paper collage style, hard offset paper, a calm palette of pale
-> sky blue and bright turquoise, with warm golden sand and green palm leaves
-> appearing only on the two small islands, clean shapes, cheerful, no
-> gradients, no photorealism, no text, plain solid background
-> A minimal open seascape built from two big flat shapes: the top half one
-> plain unbroken sheet of pale sky blue, completely empty across the upper
-> center, carrying a single small golden paper sun near the top left; the
-> bottom third flat turquoise water meeting the sky along a straight horizon
-> line low in the frame, with a few small darker blue crescent ripples
-> resting on it; one small low sandy island with a green palm tree tucked
-> into the bottom left corner and a matching small low sandy island with a
-> green palm tree tucked into the bottom right corner, both kept compact and
-> hugging their corners so the open water between them stays clear; tiny
-> fogged blue-grey island silhouettes sitting down on the horizon at the far
-> left and far right, wide 16:10 composition
+> construction-paper collage style, hard offset paper, visible paper grain, a
+> calm palette of pale sky blue and bright turquoise, with warm golden sand
+> and green palm leaves appearing only on the two small islands, clean
+> shapes, cheerful, no gradients, no photorealism, no text, plain solid
+> background
+> A rich layered seascape that still leaves its middle wide open: the top
+> half a broad sheet of pale sky blue, completely empty across the upper
+> center, with a golden paper sun and a ring of cut-paper rays in the top
+> left corner, a small flock of tiny simple paper birds high in the top right
+> corner, and two or three soft rounded paper clouds hugging the very top
+> left and top right corners only; a low straight horizon strung with a row
+> of fogged blue-grey island silhouettes at several different sizes and
+> distances; below it the water built from four or five stacked bands of
+> turquoise and deeper blue, each cut with a pale paper foam edge, with
+> scattered small crescent ripples and a few pale shallow reef patches; one
+> small low sandy island carrying two green palm trees and a couple of
+> rounded rocks tucked into the bottom left corner, and a matching one
+> tucked into the bottom right corner, both compact and hugging their corners
+> so the open water between them stays clear; wide 16:10 composition
 
 The empty upper center is where the wordmark and tagline land — keep it clear.
 The two corner islands sit behind the boat (bottom left) and the parrot
@@ -239,10 +243,13 @@ cutout, re-roll rather than accept.
 > golden yellow and cream — and every single letter carrying a thick warm
 > dark brown paper outline right around its edge so the whole word stays
 > crisp and legible when it is placed on a pale blue sky, the letters on
-> separate paper layers with hard offset shadows, on a solid black
-> background, wide composition, lettering confined to the center 70% of the
-> frame with generous empty background margin on the left and right sides,
-> no letters touching or near the edges
+> separate paper layers with hard offset shadows, the letters cut from paper
+> and resting loose directly on one flat solid black surface that fills the
+> entire picture behind them and comes right up to the edge of every letter,
+> wide composition, the whole word small and confined to the
+> middle half of the picture width so that a wide band of empty background
+> at least a quarter of the picture wide runs down the left side and another
+> down the right side, no letters touching or near the edges
 
 Note: 800×300 isn't a supported Ideogram ratio, so `generate-assets.mjs`
 requests the nearest one (3:1) and then crops the result down to 800×300

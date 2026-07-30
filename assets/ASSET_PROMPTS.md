@@ -16,6 +16,11 @@ back to Claude Code to background-remove/crop/resize and drop into the pipeline
 Keeping this block identical across every generation is what makes assets from
 different sessions look like one artist made them.
 
+The one sanctioned exception is a backdrop whose job is to be *empty* — the
+block's "layered collage" plus four saturated colours will fill open space with
+coloured bands. `chart-map-bg` and `title-screen-bg` therefore inline a
+narrowed copy of the block; see §7 for the full reasoning.
+
 **Consistency tips:** generate all parrot poses in ONE session/thread (or use the
 first accepted parrot as an image reference for the rest); ask for "plain solid
 light background" so background removal is trivial; regenerate rather than
@@ -151,20 +156,144 @@ awake variant to generate here (see ticket #24).
 
 ## 7. Title art
 
-**logo-wordmark** (generated at 3:1, cropped to 800×300 — see note below)
-> [style block] + Whimsical hand-cut paper letters spelling "ISLE MULTIPLY"
-> in chunky rounded letterforms, turquoise and coral letters with golden
-> yellow accents on separate paper layers with hard offset shadows, a tiny
-> paper island with a palm tree replacing the dot or nestled in the
-> letters, on a solid black background, wide composition, lettering
-> confined to the center 70% of the frame with generous empty background
-> margin on the left and right sides, no letters touching or near the
-> edges
+The two assets here stack: `title-screen-bg` fills the stage, `logo-wordmark`
+sits on top of it at 640px wide, dead center. Generate the backdrop with **no
+style reference at all**:
 
-Note: 800×300 isn't a supported Ideogram ratio, so `generate-assets.mjs`
-requests the nearest one (3:1) and then crops the result down to 800×300
-with `fit: "cover"`, trimming the left/right edges. The wide side margins
-above give that crop room to trim without slicing into the letterforms.
+```
+node scripts/generate-assets.mjs title-screen-bg
+```
+
+That is the opposite of the advice everywhere else in this pack, and it was
+learned the hard way — two references were tried and both wrecked the frame:
+
+- `--ref logo-wordmark.png` (the obvious choice, since the wordmark sits on
+  top of this image) put **dark letterbox bars across the top and bottom**.
+  That asset is lettering on a solid black background, and Ideogram copied the
+  black in as framing.
+- `--ref island-harbor-bg.png` (a same-class backdrop) produced a **wooden
+  picture frame around the whole image**, plus foliage in all four corners.
+  The harbor scene brackets its edges with palm trunks, and the model read
+  that edge treatment as "this image has a border".
+
+Both are fatal on a full-bleed stage. A style reference teaches composition as
+much as palette, and what this asset needs — empty middle, nothing at the edges
+— is the one thing no other asset in the pack demonstrates.
+
+**This entry also does not use `[style block]`,** for the same underlying
+reason. The shared block asks for `layered construction-paper collage` in a
+`saturated tropical palette of bright turquoise, hot coral, sunny golden
+yellow, and lush lime green`, with `bold dark brown outlines`. Ideogram
+satisfies that by filling whatever space is unoccupied with layered coloured
+bands — so an open sky is precisely what the block forbids. Three attempts to
+talk it out of that from the prompt body failed, and negative phrasing ("no
+stripes, no coral or orange in the sky") made it reliably worse: naming an
+element summons it.
+
+`chart-map-bg` hit this first and solved it the same way — it inlines a
+hand-edited block that drops the brown outlines and cuts the palette to
+turquoise alone. That is the sanctioned pattern for a backdrop whose job is to
+be empty: **subject assets keep the shared block; empty backdrops narrow the
+palette to the two or three colours they actually contain.** Everything else in
+the block stays word-for-word, so the paper-cutout family resemblance holds.
+
+They stay separate assets. Folding the lettering into the backdrop would
+re-roll the letterforms — the highest-variance part of any generation — every
+time the sea needs a tweak, demote the page's `<h1>` to a decorative image, and
+give up the live `drop-shadow(5px 5px 0 var(--ink))` and `.tilt-l` treatment
+the wordmark gets as a cutout.
+
+**title-screen-bg** (1280×800, the fixed stage size)
+> Vibrant flat paper-cutout illustration for a children's game, layered
+> construction-paper collage style, hard offset paper, visible paper grain, a
+> calm palette of pale sky blue and bright turquoise, with warm golden sand
+> and green palm leaves appearing only on the two small islands, clean
+> shapes, cheerful, no gradients, no photorealism, no text, plain solid
+> background
+> A rich layered seascape that still leaves its middle wide open: the top
+> half a broad sheet of pale sky blue, completely empty across the upper
+> center, with a golden paper sun and a ring of cut-paper rays in the top
+> left corner, a small flock of tiny simple paper birds high in the top right
+> corner, and two or three soft rounded paper clouds hugging the very top
+> left and top right corners only; a low straight horizon strung with a row
+> of fogged blue-grey island silhouettes at several different sizes and
+> distances; below it the water built from four or five stacked bands of
+> turquoise and deeper blue, each cut with a pale paper foam edge, with
+> scattered small crescent ripples and a few pale shallow reef patches; one
+> small low sandy island carrying two green palm trees and a couple of
+> rounded rocks tucked into the bottom left corner, and a matching one
+> tucked into the bottom right corner, both compact and hugging their corners
+> so the open water between them stays clear; wide 16:10 composition
+
+The empty upper center is where the wordmark and tagline land — keep it clear.
+The two corner islands sit behind the boat (bottom left) and the parrot
+(bottom right), which are composited over them at `left: 110px` and
+`right: 130px` respectively (see `screens.css`), so they are deliberately low
+and compact. If a regeneration returns islands tall enough to crowd either
+cutout, re-roll rather than accept.
+
+**logo-wordmark** (900×300, generated at 3:1 — see note below)
+> Vibrant flat paper-cutout illustration for a children's game, layered
+> construction-paper collage style, bold dark brown outlines, hard offset
+> paper shadows, a warm palette of hot coral, sunny golden yellow, cream and
+> lush lime green, clean shapes, cheerful and eye-catching, no gradients, no
+> photorealism, plain solid background
+> Whimsical hand-cut paper letters spelling "ISLE MULTIPLY" in chunky rounded
+> letterforms, every letter filled in warm colours only — hot coral, sunny
+> golden yellow and cream — and every single letter carrying a thick warm
+> dark brown paper outline right around its edge, that dark brown edge being
+> the outermost part of every letter, the letters on
+> separate paper layers with hard offset shadows, on a plain solid black
+> background, a very wide letterbox composition, the words set small and
+> centered so
+> they occupy only the middle third of the total width, with the entire
+> outer third of the picture on the left and the entire outer third on the
+> right left as empty black field, the word floating as a small island of
+> colour in the centre of a very large black rectangle, no letters touching
+> or near the edges
+
+Note: this asset is sized **900×300 — exactly 3:1 — on purpose.** It used to
+be 800×300, which is 2.667:1, and `nearestAspectRatio` resolved that to
+Ideogram's `3x1`; the `fit: "cover"` resize then trimmed 11% of the width to
+get back to 2.667:1 and repeatedly sliced the first and last letters clean
+off. Four separate re-rolls came back cut, and no amount of "leave wide
+margins" wording survived the crop, because Ideogram fills the frame it is
+given. At exactly 3:1 the resize is a pure scale and crops nothing.
+
+If this ever needs different dimensions, keep them on one of the ratios in
+`scripts/lib/aspectRatio.mjs`, or the crop comes back.
+
+**Judging a roll.** Ideogram's spelling is a lottery, so expect to re-roll —
+but two of the three ways a roll fails are measurable from the alpha channel,
+not the eye, and both fooled a visual check at least once:
+
+1. **Clipping** — the alpha bounding box must leave a margin on all four
+   sides. Zero margin means ink runs off the edge.
+2. **A panel behind the letters** — Ideogram likes to draw a card behind the
+   word, and chroma-key only removes near-black, so a green, brown or blue
+   one survives. Letters leave gaps; a panel fills its own bounding box. If
+   opaque pixels are more than about 65% of the bounding box area, there is a
+   panel. An inset panel passes the margin test, so this check is the one
+   that catches it.
+3. **A pale halo around the letters** — a light sticker-style ring drawn
+   outside the brown outline. Walk each row, take the first opaque pixel at
+   every ink boundary, and measure its luminance: the dark brown outline
+   should be outermost, so most boundary pixels should be dark. Below about
+   70% dark, there is a halo. This one is easy to miss by eye against a pale
+   backdrop — it reads as a soft glow rather than a defect — and it survived
+   several rounds of visual review before being measured.
+
+Only spelling needs eyes. Three consecutive rolls came back with panels at
+78%, 86% and 98% fill before one landed at 62%; the halo scored 0.04 dark
+edges where a good roll scores 0.97.
+
+**Do not name a colour you do not want in the image.** The halo was
+self-inflicted: the prompt used to explain that the letters must stay legible
+"when placed on a pale blue sky", and Ideogram duly painted a pale blue ring
+around every letter. Removing that clause fixed it on the next roll. The
+prompt now states what the letters are — brown edge outermost — and says
+nothing about what they will sit on. Same lesson as the sky bands and the
+background panels: describing context or absence gets it drawn.
 
 
 ---

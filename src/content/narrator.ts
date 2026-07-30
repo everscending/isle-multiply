@@ -127,9 +127,18 @@ export const BOTTLE_LABEL = 'A bottle washed ashore.';
 
 /** The Title screen's tagline — the player's position, not an unattributed
  *  villain quote (ticket #30; the bare Decree is #20's defect). The Decree
- *  itself stays canon, attributed, in `PREMISE` beat 2. */
-export const TITLE_TAGLINE =
-  'Trade has stopped. One official says every crate must be counted one at a time. You have a fast boat.';
+ *  itself stays canon, attributed, in `PREMISE` beat 2.
+ *
+ *  Deliberately short (ticket #36): the Prologue (#32) states the premise on
+ *  first launch, so this only needs the verb and the reward. It names
+ *  grouping, because that is the player's actual edge over the one-at-a-time
+ *  decree — an earlier version promised "a fast boat", which is the wrong
+ *  verb entirely; nothing in the game is solved by sailing quickly.
+ *
+ *  Keep it under ~40 characters. It renders centered at 26px, and the boat
+ *  cutout's right edge sits at x=410 on the 1280px stage, so a longer line
+ *  slides underneath it (see .title-tag / .title-boat in screens.css). */
+export const TITLE_TAGLINE = 'Count in groups. Wake the islands.';
 
 /** The stated premise and goal — see STORY.md, "the premise is stated
  *  in-product". Data only; rendering is #31 (a Chart panel) and #32 (a

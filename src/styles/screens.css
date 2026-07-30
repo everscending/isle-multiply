@@ -12,7 +12,8 @@
   pointer-events: none;
 }
 
-.chart-map-bg {
+.chart-map-bg,
+.title-screen-bg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -46,24 +47,56 @@
   filter: drop-shadow(5px 5px 0 var(--ink));
 }
 
+/* Both of these sit over title-screen-bg, and the tagline lands right on its
+   horizon. A single-offset shadow leaves them unreadable there, so the ink
+   goes all the way around — a hard outline, no blur, same as the cutouts. */
+.title-tag,
+.title-name-label {
+  color: var(--paper);
+  text-shadow:
+    2px 2px 0 var(--ink),
+    -2px -2px 0 var(--ink),
+    2px -2px 0 var(--ink),
+    -2px 2px 0 var(--ink),
+    0 2px 0 var(--ink),
+    0 -2px 0 var(--ink),
+    2px 0 0 var(--ink),
+    -2px 0 0 var(--ink);
+}
+
 .title-tag {
   position: relative;
   font-family: var(--font-display);
   font-size: 26px;
-  color: var(--paper);
-  text-shadow: 2px 2px 0 var(--ink);
 }
 
+/* The two cutouts share a visual waterline. The offsets differ by 23px
+   because the PNGs do not: boat-player's art reaches to within 3px of its
+   box bottom, parrot-idle's stops 26px short, so equal `bottom` values would
+   leave the parrot floating visibly higher. These numbers align the *ink*,
+   not the boxes — recompute both if either asset is regenerated with
+   different padding.
+
+   The boat sits clear of the reed tuft below it (open water down to y=567).
+   The parrot's tail does cross the sandbar behind it (water only to y=513);
+   that is accepted so the two stay level, and reads as a bird flying in
+   front of a distant island rather than resting on it. */
 .title-parrot {
   position: absolute;
   right: 130px;
-  bottom: 90px;
+  bottom: 222px;
 }
 
 .title-boat {
   position: absolute;
   left: 110px;
-  bottom: 60px;
+  bottom: 245px;
+  /* Slower than the parrot's 2.4s — a hull rides a swell, a bird beats its
+     wings. Unequal periods also mean the two can never settle into lockstep,
+     which is what made them read as a single moving object when they shared
+     bob's duration outright. The negative delay separates them at t=0. */
+  animation-duration: 3.2s;
+  animation-delay: -1.2s;
 }
 
 .title-actions {
@@ -78,8 +111,6 @@
 .title-name-label {
   font-family: var(--font-display);
   font-size: 22px;
-  color: var(--paper);
-  text-shadow: 2px 2px 0 var(--ink);
 }
 
 .title-name {

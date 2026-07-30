@@ -14,9 +14,16 @@ export function TitleScreen({ save, onStart, onContinue, onReset }: Props) {
 
   return (
     <div className="title-screen">
-      <div className="title-waves" aria-hidden />
+      <img
+        src="/img/title-screen-bg.png"
+        srcSet="/img/title-screen-bg.png 1x, /img/title-screen-bg@2x.png 2x"
+        alt=""
+        className="title-screen-bg"
+        width={1280}
+        height={800}
+      />
       <img src="/img/parrot-idle@2x.png" alt="" className="title-parrot bob" width={230} />
-      <img src="/img/boat-player@2x.png" alt="" className="title-boat" width={300} />
+      <img src="/img/boat-player@2x.png" alt="" className="title-boat bob" width={300} />
 
       <h1 className="title-logo tilt-l">
         <img
@@ -24,7 +31,7 @@ export function TitleScreen({ save, onStart, onContinue, onReset }: Props) {
           srcSet="/img/logo-wordmark.png 1x, /img/logo-wordmark@2x.png 2x"
           alt="Isle Multiply"
           width={640}
-          height={240}
+          height={213}
         />
       </h1>
       <p className="title-tag">{TITLE_TAGLINE}</p>

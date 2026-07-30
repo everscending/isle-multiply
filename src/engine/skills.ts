@@ -49,9 +49,8 @@ export interface IslandDef {
   skills: SkillId[];
   customer: string;
   tagline: string;
-  /** false = charted but not yet sailable. Shows on the Chart as a fogged "coming soon"
-   *  teaser: named, so the horizon stays honest, but unselectable. The island's own
-   *  implementation stays fully wired — flip to true to release, no other change needed. */
+  /** false = charted but not yet sailable. Hidden from the Chart entirely — the island's
+   *  own implementation stays fully wired — flip to true to release, no other change needed. */
   released: boolean;
 }
 

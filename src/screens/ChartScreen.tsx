@@ -9,8 +9,6 @@ import {
   CHART_LOCKED_LABEL,
   CHART_LOCKED_PLATE,
   TALLYMAN_LABEL,
-  islandComingSoonLabel,
-  islandComingSoonPlate,
 } from '../content/narrator';
 
 interface Props {
@@ -32,15 +30,6 @@ function isOpen(p: Progress, id: IslandId): boolean {
 function isAwake(p: Progress, id: IslandId): boolean {
   const island = ISLANDS[id];
   return island.released && island.skills.every((s) => p.skills[s].status === 'mastered');
-}
-
-/** The plate/aria-label pair resolves the same three-way state either way: open →
- *  the island's own name; locked but released → the generic reveal; unreleased →
- *  named as a teaser. */
-function islandSignage(open: boolean, island: (typeof ISLANDS)[IslandId]): { plate: string; label: string } {
-  if (open) return { plate: island.name, label: island.name };
-  if (island.released) return { plate: CHART_LOCKED_PLATE, label: CHART_LOCKED_LABEL };
-  return { plate: islandComingSoonPlate(island.name), label: islandComingSoonLabel(island.name) };
 }
 
 /** A real island's Chart node — generated art (assets/INVENTORY.md,
@@ -96,12 +85,13 @@ export function ChartScreen({ playerName, progress, lifetimeDeliveries, onSailIn
         </div>
       )}
 
-      {ISLAND_ORDER.map((id) => {
+      {ISLAND_ORDER.filter((id) => ISLANDS[id].released).map((id) => {
         const open = isOpen(progress, id);
         const awake = isAwake(progress, id);
         const pos = POSITIONS[id];
         const island = ISLANDS[id];
-        const { plate, label } = islandSignage(open, island);
+        const plate = open ? island.name : CHART_LOCKED_PLATE;
+        const label = open ? island.name : CHART_LOCKED_LABEL;
         return (
           <div
             key={id}

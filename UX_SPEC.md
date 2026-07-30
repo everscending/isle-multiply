@@ -130,10 +130,9 @@ world, not on a text list.
    The tool rack gets a face, per STORY.md.
 4. **The tool lands on the rack** — glow use ②, then settles.
 5. A letter from the next island washes up, and that island's fog thins to a silhouette —
-   unless the next island is unreleased (ticket #25), in which case it stays a named
-   "coming soon" teaser rather than thinning further; the fog on the Chart now covers two
-   distinct cases, locked (skills not yet unlocked) and unreleased (`IslandDef.released`),
-   and only the former is meant to thin here.
+   unless the next island is unreleased (ticket #25), in which case it isn't on the Chart
+   to thin at all; `IslandDef.released` gates whether an island appears there before this
+   step can apply to it.
 
 **Rules:**
 

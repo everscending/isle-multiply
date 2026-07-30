@@ -135,16 +135,6 @@ export const CHART_INTRO_SIGNATURE = `— ${SKIP.name}`;
 export const CHART_LOCKED_PLATE = '? ? ?';
 export const CHART_LOCKED_LABEL = 'A sleeping island, hidden in fog';
 
-/** An unreleased island's plate/aria-label — naming it is the point, so it's the
- *  opposite of the locked case above (ticket #25). */
-export function islandComingSoonPlate(name: string): string {
-  return `${name} — coming soon`;
-}
-
-export function islandComingSoonLabel(name: string): string {
-  return `${name}, coming soon`;
-}
-
 /** e.g. "— Skip" — the chapter's own signature, not a screen literal. */
 export function bottleAttribution(chapter: BottleChapter): string {
   return `— ${chapter.signature}`;

@@ -28,7 +28,8 @@ thing derives from it as a pure function:
 | Problem difficulty | `skills[id].tier` |
 | Which problem comes next | `nextSkill(progress, island.skills)` |
 | The Harbor Arrival growth report | `MasteryEvent[]` emitted by the last run |
-| Which islands are fogged (locked) vs. named-but-unreleased | prerequisite graph position / `IslandDef.released` |
+| Which islands appear on the Chart at all | `IslandDef.released` |
+| Which visible islands are fogged (locked) | prerequisite graph position |
 | Tools on the rack | prerequisite graph position |
 
 There is no score, no coin balance, no streak counter — deliberately. Nothing
@@ -333,10 +334,10 @@ Three screens, switched by a discriminated union in `useGame`:
 - **TitleScreen** — name picker or continue. No auth, no login.
 - **ChartScreen** — the boat's chart. It is simultaneously the map, the level
   select, and the progress display; islands light gold when every skill in them
-  is mastered. Fairshare Cove, the 4th island, sits fogged as a named
-  "coming soon" teaser until `IslandDef.released` flips (ticket #25) — the
-  same fog also covers any island whose skills are still locked. The mastery
-  artifact and the navigation furniture are the same object, on purpose.
+  is mastered. Fairshare Cove is hidden from the Chart entirely until
+  `IslandDef.released` flips (ticket #25) — its implementation stays fully
+  wired underneath, just unreachable via the UI. The mastery artifact and the
+  navigation furniture are the same object, on purpose.
 - **IslandScreen** — the shared island shell (order card, delivery-run dots,
   play area, parrot, answer chips) plus the Harbor Arrival overlay.
 

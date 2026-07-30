@@ -34,4 +34,23 @@ describe('generateProblem', () => {
     expect(p.choices).toHaveLength(3);
     expect(p.choices).toContain(p.answer);
   });
+
+  /**
+   * equal-groups and arrays dropped from 3 tiers to 2 (ticket #35). Their top
+   * tier must still reach the old top factor band ([4, 9]), not the dropped
+   * middle band ([3, 7]) — the trap the ticket calls out explicitly.
+   */
+  describe('2-tier factor band mapping (ticket #35)', () => {
+    const nearOne = () => 0.999;
+
+    it('equal-groups tier 0 stays in the bottom band, tier 1 jumps straight to the top band', () => {
+      expect(generateProblem('equal-groups', 0, undefined, nearOne).b).toBe(5);
+      expect(generateProblem('equal-groups', 1, undefined, nearOne).b).toBe(9);
+    });
+
+    it('arrays tier 0 stays in the bottom band, tier 1 jumps straight to the top band', () => {
+      expect(generateProblem('arrays', 0, undefined, nearOne).b).toBe(5);
+      expect(generateProblem('arrays', 1, undefined, nearOne).b).toBe(9);
+    });
+  });
 });

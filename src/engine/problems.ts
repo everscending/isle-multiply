@@ -2,7 +2,7 @@
 // Each problem carries enough structure for the island mechanic to STAGE it
 // physically (crates, posts, planks), not just print it.
 
-import type { SkillId } from './skills';
+import { SKILLS, type SkillId } from './skills';
 
 export interface Problem {
   skill: SkillId;
@@ -68,6 +68,18 @@ const FACTOR_TIERS: [number, number][] = [
   [4, 9],
 ];
 
+/**
+ * Maps a skill's tier to a FACTOR_TIERS band, for skills whose band selection is
+ * just "spread evenly across FACTOR_TIERS" (equal-groups, arrays). At 2 tiers
+ * that lands on bands 0 and 2 (skipping the middle) so cutting a skill's tier
+ * count never caps it below its old top factor — see ticket #35. The Mirror is
+ * also 2-tier but has its own intentional offset (skips band 0, not the
+ * middle) and deliberately does not use this helper.
+ */
+function tierBand(skill: SkillId, tier: number): number {
+  return SKILLS[skill].tiers <= 2 ? tier * 2 : tier;
+}
+
 export function generateProblem(
   skill: SkillId,
   tier: number,
@@ -86,14 +98,14 @@ function generate(skill: SkillId, tier: number, rng: () => number): Problem {
   switch (skill) {
     case 'equal-groups': {
       // "a crates of b" — keep group count small enough to tap-and-count.
-      const [lo, hi] = FACTOR_TIERS[Math.min(tier, 2)];
+      const [lo, hi] = FACTOR_TIERS[tierBand(skill, tier)];
       const a = ri(2, Math.min(5, hi), rng);
       const b = ri(lo, hi, rng);
       return { skill, tier, a, b, answer: a * b, choices: makeChoices(a * b, a, b, rng) };
     }
     case 'arrays': {
       // rows × columns on the cargo deck.
-      const [lo, hi] = FACTOR_TIERS[Math.min(tier, 2)];
+      const [lo, hi] = FACTOR_TIERS[tierBand(skill, tier)];
       const a = ri(lo, Math.min(6, hi), rng);
       const b = ri(lo, hi, rng);
       return { skill, tier, a, b, answer: a * b, choices: makeChoices(a * b, a, b, rng) };

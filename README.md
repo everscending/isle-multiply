@@ -22,6 +22,13 @@ parent dashboard in v1.
   skill quietly **drops the kid back** to the prerequisite tier — no shame
   framing. Mastered skills stay in rotation (**spiral review**) and can be
   **demoted** if missed twice.
+- **Tiers** are difficulty bands *inside* one skill — independent of a skill's
+  `status` (locked → ready → practicing → mastered), which tracks progress
+  *through* those bands. Crate Packing's factor range widens from `[2, 5]` at
+  tier 0 to `[4, 9]` at its top tier, same mechanic and staging throughout.
+  Mastering a harbor skill takes ~9 correct answers of that skill (2 tiers ×
+  4-of-5 + 1 re-check); at 4 deliveries per run, waking Harbor of Groups
+  (both skills) takes ~20 problems, about five runs.
 - **No quiz screens** — problems appear inside the delivery-run play, at the
   moment of motivation, not as isolated tests.
 - **Feedback teaches, doesn't punish:** a wrong answer shows the shipment

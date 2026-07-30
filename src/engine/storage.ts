@@ -1,6 +1,7 @@
 // localStorage persistence — no accounts, no backend (v1). One save per browser.
 
 import { initProgress, type Progress } from './mastery';
+import { SKILLS, type SkillId } from './skills';
 
 const KEY = 'isle-multiply-save-v1';
 
@@ -20,6 +21,22 @@ export interface Save {
   pendingBottleChapterAt: number | null;
 }
 
+/**
+ * An old save can hold a tier that no longer exists if a skill's tier count
+ * was lowered after the save was written (see ticket #35). Clamp on read —
+ * same defaulting pattern as ADR-0008 — so no storage-key bump is needed.
+ */
+function clampTiers(progress: Progress): Progress {
+  const skills = { ...progress.skills };
+  for (const id of Object.keys(skills) as SkillId[]) {
+    const maxTier = SKILLS[id].tiers - 1;
+    if (skills[id].tier > maxTier) {
+      skills[id] = { ...skills[id], tier: maxTier };
+    }
+  }
+  return { ...progress, skills };
+}
+
 export function loadSave(): Save | null {
   try {
     const raw = localStorage.getItem(KEY);
@@ -28,6 +45,7 @@ export function loadSave(): Save | null {
     if (!save.playerName || !save.progress?.skills) return null;
     return {
       ...save,
+      progress: clampTiers(save.progress),
       lifetimeDeliveries: save.lifetimeDeliveries ?? 0,
       pendingBottleChapterAt: save.pendingBottleChapterAt ?? null,
     };

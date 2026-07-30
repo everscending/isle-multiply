@@ -99,9 +99,10 @@ describe('narrator determinism', () => {
 });
 
 describe('parrotLine content', () => {
-  it('draws staging lines from SKIP.staging', () => {
-    const line = parrotLine('staging', problemFor('equal-groups'));
-    expect(SKIP.staging).toContain(line);
+  it('is silent during staging — the mechanic hint carries the instruction there (ticket #26)', () => {
+    for (const skill of SKILL_IDS) {
+      expect(parrotLine('staging', problemFor(skill))).toBe('');
+    }
   });
 
   it('draws asking lines from SKIP.askingSkipCount for skip-counting, SKIP.asking otherwise', () => {

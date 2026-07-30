@@ -267,24 +267,27 @@
   max-width: 640px;
 }
 
+/* A manifest chip, not a headline (ticket #26) — the order is real cargo
+   info, present for reference, but during `staging` it must never outweigh
+   `.harbor-hint`, the line the child actually has to act on. */
 .order-card {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 12px 26px;
-  max-width: 640px;
+  gap: 1px;
+  padding: 5px 16px;
+  max-width: 380px;
 }
 
 .order-from {
   font-weight: 700;
-  font-size: 16px;
+  font-size: 11px;
   color: var(--ink-soft);
 }
 
 .order-text {
   font-family: var(--font-display);
-  font-size: 30px;
-  line-height: 1.15;
+  font-size: 16px;
+  line-height: 1.2;
 }
 
 /* Shared shape for a short chrome notice — a label line plus a short message.
@@ -308,10 +311,31 @@
   margin: 0;
 }
 
-/* Delivered by gull, on island entry (UX_SPEC §7). */
+/* Delivered by gull, on island entry (UX_SPEC §7) — a transient drop, not a
+   fixture: it animates in, holds, then leaves (ticket #26), rather than
+   sitting parked under the order card for the whole run. */
 .memo-card {
   padding: 8px 20px;
   max-width: 520px;
+}
+
+@keyframes gull-drop-in {
+  0% { transform: translateY(-60px) rotate(-1.5deg); opacity: 0; }
+  60% { transform: translateY(6px) rotate(-1.5deg); opacity: 1; }
+  100% { transform: translateY(0) rotate(-1.5deg); opacity: 1; }
+}
+
+@keyframes gull-drop-out {
+  0% { transform: translateY(0) rotate(-1.5deg); opacity: 1; }
+  100% { transform: translateY(-46px) rotate(-4deg); opacity: 0; }
+}
+
+.memo-card--dropping {
+  animation: gull-drop-in 0.45s ease-out both;
+}
+
+.memo-card--leaving {
+  animation: gull-drop-out 0.45s ease-in both;
 }
 
 .delivery-dots {
@@ -428,14 +452,24 @@
   gap: 10px;
 }
 
+/* The one line a child must read during `staging` — deliberately the
+   largest, highest-contrast type on the screen there (ticket #26): louder
+   than `.order-text`, `.parrot-bubble`, and `.harbor-tally`, all of which
+   used to out-shout it. The ink outline is a box-shadow ring, not a `border`,
+   on purpose: harborRowLayout.ts's HINT_H hard-codes this element's real
+   rendered height to budget the array-staging row grid's vertical space
+   (ticket #18), and a `border` would add another 8px of layout height on
+   top of the font-size bump — a box-shadow ring paints the same crisp
+   outline without costing layout height, keeping HINT_H's headroom intact. */
 .harbor-hint {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 22px;
+  font-weight: 800;
+  font-size: 36px;
   color: var(--ink);
-  background: rgba(255, 246, 227, 0.85);
-  border-radius: 12px;
-  padding: 4px 18px;
+  background: var(--paper);
+  border-radius: 14px;
+  box-shadow: 0 0 0 4px var(--ink), 6px 6px 0 rgba(58, 46, 42, 0.28);
+  padding: 6px 24px;
   min-height: 36px;
   /* Forces its own compositor layer from first paint — same starved-raster
      bug as `.island-chart-btn` (ticket #19): this sits directly over the

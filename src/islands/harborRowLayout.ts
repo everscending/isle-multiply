@@ -43,7 +43,11 @@ const RACK_H = 96; // .tool-peg { height: 68px } + .tool-rack { padding: 10px 22
                     // `.tool-rack--island`'s own 88px min-height, which never governs
 const SAFETY_MARGIN = 12; // cross-browser font-rendering cushion
 
-const HINT_H = 46; // measured 44px
+const HINT_H = 56; // measured 55px — `.harbor-hint` grew (ticket #26: largest,
+                    // highest-contrast text on screen during staging); its
+                    // ink outline is a box-shadow ring, not a `border`,
+                    // precisely so this stays this small (see the comment
+                    // on `.harbor-hint` in screens.css)
 const TALLY_H = 78; // measured 75px
 // `.harbor-play`'s own gap is 22px (screens.css), but that's too much to
 // afford twice over (hint→rows, rows→tally) in array mode — screens.css's

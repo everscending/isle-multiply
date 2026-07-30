@@ -10,7 +10,7 @@
 //    graph back ("supplies from an earlier island").
 //  - Mastered skills stay in spiral review; 2 consecutive review misses demote.
 
-import { REACHABLE_SKILLS, SKILLS, type SkillId } from './skills';
+import { ISLANDS, REACHABLE_SKILLS, SKILLS, type IslandId, type SkillId } from './skills';
 
 export type SkillStatus = 'locked' | 'ready' | 'practicing' | 'mastered';
 
@@ -44,7 +44,13 @@ export type MasteryEvent =
   | { type: 'tier-down'; skill: SkillId; tier: number }
   | { type: 'drop-back'; skill: SkillId; to: SkillId }
   | { type: 'demoted'; skill: SkillId }
-  | { type: 'unlocked'; skill: SkillId };
+  /**
+   * `islandOpened` is the island this unlock just made sailable — set only when no
+   * other skill on that island was reachable before this flip, null otherwise
+   * (ticket #33: the narrator needs this to tell "new order at the harbor you're
+   * docked at" apart from "a new island just opened").
+   */
+  | { type: 'unlocked'; skill: SkillId; islandOpened: IslandId | null };
 
 const WINDOW = 5;
 const NEEDED = 4;
@@ -72,15 +78,26 @@ function prereqSatisfied(s: SkillState): boolean {
   return s.status === 'mastered' || (s.status === 'practicing' && s.tier >= 1);
 }
 
+/** Whether some OTHER skill on this island is already reachable (non-locked) — the
+ *  same "open" test as the Chart's `isOpen` (ChartScreen.tsx), just evaluated skill-
+ *  by-skill as `refreshUnlocks` walks. Declaration order is load-bearing: within one
+ *  pass, an island flipped open by an earlier skill already reads as open here. */
+function islandAlreadyOpen(p: Progress, islandId: IslandId, exclude: SkillId): boolean {
+  return ISLANDS[islandId].skills.some((id) => id !== exclude && p.skills[id].status !== 'locked');
+}
+
 function refreshUnlocks(p: Progress, events: MasteryEvent[]): void {
   for (const def of Object.values(SKILLS)) {
     const s = p.skills[def.id];
     if (s.status === 'locked' && def.prereqs.every((id) => prereqSatisfied(p.skills[id]))) {
+      // Computed before the flip below, from the state prior skills in THIS pass left behind.
+      const islandOpened =
+        def.island !== null && !islandAlreadyOpen(p, def.island, def.id) ? def.island : null;
       // Status still flips — the prerequisite graph stays intact and
       // drop-back can still pin this skill. Only the ANNOUNCEMENT is gated.
       s.status = 'ready';
       if (REACHABLE_SKILLS.includes(def.id)) {
-        events.push({ type: 'unlocked', skill: def.id });
+        events.push({ type: 'unlocked', skill: def.id, islandOpened });
       }
     }
   }

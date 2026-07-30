@@ -23,13 +23,13 @@ export interface RunState {
   stopIndex: number;
   /** First-try results of completed stops. */
   results: boolean[];
-  /** Mastery events accumulated across the run (fuels Harbor Arrival). */
+  /** Mastery events accumulated across the run (fuels Orders Cleared). */
   events: MasteryEvent[];
   problem: Problem;
   arrived: boolean;
   /** Chosen once on island entry (UX_SPEC §7) — same island, same memo. */
   tallymanMemo: string | null;
-  /** The Bottle chapter unlocked during this run, if any — surfaced at Harbor Arrival. */
+  /** The Bottle chapter unlocked during this run, if any — surfaced at Orders Cleared. */
   bottleChapter: BottleChapter | null;
 }
 
@@ -140,7 +140,7 @@ export function useGame() {
     [save, run, persist, pin],
   );
 
-  const keepSailing = useCallback(() => {
+  const loadUpAgain = useCallback(() => {
     if (!save || !run) return;
     setRun({
       islandId: run.islandId,
@@ -171,7 +171,7 @@ export function useGame() {
     resetGame,
     sailIn,
     completeStop,
-    keepSailing,
+    loadUpAgain,
     backToChart,
   };
 }

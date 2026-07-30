@@ -77,7 +77,7 @@ describe('useGame drop-back pin', () => {
     expect(localStorage.getItem('isle-multiply-save-v1')).not.toMatch(/pin/i);
 
     // Behavioural half: the held pin is what gets served next, not just discarded.
-    act(() => harness.current.keepSailing());
+    act(() => harness.current.loadUpAgain());
     expect(harness.current.run?.problem.skill).toBe('skip-counting');
   });
 
@@ -100,7 +100,7 @@ describe('useGame drop-back pin', () => {
   });
 });
 
-describe('narrative beats (UX_SPEC §7): Tallyman memo on entry, Bottle at Harbor Arrival', () => {
+describe('narrative beats (UX_SPEC §7): Tallyman memo on entry, Bottle at Orders Cleared', () => {
   let harness: ReturnType<typeof renderUseGame>;
 
   beforeEach(() => {
@@ -118,13 +118,13 @@ describe('narrative beats (UX_SPEC §7): Tallyman memo on entry, Bottle at Harbo
     expect(harness.current.run?.tallymanMemo).toBe(tallymanMemo(ISLANDS.harbor));
   });
 
-  it('re-entering an island (keepSailing) re-picks the same memo and clears the Bottle slot', () => {
+  it('re-entering an island (loadUpAgain) re-picks the same memo and clears the Bottle slot', () => {
     act(() => harness.current.startNew('Test'));
     act(() => harness.current.sailIn('harbor'));
     for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true));
     expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[0]);
 
-    act(() => harness.current.keepSailing());
+    act(() => harness.current.loadUpAgain());
     expect(harness.current.run?.tallymanMemo).toBe(tallymanMemo(ISLANDS.harbor));
     expect(harness.current.run?.bottleChapter).toBeNull();
   });
@@ -138,19 +138,19 @@ describe('narrative beats (UX_SPEC §7): Tallyman memo on entry, Bottle at Harbo
     expect(harness.current.save?.lifetimeDeliveries).toBe(2);
   });
 
-  it('surfaces a Bottle chapter the moment its lifetime-delivery count is reached, even mid-run, and holds it to Harbor Arrival', () => {
+  it('surfaces a Bottle chapter the moment its lifetime-delivery count is reached, even mid-run, and holds it to Orders Cleared', () => {
     act(() => harness.current.startNew('Test'));
     act(() => harness.current.sailIn('harbor'));
     // Run 1: deliveries 1-4 -> chapter[0] (at: 4) unlocks on the last stop of the run.
     for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true));
     expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[0]);
 
-    act(() => harness.current.keepSailing());
+    act(() => harness.current.loadUpAgain());
     // Run 2: deliveries 5-8 -> nothing unlocks (chapter[1] is at 10, not a run boundary).
     for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true));
     expect(harness.current.run?.bottleChapter).toBeNull();
 
-    act(() => harness.current.keepSailing());
+    act(() => harness.current.loadUpAgain());
     // Run 3: delivery 10 lands mid-run (2nd stop) — must surface there, not wait for arrival.
     act(() => harness.current.completeStop(true));
     act(() => harness.current.completeStop(true));
@@ -161,11 +161,11 @@ describe('narrative beats (UX_SPEC §7): Tallyman memo on entry, Bottle at Harbo
     expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[1]);
   });
 
-  it('never loses a Bottle chapter to an early "Back to Chart" — it survives to the next Harbor Arrival reached, even on a different island', () => {
+  it('never loses a Bottle chapter to an early "Back to Chart" — it survives to the next Orders Cleared reached, even on a different island', () => {
     act(() => harness.current.startNew('Test'));
     act(() => harness.current.sailIn('harbor'));
     for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true)); // deliveries 1-4
-    act(() => harness.current.keepSailing());
+    act(() => harness.current.loadUpAgain());
     for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true)); // deliveries 5-8
 
     act(() => harness.current.sailIn('harbor'));
@@ -174,7 +174,7 @@ describe('narrative beats (UX_SPEC §7): Tallyman memo on entry, Bottle at Harbo
     act(() => harness.current.completeStop(true));
     expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[1]);
 
-    // Abandon before this run's own Harbor Arrival — a naive run-only implementation
+    // Abandon before this run's own Orders Cleared — a naive run-only implementation
     // would drop the unlocked chapter here, forever (chapterUnlockedAt never re-fires).
     act(() => harness.current.backToChart());
     expect(harness.current.run).toBeNull();
@@ -182,13 +182,13 @@ describe('narrative beats (UX_SPEC §7): Tallyman memo on entry, Bottle at Harbo
     // Re-enter a DIFFERENT island; the still-owed chapter must ride along...
     act(() => harness.current.sailIn('cove'));
     expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[1]);
-    // ...and surface at THIS run's Harbor Arrival, without needing another unlock.
+    // ...and surface at THIS run's Orders Cleared, without needing another unlock.
     for (let i = 0; i < 4; i++) act(() => harness.current.completeStop(true));
     expect(harness.current.run?.arrived).toBe(true);
     expect(harness.current.run?.bottleChapter).toEqual(BOTTLE_CHAPTERS[1]);
 
     // And it's consumed — the next run starts owing nothing.
-    act(() => harness.current.keepSailing());
+    act(() => harness.current.loadUpAgain());
     expect(harness.current.run?.bottleChapter).toBeNull();
   });
 

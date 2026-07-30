@@ -1,5 +1,5 @@
 // The shared island shell: order card, delivery-run dots, play area (mechanic),
-// answer chips, parrot, and the Harbor Arrival overlay. Each island plugs a
+// answer chips, parrot, and the Orders Cleared overlay. Each island plugs a
 // mechanic component into the play area — the chrome never changes.
 
 import { useEffect, useState } from 'react';
@@ -14,14 +14,14 @@ import {
   type Phase,
   orderLine,
   parrotLine,
-  growthLine,
+  growthReport,
   deliveryProgressLabel,
   arrivalSummary,
   bottleAttribution,
   CHART_BUTTON,
   RETRY_BUTTON,
-  HARBOR_ARRIVAL_TITLE,
-  KEEP_SAILING_BUTTON,
+  ORDERS_CLEARED_TITLE,
+  LOAD_UP_AGAIN_BUTTON,
   BACK_TO_CHART_BUTTON,
   STEADY_SAILING_LINE,
   TALLYMAN_LABEL,
@@ -41,7 +41,7 @@ export interface MechanicProps {
 interface Props {
   run: RunState;
   onStopComplete: (firstTry: boolean) => void;
-  onKeepSailing: () => void;
+  onLoadUpAgain: () => void;
   onBackToChart: () => void;
 }
 
@@ -56,7 +56,7 @@ const MEMO_EXIT_MS = 450;
 
 type MemoPhase = 'in' | 'out' | 'gone';
 
-export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart }: Props) {
+export function IslandScreen({ run, onStopComplete, onLoadUpAgain, onBackToChart }: Props) {
   const island = ISLANDS[run.islandId];
   const problem = run.problem;
   const [phase, setPhase] = useState<Phase>('staging');
@@ -214,10 +214,10 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
       </footer>
 
       {run.arrived && (
-        <HarborArrival
+        <OrdersCleared
           run={run}
           islandName={island.name}
-          onKeepSailing={onKeepSailing}
+          onLoadUpAgain={onLoadUpAgain}
           onBackToChart={onBackToChart}
         />
       )}
@@ -225,27 +225,27 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
   );
 }
 
-/* ---------- Harbor Arrival: the end-of-run growth report ---------- */
+/* ---------- Orders Cleared: the end-of-run growth report ---------- */
 
-function HarborArrival({
+function OrdersCleared({
   run,
   islandName,
-  onKeepSailing,
+  onLoadUpAgain,
   onBackToChart,
 }: {
   run: RunState;
   islandName: string;
-  onKeepSailing: () => void;
+  onLoadUpAgain: () => void;
   onBackToChart: () => void;
 }) {
   const delivered = run.results.filter(Boolean).length;
-  const lines = run.events.map(growthLine);
+  const lines = growthReport(run.events, run.islandId);
   const woke = lines.some((l) => l.kind === 'gold');
 
   return (
     <div className="arrival-scrim">
       <div className={`arrival-card paper-card pop-in ${woke ? 'mastery-glow' : ''}`}>
-        <h2 className="arrival-title">{HARBOR_ARRIVAL_TITLE}</h2>
+        <h2 className="arrival-title">{ORDERS_CLEARED_TITLE}</h2>
         <p className="arrival-sub">{arrivalSummary(delivered, run.results.length, islandName)}</p>
         <div className="arrival-dots">
           {run.results.map((r, i) => (
@@ -268,8 +268,8 @@ function HarborArrival({
           </div>
         )}
         <div className="arrival-actions">
-          <button className="btn-chunk" onClick={onKeepSailing}>
-            {KEEP_SAILING_BUTTON}
+          <button className="btn-chunk" onClick={onLoadUpAgain}>
+            {LOAD_UP_AGAIN_BUTTON}
           </button>
           <button className="btn-chunk btn-chunk--ghost" onClick={onBackToChart}>
             {BACK_TO_CHART_BUTTON}

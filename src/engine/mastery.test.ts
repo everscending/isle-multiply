@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chartProgress,
   initProgress,
+  isAwake,
   isIslandOpen,
   islandProgress,
   nextSkill,
@@ -115,12 +117,7 @@ describe('weakestActiveSkill', () => {
   });
 });
 
-/**
- * Ticket #34: the Chart needs "how much of this harbor is left" — a rung per
- * tier climbed plus one for the spaced re-check, summed across an island's
- * skills. Deliberately not "skills mastered": that metric reads 0 of 2 for
- * the first twenty-nine problems on Harbor of Groups, which is the bug.
- */
+/** Ticket #34: see the rung-rules doc comment on `islandProgress` itself. */
 describe('islandProgress', () => {
   it('is 0 earned on a fresh save, total is the sum of (tiers + 1) across the island’s skills', () => {
     const p = initProgress();
@@ -160,6 +157,46 @@ describe('islandProgress', () => {
     p = withSkill(p, 'arrays', { status: 'mastered' });
     const result = islandProgress(p, 'harbor');
     expect(result.earned).toBe(result.total);
+  });
+});
+
+/** Ticket #34: extracted alongside `isIslandOpen` — the Chart's own module-local
+ *  `isAwake` duplicated this and #34's spec named it for the same extraction. */
+describe('isAwake', () => {
+  it('is false until every skill on the island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    expect(isAwake(p, 'harbor')).toBe(false);
+  });
+
+  it('is true once every skill on a released island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    expect(isAwake(p, 'harbor')).toBe(true);
+  });
+
+  it('stays false for an unreleased island even if a stale save has every skill mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'division', { status: 'mastered' });
+    expect(isAwake(p, 'cove')).toBe(false);
+  });
+});
+
+/** Ticket #34: the Chart's one global rung line — sums `islandProgress` across
+ *  open islands only, so it can never leak how much climbing a fogged island holds. */
+describe('chartProgress', () => {
+  it('sums islandProgress across every open island', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1 });
+    expect(chartProgress(p)).toEqual({ earned: 1, total: 6 });
+  });
+
+  it('never counts a fogged island, even as more islands open', () => {
+    let p = initProgress();
+    p = withSkill(p, 'skip-counting', { status: 'ready' }); // opens Reef
+    // Harbor (2+1)+(2+1)=6, Reef (3+1)+(2+1)=7 -> 13. Mills stays fogged, uncounted.
+    expect(chartProgress(p)).toEqual({ earned: 0, total: 13 });
   });
 });
 

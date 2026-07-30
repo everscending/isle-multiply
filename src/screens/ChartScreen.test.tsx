@@ -101,7 +101,8 @@ describe('per-island rung meter (ticket #34)', () => {
     // Harbor is the only open island on a fresh save, so every rung mark belongs to it.
     const rungCount = (markup.match(/chart-progress-rung(?!-)/g) ?? []).length;
     expect(rungCount).toBe(total);
-    expect(markup).not.toMatch(/chart-progress--dim[^]*Harbor of Groups/);
+    // Harbor is the only open island and it's selected, so no meter is dimmed anywhere.
+    expect(markup).not.toContain('chart-progress--dim');
   });
 
   it('gives an unselected but open island the same meter, dimmed', () => {
@@ -137,7 +138,12 @@ describe('per-island rung meter (ticket #34)', () => {
     expect(earned).toBe(total);
     const markup = html(progress);
     expect(markup).toContain(`Harbor of Groups, ${earned} of ${total}`);
-    expect(markup).not.toMatch(/chart-progress[^"]*gold/);
+    // Every rung reads lime (chart-progress-rung--earned); gold lives on the
+    // button's mastery-glow only, never on the meter itself.
+    const earnedRungCount = (markup.match(/chart-progress-rung chart-progress-rung--earned/g) ?? []).length;
+    expect(earnedRungCount).toBe(total);
+    expect(markup).toContain('chart-island-btn mastery-glow');
+    expect(markup).not.toContain('chart-progress--gold');
   });
 });
 
@@ -163,5 +169,16 @@ describe('Chart header rung line (ticket #34)', () => {
     const markup = html(progress);
     expect(markup).toContain(`1 of ${REACHABLE_SKILLS.length} skills woken`);
     expect(markup).not.toMatch(/rungs climbed/);
+  });
+
+  it('excludes fogged islands from the rung tally, so the total is never inflated by unseen islands', () => {
+    const progress = initProgress();
+    progress.clock = 4;
+    progress.skills['equal-groups'].tier = 1;
+    progress.skills['equal-groups'].status = 'practicing';
+    const markup = html(progress);
+    // Only Harbor (6 rungs) is open; Reef and Mills stay fogged and must not
+    // inflate the denominator to the full released-map total of 20.
+    expect(markup).toMatch(/1 of 6 rungs climbed/);
   });
 });

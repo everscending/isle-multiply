@@ -6,7 +6,7 @@
 // a customer's order silently rewords itself while a child is reading it.
 
 import type { Problem } from '../engine/problems';
-import { SKILLS, type IslandDef } from '../engine/skills';
+import { ISLANDS, SKILLS, type IslandDef, type IslandId, type SkillId } from '../engine/skills';
 import type { MasteryEvent } from '../engine/mastery';
 import { SKIP, TALLYMAN, TALLYMAN_MEMOS, PREMISE, GOAL_LINE, WHOS_WHO, line } from './characters';
 import type { PremiseBeat, WhoIsEntry } from './characters';
@@ -82,7 +82,7 @@ export function tallymanMemo(island: IslandDef): string | null {
 }
 
 /** The chapter that unlocks on this exact delivery count, or null. Fires once
- *  per chapter, at Harbor Arrival — not "the latest chapter so far". */
+ *  per chapter, at Orders Cleared — not "the latest chapter so far". */
 export function bottleChapter(lifetimeDeliveries: number): BottleChapter | null {
   return chapterUnlockedAt(lifetimeDeliveries);
 }
@@ -115,8 +115,11 @@ function orderBody(p: Problem, cargoSeed: number): string {
 
 export const CHART_BUTTON = 'Chart';
 export const RETRY_BUTTON = 'Try again!';
-export const HARBOR_ARRIVAL_TITLE = 'Harbor Arrival';
-export const KEEP_SAILING_BUTTON = 'Keep sailing!';
+// Named for the moment it actually fires at (ticket #33): the boat already sailed in
+// two screens ago, and this panel closes out a finished batch of deliveries, not an
+// arrival. `Back to Chart` is the one option that involves travel — it stays as-is.
+export const ORDERS_CLEARED_TITLE = 'Orders Cleared';
+export const LOAD_UP_AGAIN_BUTTON = 'Load up again!';
 export const BACK_TO_CHART_BUTTON = 'Back to Chart';
 export const STEADY_SAILING_LINE = 'Steady sailing — the streak builds!';
 export const TALLYMAN_LABEL = TALLYMAN.name;
@@ -124,10 +127,11 @@ export const BOTTLE_LABEL = 'A bottle washed ashore.';
 
 /** The Title screen's tagline — the player's position, not an unattributed
  *  villain quote (ticket #30; the bare Decree is #20's defect). The Decree
- *  itself stays canon, attributed, in `PREMISE` beat 2. */
-/** Deliberately short: the Prologue (#32) states the premise on first launch,
- *  so the title screen only needs the verb and the reward. Names grouping,
- *  because that is the player's actual edge over the Tallyman's one-at-a-time
+ *  itself stays canon, attributed, in `PREMISE` beat 2.
+ *
+ *  Deliberately short (ticket #36): the Prologue (#32) states the premise on
+ *  first launch, so this only needs the verb and the reward. It names
+ *  grouping, because that is the player's actual edge over the one-at-a-time
  *  decree — an earlier version promised "a fast boat", which is the wrong
  *  verb entirely; nothing in the game is solved by sailing quickly.
  *
@@ -165,6 +169,19 @@ export const CHART_NO_PROGRESS_LINE =
 export const CHART_LOCKED_PLATE = '? ? ?';
 export const CHART_LOCKED_LABEL = 'A sleeping island, hidden in fog';
 
+/** ticket #29: the Chart's header names where the boat is actually headed,
+ *  alongside the mastery tally — a tally alone isn't something a child can act on. */
+export function chartNextStopLine(islandName: string): string {
+  return `Next stop: ${islandName}`;
+}
+
+/** The Chart header's mastery tally. "Charted" ties the line to the screen
+ *  itself and to the mapmaking fiction, leaving "awake/asleep" reserved for
+ *  islands (`isAwake` in ChartScreen.tsx) rather than overloading it here. */
+export function chartMasteryTallyLine(mastered: number, total: number): string {
+  return `${mastered} of ${total} skills charted`;
+}
+
 /** e.g. "— Skip" — the chapter's own signature, not a screen literal. */
 export function bottleAttribution(chapter: BottleChapter): string {
   return `— ${chapter.signature}`;
@@ -172,6 +189,25 @@ export function bottleAttribution(chapter: BottleChapter): string {
 
 export function deliveryProgressLabel(current: number, total: number): string {
   return `Delivery ${current} of ${total}`;
+}
+
+/** ticket #34: the Chart header once the player is underway (`clock > 0`)
+ *  but hasn't mastered a skill yet — the true rung tally in place of
+ *  `CHART_NO_PROGRESS_LINE`, which is only accurate at `clock === 0`. */
+export function chartRungsProgressLine(earned: number, total: number): string {
+  return `${earned} of ${total} rungs climbed so far.`;
+}
+
+/** An island's rung tally, shown on its Chart plate (ticket #34) — e.g. "2 of 8". */
+export function islandRungsLabel(earned: number, total: number): string {
+  return `${earned} of ${total}`;
+}
+
+/** An open island button's full aria-label: its name plus the same rung
+ *  tally the visible meter shows (ticket #34) — e.g. "Harbor of Groups, 2 of
+ *  8". Composed here, not in ChartScreen, per ADR-0004. */
+export function islandAriaLabel(islandName: string, earned: number, total: number): string {
+  return `${islandName}, ${islandRungsLabel(earned, total)}`;
 }
 
 export function arrivalSummary(delivered: number, total: number, islandName: string): string {
@@ -184,8 +220,14 @@ export interface GrowthLine {
   kind: 'up' | 'down' | 'gold';
 }
 
-/** The growth-report line for one mastery event, keyed off SKILLS' player-facing name. */
-export function growthLine(event: MasteryEvent): GrowthLine {
+/** An `unlocked` event, pulled out of `MasteryEvent` so `growthLine` below can stay
+ *  typed to the events that render 1:1 — `unlocked` never does (see `growthReport`). */
+type UnlockedEvent = Extract<MasteryEvent, { type: 'unlocked' }>;
+
+/** The growth-report line for one mastery event, keyed off SKILLS' player-facing name.
+ *  Excludes `unlocked`: that event needs the run's current island and its sibling
+ *  events (for reef-style grouping) to render correctly, so it's `growthReport`'s job. */
+export function growthLine(event: Exclude<MasteryEvent, UnlockedEvent>): GrowthLine {
   const name = SKILLS[event.skill].name;
   switch (event.type) {
     case 'tier-up':
@@ -194,12 +236,67 @@ export function growthLine(event: MasteryEvent): GrowthLine {
       return { text: `${name} — one more check coming…`, kind: 'up' };
     case 'mastered':
       return { text: `${name} WOKE UP!`, kind: 'gold' };
-    case 'unlocked':
-      return { text: `New waters open: ${name}`, kind: 'up' };
     case 'tier-down':
     case 'drop-back':
       return { text: `${name} needs supplies — we'll circle back`, kind: 'down' };
     case 'demoted':
       return { text: `${name} got rusty — quick polish soon`, kind: 'down' };
   }
+}
+
+/** The island every `unlocked` event's skill belongs to. Safe to assume non-null:
+ *  `unlocked` only ever fires for REACHABLE_SKILLS (mastery.ts), which by
+ *  definition all have a released island. */
+function unlockedSkillIsland(skill: SkillId): IslandId {
+  return SKILLS[skill].island as IslandId;
+}
+
+function unlockedSkillLine(skill: SkillId): GrowthLine {
+  return { text: `${SKILLS[skill].name} ▲`, kind: 'up' };
+}
+
+/** The skill's island was already open before this unlock — name where the new
+ *  order landed: the harbor the player is docked at, or another open island. */
+function unlockedOnOpenIslandLine(skill: SkillId, currentIslandId: IslandId): GrowthLine {
+  const island = unlockedSkillIsland(skill);
+  const name = SKILLS[skill].name;
+  return island === currentIslandId
+    ? { text: `New order at this harbor: ${name} ▲`, kind: 'up' }
+    : { text: `New order at ${ISLANDS[island].name}: ${name} ▲`, kind: 'up' };
+}
+
+/**
+ * The full growth report for a run's events (ticket #33). Everything but `unlocked`
+ * renders 1:1 via `growthLine`. `unlocked` needs three-way disambiguation — same
+ * harbor, a different already-open island, or a brand-new island — and a newly
+ * opened island's co-unlocked skills (e.g. reef's skip-counting + square-facts, which
+ * unlock in the same `refreshUnlocks` pass) collapse under one grouped header instead
+ * of announcing "new waters" twice for one island.
+ */
+export function growthReport(events: MasteryEvent[], currentIslandId: IslandId): GrowthLine[] {
+  const lines: GrowthLine[] = [];
+  for (let i = 0; i < events.length; i++) {
+    const event = events[i];
+    if (event.type !== 'unlocked') {
+      lines.push(growthLine(event));
+      continue;
+    }
+    if (event.islandOpened === null) {
+      lines.push(unlockedOnOpenIslandLine(event.skill, currentIslandId));
+      continue;
+    }
+    lines.push({ text: `NEW WATERS OPEN: ${ISLANDS[event.islandOpened].name}`, kind: 'up' });
+    lines.push(unlockedSkillLine(event.skill));
+    // Sweep up any co-unlocked siblings on the same newly-opened island (their own
+    // islandOpened already reads null, since this event opened it first).
+    while (
+      i + 1 < events.length &&
+      events[i + 1].type === 'unlocked' &&
+      unlockedSkillIsland((events[i + 1] as UnlockedEvent).skill) === event.islandOpened
+    ) {
+      i++;
+      lines.push(unlockedSkillLine((events[i] as UnlockedEvent).skill));
+    }
+  }
+  return lines;
 }

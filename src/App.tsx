@@ -31,7 +31,7 @@ export default function App() {
         <IslandScreen
           run={game.run}
           onStopComplete={game.completeStop}
-          onKeepSailing={game.keepSailing}
+          onLoadUpAgain={game.loadUpAgain}
           onBackToChart={game.backToChart}
         />
       )}

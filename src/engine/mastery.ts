@@ -10,7 +10,7 @@
 //    graph back ("supplies from an earlier island").
 //  - Mastered skills stay in spiral review; 2 consecutive review misses demote.
 
-import { REACHABLE_SKILLS, SKILLS, type SkillId } from './skills';
+import { ISLAND_ORDER, ISLANDS, REACHABLE_SKILLS, SKILLS, type IslandId, type SkillId } from './skills';
 
 export type SkillStatus = 'locked' | 'ready' | 'practicing' | 'mastered';
 
@@ -44,7 +44,13 @@ export type MasteryEvent =
   | { type: 'tier-down'; skill: SkillId; tier: number }
   | { type: 'drop-back'; skill: SkillId; to: SkillId }
   | { type: 'demoted'; skill: SkillId }
-  | { type: 'unlocked'; skill: SkillId };
+  /**
+   * `islandOpened` is the island this unlock just made sailable — set only when no
+   * other skill on that island was reachable before this flip, null otherwise
+   * (ticket #33: the narrator needs this to tell "new order at the harbor you're
+   * docked at" apart from "a new island just opened").
+   */
+  | { type: 'unlocked'; skill: SkillId; islandOpened: IslandId | null };
 
 const WINDOW = 5;
 const NEEDED = 4;
@@ -72,15 +78,77 @@ function prereqSatisfied(s: SkillState): boolean {
   return s.status === 'mastered' || (s.status === 'practicing' && s.tier >= 1);
 }
 
+/** An island can be sailed to once it's released and any of its skills is unlocked —
+ *  the single source `ChartScreen.tsx` renders from (it has no derivation of its own). */
+export function isIslandOpen(p: Progress, id: IslandId): boolean {
+  const island = ISLANDS[id];
+  return island.released && island.skills.some((s) => p.skills[s].status !== 'locked');
+}
+
+/** An island is AWAKE (lit gold) when it's released and all its skills are mastered.
+ *  Gating on `released` too keeps a stale save with an unreleased skill already
+ *  mastered from rendering a gold island that refuses to open. */
+export function isAwake(p: Progress, id: IslandId): boolean {
+  const island = ISLANDS[id];
+  return island.released && island.skills.every((s) => p.skills[s].status === 'mastered');
+}
+
+/**
+ * How much of an island's climb is done, in rungs: a skill's ladder is
+ * `def.tiers + 1` discrete steps (see ticket #34), summed across the
+ * island's skills. Rungs earned per skill: mastered = full, a cleared top
+ * tier awaiting its spaced re-check = `def.tiers`, otherwise the current tier.
+ */
+export function islandProgress(p: Progress, id: IslandId): { earned: number; total: number } {
+  let earned = 0;
+  let total = 0;
+  for (const skillId of ISLANDS[id].skills) {
+    const def = SKILLS[skillId];
+    const s = p.skills[skillId];
+    const rungs = def.tiers + 1;
+    total += rungs;
+    if (s.status === 'mastered') {
+      earned += rungs;
+    } else if (s.status === 'practicing') {
+      earned += s.recheckAt !== null ? def.tiers : s.tier;
+    }
+  }
+  return { earned, total };
+}
+
+/**
+ * `islandProgress` summed across every OPEN island only — never a fogged
+ * one, so this can't leak how much climbing an unrevealed island holds
+ * (ticket #34's same rule for the per-island meter, applied to the Chart's
+ * one global rung tally).
+ */
+export function chartProgress(p: Progress): { earned: number; total: number } {
+  let earned = 0;
+  let total = 0;
+  for (const id of ISLAND_ORDER) {
+    if (!isIslandOpen(p, id)) continue;
+    const rungs = islandProgress(p, id);
+    earned += rungs.earned;
+    total += rungs.total;
+  }
+  return { earned, total };
+}
+
 function refreshUnlocks(p: Progress, events: MasteryEvent[]): void {
   for (const def of Object.values(SKILLS)) {
     const s = p.skills[def.id];
     if (s.status === 'locked' && def.prereqs.every((id) => prereqSatisfied(p.skills[id]))) {
+      // Computed before the flip below: `s` (== p.skills[def.id]) is still 'locked' here
+      // (guaranteed by the `if` above), so `isIslandOpen` naturally reads this skill as
+      // closed and can't mistake itself for an already-open sibling. Declaration order is
+      // load-bearing: within one pass, an island flipped open by an earlier skill in THIS
+      // loop already reads as open here.
+      const islandOpened = def.island !== null && !isIslandOpen(p, def.island) ? def.island : null;
       // Status still flips — the prerequisite graph stays intact and
       // drop-back can still pin this skill. Only the ANNOUNCEMENT is gated.
       s.status = 'ready';
       if (REACHABLE_SKILLS.includes(def.id)) {
-        events.push({ type: 'unlocked', skill: def.id });
+        events.push({ type: 'unlocked', skill: def.id, islandOpened });
       }
     }
   }
@@ -168,6 +236,27 @@ export function recordResult(
   return { progress: p, events };
 }
 
+/** A skill is ACTIVE — eligible to be served — once it's unlocked and not
+ *  resting on a spaced re-check gap. */
+function activeSkillsIn(p: Progress, skillIds: SkillId[]): SkillId[] {
+  return skillIds.filter((id) => {
+    const s = p.skills[id];
+    if (s.status === 'ready') return true;
+    if (s.status !== 'practicing') return false;
+    // Re-check armed but gap not elapsed: rest this skill so the re-check is spaced.
+    return !(s.recheckAt !== null && p.clock < s.recheckAt);
+  });
+}
+
+/** Weakest first: lowest tier, then fewest window wins. */
+function weakestFirst(p: Progress, skillIds: SkillId[]): SkillId[] {
+  return [...skillIds].sort((a, b) => {
+    const sa = p.skills[a];
+    const sb = p.skills[b];
+    return sa.tier - sb.tier || sa.window.filter(Boolean).length - sb.window.filter(Boolean).length;
+  });
+}
+
 /**
  * Pick the next skill to serve on an island.
  * A pin (from a drop-back) always wins, even for a skill outside this
@@ -191,22 +280,25 @@ export function nextSkill(
     return mastered[Math.floor(rng() * mastered.length)];
   }
 
-  const active = islandSkills.filter((id) => {
-    const s = p.skills[id];
-    if (s.status === 'ready') return true;
-    if (s.status !== 'practicing') return false;
-    // Re-check armed but gap not elapsed: rest this skill so the re-check is spaced.
-    return !(s.recheckAt !== null && p.clock < s.recheckAt);
-  });
+  const active = activeSkillsIn(p, islandSkills);
   if (active.length === 0) {
     // Everything resting or mastered here — serve the first island skill anyway.
     return islandSkills[0];
   }
-  // Weakest first: lowest tier, then fewest window wins.
-  active.sort((a, b) => {
-    const sa = p.skills[a];
-    const sb = p.skills[b];
-    return sa.tier - sb.tier || sa.window.filter(Boolean).length - sb.window.filter(Boolean).length;
-  });
-  return active[0];
+  return weakestFirst(p, active)[0];
+}
+
+/**
+ * The weakest currently-active skill across a set of skills spanning any
+ * number of islands — the same weakest-first rule `nextSkill` uses to pick a
+ * problem, minus its spiral-review dice roll (a UI default isn't an actual
+ * problem being served, so there's nothing to roll for). Used by the Chart
+ * to default the boat to the island holding real waiting work, not the
+ * farthest-unlocked one (ticket #29). Returns null if nothing in `skillIds`
+ * is active (everything mastered or resting on a spaced re-check) — the
+ * caller decides the fallback.
+ */
+export function weakestActiveSkill(p: Progress, skillIds: SkillId[]): SkillId | null {
+  const active = activeSkillsIn(p, skillIds);
+  return active.length === 0 ? null : weakestFirst(p, active)[0];
 }

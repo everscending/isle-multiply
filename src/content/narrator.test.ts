@@ -6,12 +6,15 @@ import {
   bottleChapter,
   bottleAttribution,
   growthLine,
+  growthReport,
   arrivalSummary,
   deliveryProgressLabel,
+  chartRungsProgressLine,
+  islandRungsLabel,
   CHART_BUTTON,
   RETRY_BUTTON,
-  HARBOR_ARRIVAL_TITLE,
-  KEEP_SAILING_BUTTON,
+  ORDERS_CLEARED_TITLE,
+  LOAD_UP_AGAIN_BUTTON,
   BACK_TO_CHART_BUTTON,
   STEADY_SAILING_LINE,
   TALLYMAN_LABEL,
@@ -42,11 +45,12 @@ function problemFor(skill: SkillId, overrides: Partial<Problem> = {}): Problem {
 const WORD_LIMIT = 25;
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
-const ONE_EVENT_PER_TYPE: MasteryEvent[] = [
+// growthLine no longer handles 'unlocked' — see the `growthReport` describe block below,
+// which covers that event's three-way disambiguation and reef-style grouping instead.
+const ONE_EVENT_PER_TYPE: Exclude<MasteryEvent, { type: 'unlocked' }>[] = [
   { type: 'tier-up', skill: 'equal-groups', tier: 1 },
   { type: 'recheck-armed', skill: 'equal-groups' },
   { type: 'mastered', skill: 'equal-groups' },
-  { type: 'unlocked', skill: 'arrays' },
   { type: 'tier-down', skill: 'equal-groups', tier: 0 },
   { type: 'drop-back', skill: 'equal-groups', to: 'equal-groups' },
   { type: 'demoted', skill: 'equal-groups' },
@@ -244,6 +248,21 @@ describe('CHART_NO_PROGRESS_LINE', () => {
   });
 });
 
+describe('chartRungsProgressLine (ticket #34)', () => {
+  it('states the true rung tally rather than "0 skills"', () => {
+    expect(chartRungsProgressLine(2, 20)).toContain('2 of 20');
+    expect(chartRungsProgressLine(2, 20)).not.toMatch(/0 (of|skills)/);
+  });
+});
+
+describe('islandRungsLabel (ticket #34)', () => {
+  it('renders "earned of total"', () => {
+    expect(islandRungsLabel(2, 8)).toBe('2 of 8');
+    expect(islandRungsLabel(0, 6)).toBe('0 of 6');
+    expect(islandRungsLabel(6, 6)).toBe('6 of 6');
+  });
+});
+
 describe('PREMISE_BEATS', () => {
   it('re-exports characters.ts PREMISE verbatim', () => {
     expect(PREMISE_BEATS).toEqual(PREMISE);
@@ -306,8 +325,64 @@ describe('growthLine', () => {
     expect(growthLine({ type: 'drop-back', skill: 'equal-groups', to: 'equal-groups' }).kind).toBe('down');
     expect(growthLine({ type: 'demoted', skill: 'equal-groups' }).kind).toBe('down');
     expect(growthLine({ type: 'tier-up', skill: 'equal-groups', tier: 1 }).kind).toBe('up');
-    expect(growthLine({ type: 'unlocked', skill: 'arrays' }).kind).toBe('up');
     expect(growthLine({ type: 'recheck-armed', skill: 'equal-groups' }).kind).toBe('up');
+  });
+});
+
+describe('growthReport', () => {
+  it('renders every non-unlocked event 1:1 via growthLine, regardless of current island', () => {
+    const report = growthReport(ONE_EVENT_PER_TYPE, 'harbor');
+    expect(report).toEqual(ONE_EVENT_PER_TYPE.map((e) => growthLine(e)));
+  });
+
+  it('names a same-island unlock as a new order at THIS harbor', () => {
+    const report = growthReport([{ type: 'unlocked', skill: 'arrays', islandOpened: null }], 'harbor');
+    expect(report).toEqual([{ text: `New order at this harbor: ${SKILLS.arrays.name} ▲`, kind: 'up' }]);
+  });
+
+  it('names an unlock on a different, already-open island by that island’s name', () => {
+    const report = growthReport(
+      [{ type: 'unlocked', skill: 'square-facts', islandOpened: null }],
+      'harbor',
+    );
+    expect(report).toEqual([
+      { text: `New order at ${ISLANDS.reef.name}: ${SKILLS['square-facts'].name} ▲`, kind: 'up' },
+    ]);
+  });
+
+  it('renders a newly-opened island as one grouped header, not one "new waters" line per skill', () => {
+    const report = growthReport(
+      [
+        { type: 'unlocked', skill: 'skip-counting', islandOpened: 'reef' },
+        { type: 'unlocked', skill: 'square-facts', islandOpened: null },
+      ],
+      'harbor',
+    );
+    expect(report).toEqual([
+      { text: `NEW WATERS OPEN: ${ISLANDS.reef.name}`, kind: 'up' },
+      { text: `${SKILLS['skip-counting'].name} ▲`, kind: 'up' },
+      { text: `${SKILLS['square-facts'].name} ▲`, kind: 'up' },
+    ]);
+  });
+
+  it('gives the "new waters" header kind "up", never "gold" — gold is reserved for an island waking', () => {
+    const report = growthReport([{ type: 'unlocked', skill: 'skip-counting', islandOpened: 'reef' }], 'harbor');
+    expect(report[0].kind).toBe('up');
+  });
+
+  it('does not fold a same-harbor unlock into a following different island’s header', () => {
+    const report = growthReport(
+      [
+        { type: 'unlocked', skill: 'arrays', islandOpened: null },
+        { type: 'unlocked', skill: 'skip-counting', islandOpened: 'reef' },
+      ],
+      'harbor',
+    );
+    expect(report).toEqual([
+      { text: `New order at this harbor: ${SKILLS.arrays.name} ▲`, kind: 'up' },
+      { text: `NEW WATERS OPEN: ${ISLANDS.reef.name}`, kind: 'up' },
+      { text: `${SKILLS['skip-counting'].name} ▲`, kind: 'up' },
+    ]);
   });
 });
 
@@ -354,15 +429,26 @@ describe('the ~25-word voice rule (a general rule, not a fixed example list)', (
     }
   });
 
-  it('holds for growthLine and the static chrome strings', () => {
+  it('holds for growthLine, growthReport, and the static chrome strings', () => {
     for (const event of ONE_EVENT_PER_TYPE) {
       expect(wordCount(growthLine(event).text)).toBeLessThanOrEqual(WORD_LIMIT);
+    }
+    const groupedUnlocks = growthReport(
+      [
+        { type: 'unlocked', skill: 'arrays', islandOpened: null },
+        { type: 'unlocked', skill: 'skip-counting', islandOpened: 'reef' },
+        { type: 'unlocked', skill: 'square-facts', islandOpened: null },
+      ],
+      'harbor',
+    );
+    for (const line of groupedUnlocks) {
+      expect(wordCount(line.text)).toBeLessThanOrEqual(WORD_LIMIT);
     }
     for (const s of [
       CHART_BUTTON,
       RETRY_BUTTON,
-      HARBOR_ARRIVAL_TITLE,
-      KEEP_SAILING_BUTTON,
+      ORDERS_CLEARED_TITLE,
+      LOAD_UP_AGAIN_BUTTON,
       BACK_TO_CHART_BUTTON,
       STEADY_SAILING_LINE,
       TALLYMAN_LABEL,
@@ -372,6 +458,8 @@ describe('the ~25-word voice rule (a general rule, not a fixed example list)', (
       GOAL,
       deliveryProgressLabel(3, 5),
       arrivalSummary(4, 5, ISLANDS.harbor.name),
+      chartRungsProgressLine(2, 20),
+      islandRungsLabel(2, 8),
     ]) {
       expect(wordCount(s)).toBeLessThanOrEqual(WORD_LIMIT);
     }

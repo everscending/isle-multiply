@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chartProgress,
   initProgress,
+  isAwake,
+  isIslandOpen,
+  islandProgress,
   nextSkill,
   recordResult,
+  weakestActiveSkill,
   type MasteryEvent,
   type Progress,
   type SkillState,
@@ -15,6 +20,27 @@ function withSkill(p: Progress, id: SkillId, patch: Partial<SkillState>): Progre
 }
 
 const constant = (v: number) => () => v;
+
+describe('isIslandOpen', () => {
+  it('is false on a fresh save for every island but harbor (equal-groups starts ready)', () => {
+    const p = initProgress();
+    expect(isIslandOpen(p, 'harbor')).toBe(true);
+    expect(isIslandOpen(p, 'reef')).toBe(false);
+    expect(isIslandOpen(p, 'mills')).toBe(false);
+  });
+
+  it('is true once any one of the island’s skills is non-locked, mirroring the Chart', () => {
+    let p = initProgress();
+    p = withSkill(p, 'skip-counting', { status: 'ready' });
+    expect(isIslandOpen(p, 'reef')).toBe(true);
+  });
+
+  it('stays false for an unreleased island even if a stale save has a skill mastered on it', () => {
+    let p = initProgress();
+    p = withSkill(p, 'division', { status: 'mastered' });
+    expect(isIslandOpen(p, 'cove')).toBe(false);
+  });
+});
 
 describe('nextSkill', () => {
   it('returns the pinned skill outright, even when it is outside islandSkills', () => {
@@ -62,6 +88,118 @@ describe('nextSkill', () => {
   });
 });
 
+/** Ticket #29: the Chart uses this to default the boat to where work is
+ *  actually waiting, across every open island — not just one. */
+describe('weakestActiveSkill', () => {
+  it('picks the weakest active skill by lowest tier, across skills spanning more than one island', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    p = withSkill(p, 'skip-counting', { status: 'mastered' });
+    p = withSkill(p, 'square-facts', { status: 'practicing', tier: 0 }); // reef, weak
+    p = withSkill(p, 'mirror', { status: 'ready', tier: 0 }); // mills, also tier 0 — tie
+    const skills: SkillId[] = ['equal-groups', 'arrays', 'skip-counting', 'square-facts', 'mirror'];
+    // A tie on tier/wins goes to whichever appears first in the input order.
+    expect(weakestActiveSkill(p, skills)).toBe('square-facts');
+  });
+
+  it('never rolls spiral review — a mastered skill elsewhere is not "active"', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    // Only a mastered skill is in play; nothing is ready/practicing.
+    expect(weakestActiveSkill(p, ['equal-groups'])).toBeNull();
+  });
+
+  it('returns null when nothing in the given skills is active', () => {
+    const p = initProgress();
+    // 'arrays' is locked in a fresh Progress (its prereq isn't satisfied yet).
+    expect(weakestActiveSkill(p, ['arrays'])).toBeNull();
+  });
+});
+
+/** Ticket #34: see the rung-rules doc comment on `islandProgress` itself. */
+describe('islandProgress', () => {
+  it('is 0 earned on a fresh save, total is the sum of (tiers + 1) across the island’s skills', () => {
+    const p = initProgress();
+    // harbor: equal-groups (2 tiers) + arrays (2 tiers) = (2+1) + (2+1) = 6.
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 0, total: 6 });
+  });
+
+  it('counts a practicing skill’s current tier as its earned rungs', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 1, total: 6 });
+  });
+
+  it('counts a recheck-armed skill (top tier cleared) as tiers rungs, not tier', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1, recheckAt: 5 });
+    // equal-groups has 2 tiers, so top-tier-cleared-and-waiting is 2 rungs, not 1.
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 2, total: 6 });
+  });
+
+  it('counts a mastered skill as the full tiers + 1 rungs', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 3, total: 6 });
+  });
+
+  it('sums rungs across every skill on the island', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'practicing', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 4, total: 6 });
+  });
+
+  it('earned equals total once every skill on the island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    const result = islandProgress(p, 'harbor');
+    expect(result.earned).toBe(result.total);
+  });
+});
+
+/** Ticket #34: extracted alongside `isIslandOpen` — the Chart's own module-local
+ *  `isAwake` duplicated this and #34's spec named it for the same extraction. */
+describe('isAwake', () => {
+  it('is false until every skill on the island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    expect(isAwake(p, 'harbor')).toBe(false);
+  });
+
+  it('is true once every skill on a released island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    expect(isAwake(p, 'harbor')).toBe(true);
+  });
+
+  it('stays false for an unreleased island even if a stale save has every skill mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'division', { status: 'mastered' });
+    expect(isAwake(p, 'cove')).toBe(false);
+  });
+});
+
+/** Ticket #34: the Chart's one global rung line — sums `islandProgress` across
+ *  open islands only, so it can never leak how much climbing a fogged island holds. */
+describe('chartProgress', () => {
+  it('sums islandProgress across every open island', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1 });
+    expect(chartProgress(p)).toEqual({ earned: 1, total: 6 });
+  });
+
+  it('never counts a fogged island, even as more islands open', () => {
+    let p = initProgress();
+    p = withSkill(p, 'skip-counting', { status: 'ready' }); // opens Reef
+    // Harbor (2+1)+(2+1)=6, Reef (3+1)+(2+1)=7 -> 13. Mills stays fogged, uncounted.
+    expect(chartProgress(p)).toEqual({ earned: 0, total: 13 });
+  });
+});
+
 /**
  * One test per `MasteryEvent` variant (ARCHITECTURE §5.2 / ADR-0003), against
  * the engine's live constants (WINDOW=5, NEEDED=4, RECHECK_GAP=5) — every
@@ -101,7 +239,9 @@ describe('recordResult', () => {
     const { perCall } = play('equal-groups', reachTier1);
     expect(perCall[3].events).toEqual([
       { type: 'tier-up', skill: 'equal-groups', tier: 1 },
-      { type: 'unlocked', skill: 'arrays' },
+      // harbor is already open (equal-groups itself is non-locked), so this unlock
+      // does not open a new island.
+      { type: 'unlocked', skill: 'arrays', islandOpened: null },
     ]);
     expect(perCall[3].state).toMatchObject({ status: 'practicing', tier: 1, window: [], missStreak: 0 });
   });
@@ -114,8 +254,29 @@ describe('recordResult', () => {
 
   it('unlocked: a skill whose sole prerequisite just tiered up becomes ready', () => {
     const { progress, perCall } = play('equal-groups', reachTier1);
-    expect(perCall[3].events).toContainEqual({ type: 'unlocked', skill: 'arrays' });
+    expect(perCall[3].events).toContainEqual({ type: 'unlocked', skill: 'arrays', islandOpened: null });
     expect(progress.skills['arrays'].status).toBe('ready');
+  });
+
+  it('unlocked: island fact — the skill that first opens an island claims it, a co-unlocked sibling on the same island does not', () => {
+    // arrays -> tier 1 unlocks both skip-counting and square-facts (shared prereq) in one
+    // pass. Both live on reef, which was closed before this call: skip-counting is walked
+    // first (declaration order in SKILLS) and claims it; square-facts, walked next, sees
+    // reef already open (skip-counting just flipped to 'ready') and reports null. This
+    // ordering is load-bearing per ticket #33 — pinned here, not left implicit.
+    let progress = initProgress();
+    progress = withSkill(progress, 'arrays', { status: 'practicing', tier: 0 });
+    let lastEvents: MasteryEvent[] = [];
+    for (const correct of reachTier1) {
+      const out = recordResult(progress, 'arrays', correct);
+      progress = out.progress;
+      lastEvents = out.events;
+    }
+    expect(lastEvents).toEqual([
+      { type: 'tier-up', skill: 'arrays', tier: 1 },
+      { type: 'unlocked', skill: 'skip-counting', islandOpened: 'reef' },
+      { type: 'unlocked', skill: 'square-facts', islandOpened: null },
+    ]);
   });
 
   it('withholds the unlocked event for skills with no reachable island (null island, unreleased island), but still flips their status to ready', () => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   initProgress,
+  isIslandOpen,
   nextSkill,
   recordResult,
   type MasteryEvent,
@@ -15,6 +16,27 @@ function withSkill(p: Progress, id: SkillId, patch: Partial<SkillState>): Progre
 }
 
 const constant = (v: number) => () => v;
+
+describe('isIslandOpen', () => {
+  it('is false on a fresh save for every island but harbor (equal-groups starts ready)', () => {
+    const p = initProgress();
+    expect(isIslandOpen(p, 'harbor')).toBe(true);
+    expect(isIslandOpen(p, 'reef')).toBe(false);
+    expect(isIslandOpen(p, 'mills')).toBe(false);
+  });
+
+  it('is true once any one of the island’s skills is non-locked, mirroring the Chart', () => {
+    let p = initProgress();
+    p = withSkill(p, 'skip-counting', { status: 'ready' });
+    expect(isIslandOpen(p, 'reef')).toBe(true);
+  });
+
+  it('stays false for an unreleased island even if a stale save has a skill mastered on it', () => {
+    let p = initProgress();
+    p = withSkill(p, 'division', { status: 'mastered' });
+    expect(isIslandOpen(p, 'cove')).toBe(false);
+  });
+});
 
 describe('nextSkill', () => {
   it('returns the pinned skill outright, even when it is outside islandSkills', () => {

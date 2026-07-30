@@ -78,21 +78,23 @@ function prereqSatisfied(s: SkillState): boolean {
   return s.status === 'mastered' || (s.status === 'practicing' && s.tier >= 1);
 }
 
-/** Whether some OTHER skill on this island is already reachable (non-locked) — the
- *  same "open" test as the Chart's `isOpen` (ChartScreen.tsx), just evaluated skill-
- *  by-skill as `refreshUnlocks` walks. Declaration order is load-bearing: within one
- *  pass, an island flipped open by an earlier skill already reads as open here. */
-function islandAlreadyOpen(p: Progress, islandId: IslandId, exclude: SkillId): boolean {
-  return ISLANDS[islandId].skills.some((id) => id !== exclude && p.skills[id].status !== 'locked');
+/** An island can be sailed to once it's released and any of its skills is unlocked —
+ *  the single source `ChartScreen.tsx` renders from (it has no derivation of its own). */
+export function isIslandOpen(p: Progress, id: IslandId): boolean {
+  const island = ISLANDS[id];
+  return island.released && island.skills.some((s) => p.skills[s].status !== 'locked');
 }
 
 function refreshUnlocks(p: Progress, events: MasteryEvent[]): void {
   for (const def of Object.values(SKILLS)) {
     const s = p.skills[def.id];
     if (s.status === 'locked' && def.prereqs.every((id) => prereqSatisfied(p.skills[id]))) {
-      // Computed before the flip below, from the state prior skills in THIS pass left behind.
-      const islandOpened =
-        def.island !== null && !islandAlreadyOpen(p, def.island, def.id) ? def.island : null;
+      // Computed before the flip below: `s` (== p.skills[def.id]) is still 'locked' here
+      // (guaranteed by the `if` above), so `isIslandOpen` naturally reads this skill as
+      // closed and can't mistake itself for an already-open sibling. Declaration order is
+      // load-bearing: within one pass, an island flipped open by an earlier skill in THIS
+      // loop already reads as open here.
+      const islandOpened = def.island !== null && !isIslandOpen(p, def.island) ? def.island : null;
       // Status still flips — the prerequisite graph stays intact and
       // drop-back can still pin this skill. Only the ANNOUNCEMENT is gated.
       s.status = 'ready';

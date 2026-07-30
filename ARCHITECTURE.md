@@ -27,7 +27,7 @@ thing derives from it as a pure function:
 | Which islands are lit gold ("awake") | every island skill `status === 'mastered'` |
 | Problem difficulty | `skills[id].tier` |
 | Which problem comes next | `nextSkill(progress, island.skills)` |
-| The Harbor Arrival growth report | `MasteryEvent[]` emitted by the last run |
+| The Orders Cleared growth report | `MasteryEvent[]` emitted by the last run |
 | Which islands appear on the Chart at all | `IslandDef.released` |
 | Which visible islands are fogged (locked) | prerequisite graph position |
 | Tools on the rack | prerequisite graph position |
@@ -91,7 +91,7 @@ src/
   screens/
     TitleScreen.tsx   61   name picker / continue
     ChartScreen.tsx  122   the map = the progress display = level select
-    IslandScreen.tsx 258   shared island shell + Harbor Arrival overlay
+    IslandScreen.tsx 258   shared island shell + Orders Cleared overlay
   islands/                     ← pluggable mechanics, one per skill family
     HarborOfGroups.tsx 77  tap-to-load equal groups / arrays / squares
     RhythmReef.tsx     91  skip-counting hop sequence
@@ -270,7 +270,7 @@ sequenceDiagram
   E-->>G: { progress, events }
   G->>G: persist to localStorage
   G->>E: nextSkill + generateProblem for the next stop
-  Note over G,IS: after 4 stops → arrived → Harbor Arrival overlay renders `events`
+  Note over G,IS: after 4 stops → arrived → Orders Cleared overlay renders `events`
 ```
 
 Two properties worth calling out:
@@ -339,7 +339,7 @@ Three screens, switched by a discriminated union in `useGame`:
   wired underneath, just unreachable via the UI. The mastery artifact and the
   navigation furniture are the same object, on purpose.
 - **IslandScreen** — the shared island shell (order card, delivery-run dots,
-  play area, parrot, answer chips) plus the Harbor Arrival overlay.
+  play area, parrot, answer chips) plus the Orders Cleared overlay.
 
 ### 7.3 The mechanic contract — the main extension seam
 
@@ -640,7 +640,7 @@ read the graph.
 **Add an island:** add an `IslandDef` and its position in `ChartScreen`'s
 `POSITIONS`, write a component satisfying `MechanicProps`, and add one branch to
 the mechanic router in `IslandScreen`. The shell (order card, dots, chips,
-parrot, Harbor Arrival) is inherited.
+parrot, Orders Cleared) is inherited.
 
 **Add or replace art:** drop the PNG into `public/img/` using the filename the
 code already references (`assets/INVENTORY.md` is the canonical list of names

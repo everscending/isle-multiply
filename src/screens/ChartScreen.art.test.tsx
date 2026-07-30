@@ -21,7 +21,6 @@ const fromRoot = (path: string) => fileURLToPath(new URL(`../../${path}`, import
 const baseProps = {
   playerName: 'Skip',
   progress: initProgress(),
-  lifetimeDeliveries: 1,
   onSailIn: () => {},
 };
 

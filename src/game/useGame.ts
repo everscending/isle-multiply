@@ -14,6 +14,7 @@ export const STOPS_PER_RUN = 4;
 
 export type Screen =
   | { kind: 'title' }
+  | { kind: 'prologue' }
   | { kind: 'chart' }
   | { kind: 'island'; islandId: IslandId };
 
@@ -64,7 +65,7 @@ export function useGame() {
     (name: string) => {
       persist(newSave(name));
       setPin(null);
-      setScreen({ kind: 'chart' });
+      setScreen({ kind: 'prologue' });
     },
     [persist],
   );

@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  chartProgress,
   initProgress,
+  isAwake,
   isIslandOpen,
+  islandProgress,
   nextSkill,
   recordResult,
   weakestActiveSkill,
@@ -111,6 +114,89 @@ describe('weakestActiveSkill', () => {
     const p = initProgress();
     // 'arrays' is locked in a fresh Progress (its prereq isn't satisfied yet).
     expect(weakestActiveSkill(p, ['arrays'])).toBeNull();
+  });
+});
+
+/** Ticket #34: see the rung-rules doc comment on `islandProgress` itself. */
+describe('islandProgress', () => {
+  it('is 0 earned on a fresh save, total is the sum of (tiers + 1) across the island’s skills', () => {
+    const p = initProgress();
+    // harbor: equal-groups (2 tiers) + arrays (2 tiers) = (2+1) + (2+1) = 6.
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 0, total: 6 });
+  });
+
+  it('counts a practicing skill’s current tier as its earned rungs', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 1, total: 6 });
+  });
+
+  it('counts a recheck-armed skill (top tier cleared) as tiers rungs, not tier', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1, recheckAt: 5 });
+    // equal-groups has 2 tiers, so top-tier-cleared-and-waiting is 2 rungs, not 1.
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 2, total: 6 });
+  });
+
+  it('counts a mastered skill as the full tiers + 1 rungs', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 3, total: 6 });
+  });
+
+  it('sums rungs across every skill on the island', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'practicing', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 4, total: 6 });
+  });
+
+  it('earned equals total once every skill on the island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    const result = islandProgress(p, 'harbor');
+    expect(result.earned).toBe(result.total);
+  });
+});
+
+/** Ticket #34: extracted alongside `isIslandOpen` — the Chart's own module-local
+ *  `isAwake` duplicated this and #34's spec named it for the same extraction. */
+describe('isAwake', () => {
+  it('is false until every skill on the island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    expect(isAwake(p, 'harbor')).toBe(false);
+  });
+
+  it('is true once every skill on a released island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    expect(isAwake(p, 'harbor')).toBe(true);
+  });
+
+  it('stays false for an unreleased island even if a stale save has every skill mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'division', { status: 'mastered' });
+    expect(isAwake(p, 'cove')).toBe(false);
+  });
+});
+
+/** Ticket #34: the Chart's one global rung line — sums `islandProgress` across
+ *  open islands only, so it can never leak how much climbing a fogged island holds. */
+describe('chartProgress', () => {
+  it('sums islandProgress across every open island', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1 });
+    expect(chartProgress(p)).toEqual({ earned: 1, total: 6 });
+  });
+
+  it('never counts a fogged island, even as more islands open', () => {
+    let p = initProgress();
+    p = withSkill(p, 'skip-counting', { status: 'ready' }); // opens Reef
+    // Harbor (2+1)+(2+1)=6, Reef (3+1)+(2+1)=7 -> 13. Mills stays fogged, uncounted.
+    expect(chartProgress(p)).toEqual({ earned: 0, total: 13 });
   });
 });
 

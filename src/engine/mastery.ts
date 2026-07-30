@@ -10,7 +10,7 @@
 //    graph back ("supplies from an earlier island").
 //  - Mastered skills stay in spiral review; 2 consecutive review misses demote.
 
-import { ISLANDS, REACHABLE_SKILLS, SKILLS, type IslandId, type SkillId } from './skills';
+import { ISLAND_ORDER, ISLANDS, REACHABLE_SKILLS, SKILLS, type IslandId, type SkillId } from './skills';
 
 export type SkillStatus = 'locked' | 'ready' | 'practicing' | 'mastered';
 
@@ -83,6 +83,55 @@ function prereqSatisfied(s: SkillState): boolean {
 export function isIslandOpen(p: Progress, id: IslandId): boolean {
   const island = ISLANDS[id];
   return island.released && island.skills.some((s) => p.skills[s].status !== 'locked');
+}
+
+/** An island is AWAKE (lit gold) when it's released and all its skills are mastered.
+ *  Gating on `released` too keeps a stale save with an unreleased skill already
+ *  mastered from rendering a gold island that refuses to open. */
+export function isAwake(p: Progress, id: IslandId): boolean {
+  const island = ISLANDS[id];
+  return island.released && island.skills.every((s) => p.skills[s].status === 'mastered');
+}
+
+/**
+ * How much of an island's climb is done, in rungs: a skill's ladder is
+ * `def.tiers + 1` discrete steps (see ticket #34), summed across the
+ * island's skills. Rungs earned per skill: mastered = full, a cleared top
+ * tier awaiting its spaced re-check = `def.tiers`, otherwise the current tier.
+ */
+export function islandProgress(p: Progress, id: IslandId): { earned: number; total: number } {
+  let earned = 0;
+  let total = 0;
+  for (const skillId of ISLANDS[id].skills) {
+    const def = SKILLS[skillId];
+    const s = p.skills[skillId];
+    const rungs = def.tiers + 1;
+    total += rungs;
+    if (s.status === 'mastered') {
+      earned += rungs;
+    } else if (s.status === 'practicing') {
+      earned += s.recheckAt !== null ? def.tiers : s.tier;
+    }
+  }
+  return { earned, total };
+}
+
+/**
+ * `islandProgress` summed across every OPEN island only — never a fogged
+ * one, so this can't leak how much climbing an unrevealed island holds
+ * (ticket #34's same rule for the per-island meter, applied to the Chart's
+ * one global rung tally).
+ */
+export function chartProgress(p: Progress): { earned: number; total: number } {
+  let earned = 0;
+  let total = 0;
+  for (const id of ISLAND_ORDER) {
+    if (!isIslandOpen(p, id)) continue;
+    const rungs = islandProgress(p, id);
+    earned += rungs.earned;
+    total += rungs.total;
+  }
+  return { earned, total };
 }
 
 function refreshUnlocks(p: Progress, events: MasteryEvent[]): void {

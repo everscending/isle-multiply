@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ISLANDS, ISLAND_ORDER, REACHABLE_SKILLS, type IslandId } from '../engine/skills';
-import type { Progress } from '../engine/mastery';
+import { isIslandOpen, type Progress } from '../engine/mastery';
 import { POSITIONS } from './chartLayout';
 import { GoalAndWhosWho } from './GoalAndWhosWho';
 import {
@@ -15,12 +15,6 @@ interface Props {
   playerName: string;
   progress: Progress;
   onSailIn: (id: IslandId) => void;
-}
-
-/** An island can be sailed to once it's released and any of its skills is unlocked. */
-function isOpen(p: Progress, id: IslandId): boolean {
-  const island = ISLANDS[id];
-  return island.released && island.skills.some((s) => p.skills[s].status !== 'locked');
 }
 
 /** An island is AWAKE (lit gold) when it's released and all its skills are mastered.
@@ -73,7 +67,7 @@ function CaptainsOrdersPanel() {
 }
 
 export function ChartScreen({ playerName, progress, onSailIn }: Props) {
-  const firstOpen = ISLAND_ORDER.filter((id) => isOpen(progress, id)).pop() ?? 'harbor';
+  const firstOpen = ISLAND_ORDER.filter((id) => isIslandOpen(progress, id)).pop() ?? 'harbor';
   const [selected, setSelected] = useState<IslandId>(firstOpen);
 
   const masteredCount = REACHABLE_SKILLS.filter((s) => progress.skills[s].status === 'mastered').length;
@@ -101,7 +95,7 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
       </header>
 
       {ISLAND_ORDER.filter((id) => ISLANDS[id].released).map((id) => {
-        const open = isOpen(progress, id);
+        const open = isIslandOpen(progress, id);
         const awake = isAwake(progress, id);
         const pos = POSITIONS[id];
         const island = ISLANDS[id];

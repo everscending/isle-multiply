@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   initProgress,
+  isIslandOpen,
   nextSkill,
   recordResult,
   type MasteryEvent,
@@ -15,6 +16,27 @@ function withSkill(p: Progress, id: SkillId, patch: Partial<SkillState>): Progre
 }
 
 const constant = (v: number) => () => v;
+
+describe('isIslandOpen', () => {
+  it('is false on a fresh save for every island but harbor (equal-groups starts ready)', () => {
+    const p = initProgress();
+    expect(isIslandOpen(p, 'harbor')).toBe(true);
+    expect(isIslandOpen(p, 'reef')).toBe(false);
+    expect(isIslandOpen(p, 'mills')).toBe(false);
+  });
+
+  it('is true once any one of the island’s skills is non-locked, mirroring the Chart', () => {
+    let p = initProgress();
+    p = withSkill(p, 'skip-counting', { status: 'ready' });
+    expect(isIslandOpen(p, 'reef')).toBe(true);
+  });
+
+  it('stays false for an unreleased island even if a stale save has a skill mastered on it', () => {
+    let p = initProgress();
+    p = withSkill(p, 'division', { status: 'mastered' });
+    expect(isIslandOpen(p, 'cove')).toBe(false);
+  });
+});
 
 describe('nextSkill', () => {
   it('returns the pinned skill outright, even when it is outside islandSkills', () => {
@@ -101,7 +123,9 @@ describe('recordResult', () => {
     const { perCall } = play('equal-groups', reachTier1);
     expect(perCall[3].events).toEqual([
       { type: 'tier-up', skill: 'equal-groups', tier: 1 },
-      { type: 'unlocked', skill: 'arrays' },
+      // harbor is already open (equal-groups itself is non-locked), so this unlock
+      // does not open a new island.
+      { type: 'unlocked', skill: 'arrays', islandOpened: null },
     ]);
     expect(perCall[3].state).toMatchObject({ status: 'practicing', tier: 1, window: [], missStreak: 0 });
   });
@@ -114,8 +138,29 @@ describe('recordResult', () => {
 
   it('unlocked: a skill whose sole prerequisite just tiered up becomes ready', () => {
     const { progress, perCall } = play('equal-groups', reachTier1);
-    expect(perCall[3].events).toContainEqual({ type: 'unlocked', skill: 'arrays' });
+    expect(perCall[3].events).toContainEqual({ type: 'unlocked', skill: 'arrays', islandOpened: null });
     expect(progress.skills['arrays'].status).toBe('ready');
+  });
+
+  it('unlocked: island fact — the skill that first opens an island claims it, a co-unlocked sibling on the same island does not', () => {
+    // arrays -> tier 1 unlocks both skip-counting and square-facts (shared prereq) in one
+    // pass. Both live on reef, which was closed before this call: skip-counting is walked
+    // first (declaration order in SKILLS) and claims it; square-facts, walked next, sees
+    // reef already open (skip-counting just flipped to 'ready') and reports null. This
+    // ordering is load-bearing per ticket #33 — pinned here, not left implicit.
+    let progress = initProgress();
+    progress = withSkill(progress, 'arrays', { status: 'practicing', tier: 0 });
+    let lastEvents: MasteryEvent[] = [];
+    for (const correct of reachTier1) {
+      const out = recordResult(progress, 'arrays', correct);
+      progress = out.progress;
+      lastEvents = out.events;
+    }
+    expect(lastEvents).toEqual([
+      { type: 'tier-up', skill: 'arrays', tier: 1 },
+      { type: 'unlocked', skill: 'skip-counting', islandOpened: 'reef' },
+      { type: 'unlocked', skill: 'square-facts', islandOpened: null },
+    ]);
   });
 
   it('withholds the unlocked event for skills with no reachable island (null island, unreleased island), but still flips their status to ready', () => {

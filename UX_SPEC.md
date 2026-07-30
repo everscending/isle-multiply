@@ -81,7 +81,7 @@ mastery. That only holds if the budget is written down, so:
 
 1. **Island-waking on the Chart** — the celebration beat (§4).
 2. **Tool-earned overlay** — when a strategy joins the rack.
-3. **Harbor Arrival card** — only when a skill was actually mastered during that run.
+3. **Orders Cleared card** — only when a skill was actually mastered during that run.
 
 Nothing else in the app may glow. `--gold` as a *flat fill* (a lit island's colour on the
 Chart, a star, a lamp) is unrestricted — the budget governs the glow, not the hue.
@@ -101,7 +101,7 @@ physical objects absolutely, and reflowing a play field is a bug factory.
 |---|---|
 | **Title** | Name picker or continue. No auth, no login. |
 | **Chart** | The boat's chart. Simultaneously map, level select, and progress display — navigation furniture and mastery artifact are deliberately the same object. |
-| **Island** | Shared shell (order card, delivery-run dots, play area, parrot, answer chips) + Harbor Arrival overlay. |
+| **Island** | Shared shell (order card, delivery-run dots, play area, parrot, answer chips) + Orders Cleared overlay. |
 
 **First run:** cold open mid-sail — no title screen, no tutorial text. The boat approaches
 Harbor of Groups and Skip hands over a trivially small first order (2 crates of 3). Name
@@ -117,7 +117,7 @@ The one moment where "rewards are earned only by demonstrated mastery" becomes s
 child can see. Triggered by the `mastered` event that `recordResult` already emits, when it
 completes the last unmastered skill on an island.
 
-**Placement:** on the **Chart**, not on the Harbor Arrival card. The payoff must land on the
+**Placement:** on the **Chart**, not on the Orders Cleared card. The payoff must land on the
 world, not on a text list.
 
 **Beat sequence** (~4s total, skippable by tap):
@@ -281,7 +281,7 @@ screens contain no literal player-facing strings. Canon is [STORY.md](STORY.md).
 |---|---|---|
 | **Skip's line** | Every stop, keyed to the phase | `parrotLine(phase, problem)` |
 | **Tallyman memo** | On island entry | `tallymanMemo(island)` |
-| **Bottle chapter** | At Harbor Arrival, keyed to **lifetime deliveries** | `bottleChapter(n)` |
+| **Bottle chapter** | At Orders Cleared, keyed to **lifetime deliveries** | `bottleChapter(n)` |
 | **Crew member joins** | On island-waking (§4, step 3) | `characters.ts` |
 | **The premise, goal, and who's-who** | Captain's Orders panel (Chart) and Prologue (first launch) | `PREMISE_BEATS` / `GOAL` / `WHOS_WHO_ENTRIES` |
 | **Chart no-progress line** | Chart header, before any delivery | `CHART_NO_PROGRESS_LINE` |

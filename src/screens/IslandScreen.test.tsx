@@ -1,5 +1,5 @@
 // Rendered-markup checks for the narrative beats added by ticket #11: the
-// Tallyman memo (on island entry) and the Bottle chapter (at Harbor Arrival).
+// Tallyman memo (on island entry) and the Bottle chapter (at Orders Cleared).
 // Uses react-dom/server, same rig as mechanicFor.test.tsx — no component-test
 // framework needed for a presentational check (ADR-0003).
 
@@ -31,7 +31,7 @@ const html = (run: RunState) =>
     <IslandScreen
       run={run}
       onStopComplete={noop}
-      onKeepSailing={noop}
+      onLoadUpAgain={noop}
       onBackToChart={noop}
     />,
   );
@@ -70,7 +70,7 @@ describe('the Tallyman memo (on island entry, UX_SPEC §7)', () => {
   });
 });
 
-describe('the Bottle chapter (at Harbor Arrival, keyed to lifetime deliveries)', () => {
+describe('the Bottle chapter (at Orders Cleared, keyed to lifetime deliveries)', () => {
   const arrivedRun: RunState = {
     ...baseRun,
     stopIndex: 4,
@@ -78,13 +78,13 @@ describe('the Bottle chapter (at Harbor Arrival, keyed to lifetime deliveries)',
     arrived: true,
   };
 
-  it('is absent from Harbor Arrival when the run unlocked no chapter', () => {
+  it('is absent from Orders Cleared when the run unlocked no chapter', () => {
     const markup = html(arrivedRun);
     expect(markup).toContain('arrival-scrim');
     expect(markup).not.toContain('bottle-card');
   });
 
-  it('renders the chapter text and its signature, and never removes the Keep Sailing / Back to Chart actions', () => {
+  it('renders the chapter text and its signature, and never removes the Load up again / Back to Chart actions', () => {
     const chapter = BOTTLE_CHAPTERS[0];
     const markup = html({ ...arrivedRun, bottleChapter: chapter });
     expect(markup).toContain('bottle-card');

@@ -6,7 +6,7 @@
 // a customer's order silently rewords itself while a child is reading it.
 
 import type { Problem } from '../engine/problems';
-import { SKILLS, type IslandDef } from '../engine/skills';
+import { ISLANDS, SKILLS, type IslandDef, type IslandId, type SkillId } from '../engine/skills';
 import type { MasteryEvent } from '../engine/mastery';
 import { SKIP, TALLYMAN, TALLYMAN_MEMOS, PREMISE, GOAL_LINE, WHOS_WHO, line } from './characters';
 import type { PremiseBeat, WhoIsEntry } from './characters';
@@ -82,7 +82,7 @@ export function tallymanMemo(island: IslandDef): string | null {
 }
 
 /** The chapter that unlocks on this exact delivery count, or null. Fires once
- *  per chapter, at Harbor Arrival — not "the latest chapter so far". */
+ *  per chapter, at Orders Cleared — not "the latest chapter so far". */
 export function bottleChapter(lifetimeDeliveries: number): BottleChapter | null {
   return chapterUnlockedAt(lifetimeDeliveries);
 }
@@ -115,8 +115,11 @@ function orderBody(p: Problem, cargoSeed: number): string {
 
 export const CHART_BUTTON = 'Chart';
 export const RETRY_BUTTON = 'Try again!';
-export const HARBOR_ARRIVAL_TITLE = 'Harbor Arrival';
-export const KEEP_SAILING_BUTTON = 'Keep sailing!';
+// Named for the moment it actually fires at (ticket #33): the boat already sailed in
+// two screens ago, and this panel closes out a finished batch of deliveries, not an
+// arrival. `Back to Chart` is the one option that involves travel — it stays as-is.
+export const ORDERS_CLEARED_TITLE = 'Orders Cleared';
+export const LOAD_UP_AGAIN_BUTTON = 'Load up again!';
 export const BACK_TO_CHART_BUTTON = 'Back to Chart';
 export const STEADY_SAILING_LINE = 'Steady sailing — the streak builds!';
 export const TALLYMAN_LABEL = TALLYMAN.name;
@@ -176,8 +179,14 @@ export interface GrowthLine {
   kind: 'up' | 'down' | 'gold';
 }
 
-/** The growth-report line for one mastery event, keyed off SKILLS' player-facing name. */
-export function growthLine(event: MasteryEvent): GrowthLine {
+/** An `unlocked` event, pulled out of `MasteryEvent` so `growthLine` below can stay
+ *  typed to the events that render 1:1 — `unlocked` never does (see `growthReport`). */
+type UnlockedEvent = Extract<MasteryEvent, { type: 'unlocked' }>;
+
+/** The growth-report line for one mastery event, keyed off SKILLS' player-facing name.
+ *  Excludes `unlocked`: that event needs the run's current island and its sibling
+ *  events (for reef-style grouping) to render correctly, so it's `growthReport`'s job. */
+export function growthLine(event: Exclude<MasteryEvent, UnlockedEvent>): GrowthLine {
   const name = SKILLS[event.skill].name;
   switch (event.type) {
     case 'tier-up':
@@ -186,12 +195,67 @@ export function growthLine(event: MasteryEvent): GrowthLine {
       return { text: `${name} — one more check coming…`, kind: 'up' };
     case 'mastered':
       return { text: `${name} WOKE UP!`, kind: 'gold' };
-    case 'unlocked':
-      return { text: `New waters open: ${name}`, kind: 'up' };
     case 'tier-down':
     case 'drop-back':
       return { text: `${name} needs supplies — we'll circle back`, kind: 'down' };
     case 'demoted':
       return { text: `${name} got rusty — quick polish soon`, kind: 'down' };
   }
+}
+
+/** The island every `unlocked` event's skill belongs to. Safe to assume non-null:
+ *  `unlocked` only ever fires for REACHABLE_SKILLS (mastery.ts), which by
+ *  definition all have a released island. */
+function unlockedSkillIsland(skill: SkillId): IslandId {
+  return SKILLS[skill].island as IslandId;
+}
+
+function unlockedSkillLine(skill: SkillId): GrowthLine {
+  return { text: `${SKILLS[skill].name} ▲`, kind: 'up' };
+}
+
+/** The skill's island was already open before this unlock — name where the new
+ *  order landed: the harbor the player is docked at, or another open island. */
+function unlockedOnOpenIslandLine(skill: SkillId, currentIslandId: IslandId): GrowthLine {
+  const island = unlockedSkillIsland(skill);
+  const name = SKILLS[skill].name;
+  return island === currentIslandId
+    ? { text: `New order at this harbor: ${name} ▲`, kind: 'up' }
+    : { text: `New order at ${ISLANDS[island].name}: ${name} ▲`, kind: 'up' };
+}
+
+/**
+ * The full growth report for a run's events (ticket #33). Everything but `unlocked`
+ * renders 1:1 via `growthLine`. `unlocked` needs three-way disambiguation — same
+ * harbor, a different already-open island, or a brand-new island — and a newly
+ * opened island's co-unlocked skills (e.g. reef's skip-counting + square-facts, which
+ * unlock in the same `refreshUnlocks` pass) collapse under one grouped header instead
+ * of announcing "new waters" twice for one island.
+ */
+export function growthReport(events: MasteryEvent[], currentIslandId: IslandId): GrowthLine[] {
+  const lines: GrowthLine[] = [];
+  for (let i = 0; i < events.length; i++) {
+    const event = events[i];
+    if (event.type !== 'unlocked') {
+      lines.push(growthLine(event));
+      continue;
+    }
+    if (event.islandOpened === null) {
+      lines.push(unlockedOnOpenIslandLine(event.skill, currentIslandId));
+      continue;
+    }
+    lines.push({ text: `NEW WATERS OPEN: ${ISLANDS[event.islandOpened].name}`, kind: 'up' });
+    lines.push(unlockedSkillLine(event.skill));
+    // Sweep up any co-unlocked siblings on the same newly-opened island (their own
+    // islandOpened already reads null, since this event opened it first).
+    while (
+      i + 1 < events.length &&
+      events[i + 1].type === 'unlocked' &&
+      unlockedSkillIsland((events[i + 1] as UnlockedEvent).skill) === event.islandOpened
+    ) {
+      i++;
+      lines.push(unlockedSkillLine((events[i] as UnlockedEvent).skill));
+    }
+  }
+  return lines;
 }

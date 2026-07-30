@@ -40,7 +40,7 @@ const shellHtml = (p: Problem, islandId: RunState['islandId']) =>
         bottleChapter: null,
       }}
       onStopComplete={noop}
-      onKeepSailing={noop}
+      onLoadUpAgain={noop}
       onBackToChart={noop}
     />,
   );

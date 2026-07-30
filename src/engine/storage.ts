@@ -13,10 +13,10 @@ export interface Save {
   /** Total deliveries completed, ever — keys the Bottle, never elapsed days. */
   lifetimeDeliveries: number;
   /**
-   * The `at` of a Bottle chapter that unlocked but hasn't been shown at a
-   * Harbor Arrival yet. Persisted (not run-only state) so leaving mid-run —
+   * The `at` of a Bottle chapter that unlocked but hasn't been shown at
+   * Orders Cleared yet. Persisted (not run-only state) so leaving mid-run —
    * via "Back to Chart" — can never lose it; it carries into whichever run
-   * next reaches an arrival, then is cleared.
+   * next clears its orders, then is cleared.
    */
   pendingBottleChapterAt: number | null;
 }

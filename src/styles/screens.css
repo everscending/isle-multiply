@@ -70,16 +70,21 @@
   font-size: 26px;
 }
 
+/* Both are positioned against title-screen-bg's water band, which runs from
+   the horizon at y~410 down to the beach at y~690 in stage pixels. The boat
+   has to float: at the old bottom: 60px its hull ran to y=740 and sat on the
+   sand. Re-check these if the backdrop is ever regenerated with a different
+   horizon. */
 .title-parrot {
   position: absolute;
   right: 130px;
-  bottom: 90px;
+  bottom: 120px;
 }
 
 .title-boat {
   position: absolute;
   left: 110px;
-  bottom: 60px;
+  bottom: 164px;
 }
 
 .title-actions {

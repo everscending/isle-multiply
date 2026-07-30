@@ -125,8 +125,10 @@ export const BOTTLE_LABEL = 'A bottle washed ashore.';
 /** The Title screen's tagline — the player's position, not an unattributed
  *  villain quote (ticket #30; the bare Decree is #20's defect). The Decree
  *  itself stays canon, attributed, in `PREMISE` beat 2. */
-export const TITLE_TAGLINE =
-  'Trade has stopped. One official says every crate must be counted one at a time. You have a fast boat.';
+/** Deliberately short: the Prologue (#32) states the premise on first launch,
+ *  so the title screen only needs the hook — the problem and the player's one
+ *  asset. The long version spanned nearly the full 1280px stage. */
+export const TITLE_TAGLINE = 'Trade has stopped. You have a fast boat.';
 
 /** The stated premise and goal — see STORY.md, "the premise is stated
  *  in-product". Data only; rendering is #31 (a Chart panel) and #32 (a

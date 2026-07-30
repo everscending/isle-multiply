@@ -107,3 +107,11 @@ interface MechanicProps {
 was local `useState` never consumed by anything, so selecting a tool there had no gameplay
 effect. This ADR's ruling on rack state (derived, never stored) is unchanged; only where the
 rack is *rendered* moved, to `IslandScreen` alone.
+
+**Deferral update (ticket #28):** product decision since #25 — tools are deferred for this
+release entirely, not just relocated off the Chart. `IslandScreen`'s rack render, and its local
+`activeTool` state, are removed too; `MechanicProps.activeTool` stays pinned exactly as above
+and is now always `null`, so every `toolApplies`-gated branch is unreachable until the rack
+returns. `toolStatus`, `toolApplies`, `everMastered`, and the rest of this ADR's ruling are
+untouched — mastery still tracks tool-earning underneath, there is just no UI surfacing it
+anywhere right now.

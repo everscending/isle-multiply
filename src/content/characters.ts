@@ -157,3 +157,57 @@ export const CREW: Record<IslandId, CrewMember> = {
 export function line(lines: readonly string[], seed: number): string {
   return lines[Math.abs(seed) % lines.length];
 }
+
+/* ---------------- the stated premise (ticket #30) ---------------- */
+
+export interface PremiseBeat {
+  /** null = unattributed narrator line. */
+  speaker: string | null;
+  text: string;
+}
+
+/**
+ * Four beats stating what changed in the world, who the Tallyman is, and who
+ * Skip is — the exposition #20 shipped without (see STORY.md, "the premise is
+ * stated in-product"). Rendering is #31 (a Chart panel) and #32 (a skippable
+ * Prologue); this is just the data, per beat, per ADR-0004.
+ */
+export const PREMISE: readonly PremiseBeat[] = [
+  {
+    speaker: null,
+    text: 'The islands used to trade all day. Boats everywhere, harbors loud. Then a fairly ordinary storm knocked over some crates.',
+  },
+  { speaker: TALLYMAN.name, text: TALLYMAN.decree },
+  {
+    speaker: null,
+    text: "Now sixty barrels take a whole day to leave a harbor. Trade stopped. The islands aren't asleep — they're stuck in line.",
+  },
+  {
+    speaker: SKIP.name,
+    text: "You've got a fast boat and me. I count in jumps, not ones. Group the cargo, total it, and we're gone.",
+  },
+];
+
+/** What the player is trying to do — stated once, plainly, as data. */
+export const GOAL_LINE =
+  'Your job: run the orders fast enough that the islands trade again. Every island you wake sends a crewmate along.';
+
+export interface WhoIsEntry {
+  name: string;
+  text: string;
+}
+
+/**
+ * One entry each for the two characters a new captain meets — for #31's
+ * who's-who to render. Neither may hint at STORY.md §2's reveal.
+ */
+export const WHOS_WHO: readonly WhoIsEntry[] = [
+  {
+    name: TALLYMAN.name,
+    text: 'He wrote the Decree. He never shouts and never hurries. He counts everything one at a time, and expects you to as well.',
+  },
+  {
+    name: SKIP.name,
+    text: 'Your first mate. He used to work for the Tallyman. Counting by ones makes him dizzy, so he counts in jumps.',
+  },
+];

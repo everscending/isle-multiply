@@ -2,18 +2,12 @@ import { useState } from 'react';
 import { ISLANDS, ISLAND_ORDER, REACHABLE_SKILLS, type IslandId } from '../engine/skills';
 import type { Progress } from '../engine/mastery';
 import { POSITIONS } from './chartLayout';
-import {
-  CHART_INTRO_ASIDE,
-  CHART_INTRO_DECREE,
-  CHART_INTRO_SIGNATURE,
-  CHART_LOCKED_LABEL,
-  CHART_LOCKED_PLATE,
-  TALLYMAN_LABEL,
-} from '../content/narrator';
+import { CHART_LOCKED_LABEL, CHART_LOCKED_PLATE, CHART_NO_PROGRESS_LINE } from '../content/narrator';
 
 interface Props {
   playerName: string;
   progress: Progress;
+  /** Unused here — reserved for #31 (Captain's Orders panel) and #32 (Prologue). */
   lifetimeDeliveries: number;
   onSailIn: (id: IslandId) => void;
 }
@@ -48,7 +42,7 @@ function IslandThumb({ id }: { id: IslandId }) {
   );
 }
 
-export function ChartScreen({ playerName, progress, lifetimeDeliveries, onSailIn }: Props) {
+export function ChartScreen({ playerName, progress, onSailIn }: Props) {
   const firstOpen = ISLAND_ORDER.filter((id) => isOpen(progress, id)).pop() ?? 'harbor';
   const [selected, setSelected] = useState<IslandId>(firstOpen);
 
@@ -69,21 +63,10 @@ export function ChartScreen({ playerName, progress, lifetimeDeliveries, onSailIn
         <div className="paper-card paper-card--parchment chart-title tilt-l">
           <strong>{playerName}&rsquo;s Chart</strong>
           <span>
-            {masteredCount === 0
-              ? 'The islands are still asleep. Deliver, and wake them.'
-              : `${masteredCount} of ${REACHABLE_SKILLS.length} skills woken`}
+            {masteredCount === 0 ? CHART_NO_PROGRESS_LINE : `${masteredCount} of ${REACHABLE_SKILLS.length} skills woken`}
           </span>
         </div>
       </header>
-
-      {lifetimeDeliveries === 0 && (
-        <div className="chart-intro paper-card paper-card--parchment notice-card">
-          <span className="notice-label">{TALLYMAN_LABEL}</span>
-          <p className="notice-text">{CHART_INTRO_DECREE}</p>
-          <p className="notice-text chart-intro-aside">{CHART_INTRO_ASIDE}</p>
-          <span className="bottle-signature">{CHART_INTRO_SIGNATURE}</span>
-        </div>
-      )}
 
       {ISLAND_ORDER.filter((id) => ISLANDS[id].released).map((id) => {
         const open = isOpen(progress, id);

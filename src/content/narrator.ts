@@ -8,7 +8,8 @@
 import type { Problem } from '../engine/problems';
 import { SKILLS, type IslandDef } from '../engine/skills';
 import type { MasteryEvent } from '../engine/mastery';
-import { SKIP, TALLYMAN, TALLYMAN_MEMOS, line } from './characters';
+import { SKIP, TALLYMAN, TALLYMAN_MEMOS, PREMISE, GOAL_LINE, WHOS_WHO, line } from './characters';
+import type { PremiseBeat, WhoIsEntry } from './characters';
 import { pickCargo, pickContainer } from './cargo';
 import { chapterUnlockedAt, type BottleChapter } from './bottle';
 
@@ -117,19 +118,24 @@ export const STEADY_SAILING_LINE = 'Steady sailing — the streak builds!';
 export const TALLYMAN_LABEL = TALLYMAN.name;
 export const BOTTLE_LABEL = 'A bottle washed ashore.';
 
-/** The Title screen's tagline — the Decree itself, not the retired
- *  "islands went quiet" premise (see STORY.md §1, "why this premise and not
- *  the old one"). */
-export const TITLE_TAGLINE = TALLYMAN.decree;
+/** The Title screen's tagline — the player's position, not an unattributed
+ *  villain quote (ticket #30; the bare Decree is #20's defect). The Decree
+ *  itself stays canon, attributed, in `PREMISE` beat 2. */
+export const TITLE_TAGLINE =
+  'Trade has stopped. One official says every crate must be counted one at a time. You have a fast boat.';
 
-/** First-visit-only beat on the Chart: the Decree plus one of Skip's own
- *  asides, shown before the player has made a single delivery. Closes the gap
- *  where a new captain could pick an island and sail in without ever
- *  learning why any of this is happening (ticket #20). Not the Prologue
- *  (STORY.md §4) and must not spoil the central mystery (STORY.md §2). */
-export const CHART_INTRO_DECREE = TALLYMAN.decree;
-export const CHART_INTRO_ASIDE = SKIP.lore[0];
-export const CHART_INTRO_SIGNATURE = `— ${SKIP.name}`;
+/** The stated premise and goal — see STORY.md, "the premise is stated
+ *  in-product". Data only; rendering is #31 (a Chart panel) and #32 (a
+ *  skippable Prologue). Re-exported here, not `characters.ts`, so screens
+ *  never import content data directly (ADR-0004). */
+export const PREMISE_BEATS: readonly PremiseBeat[] = PREMISE;
+export const GOAL = GOAL_LINE;
+export const WHOS_WHO_ENTRIES: readonly WhoIsEntry[] = WHOS_WHO;
+
+/** Shown on the Chart before the player's first delivery — canon-correct
+ *  replacement for the retired "islands fell asleep" premise (STORY.md §1). */
+export const CHART_NO_PROGRESS_LINE =
+  'Trade is stalled at every harbor. Make a delivery to wake the first island.';
 
 /** A locked island's plate/aria-label — the reveal should still be a reveal. */
 export const CHART_LOCKED_PLATE = '? ? ?';

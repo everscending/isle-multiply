@@ -1,6 +1,7 @@
 import { Stage } from './ui/Stage';
 import { useGame } from './game/useGame';
 import { TitleScreen } from './screens/TitleScreen';
+import { PrologueScreen } from './screens/PrologueScreen';
 import { ChartScreen } from './screens/ChartScreen';
 import { IslandScreen } from './screens/IslandScreen';
 import './styles/screens.css';
@@ -18,11 +19,11 @@ export default function App() {
           onReset={game.resetGame}
         />
       )}
+      {game.screen.kind === 'prologue' && <PrologueScreen onDone={game.continueGame} />}
       {game.screen.kind === 'chart' && game.save && (
         <ChartScreen
           playerName={game.save.playerName}
           progress={game.save.progress}
-          lifetimeDeliveries={game.save.lifetimeDeliveries}
           onSailIn={game.sailIn}
         />
       )}

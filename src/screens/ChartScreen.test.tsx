@@ -11,15 +11,8 @@ import { REACHABLE_SKILLS } from '../engine/skills';
 
 const noop = () => {};
 
-const html = (progress: ReturnType<typeof initProgress>, lifetimeDeliveries = 1) =>
-  renderToString(
-    <ChartScreen
-      playerName="Sam"
-      progress={progress}
-      lifetimeDeliveries={lifetimeDeliveries}
-      onSailIn={noop}
-    />,
-  );
+const html = (progress: ReturnType<typeof initProgress>) =>
+  renderToString(<ChartScreen playerName="Sam" progress={progress} onSailIn={noop} />);
 
 describe('Fairshare Cove hidden while unreleased (ticket #25)', () => {
   it('is absent from the chart entirely', () => {

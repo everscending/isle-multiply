@@ -142,6 +142,12 @@ export const WHOS_WHO_ENTRIES: readonly WhoIsEntry[] = WHOS_WHO;
 export const CAPTAINS_ORDERS_LABEL = "Captain's Orders";
 export const WHOS_WHO_LABEL = "Who's Who";
 
+/** #32: the skippable first-launch Prologue — beat-by-beat through the same
+ *  `PREMISE_BEATS`, closing on `GOAL`/`WHOS_WHO_ENTRIES`, real buttons throughout. */
+export const PROLOGUE_SKIP_BUTTON = 'Skip';
+export const PROLOGUE_NEXT_BUTTON = 'Next';
+export const PROLOGUE_SET_SAIL_BUTTON = 'Set sail!';
+
 /** Shown on the Chart before the player's first delivery — canon-correct
  *  replacement for the retired "islands fell asleep" premise (STORY.md §1). */
 export const CHART_NO_PROGRESS_LINE =

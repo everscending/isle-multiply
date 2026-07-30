@@ -2,22 +2,18 @@ import { useState } from 'react';
 import { ISLANDS, ISLAND_ORDER, REACHABLE_SKILLS, type IslandId } from '../engine/skills';
 import type { Progress } from '../engine/mastery';
 import { POSITIONS } from './chartLayout';
+import { GoalAndWhosWho } from './GoalAndWhosWho';
 import {
   CAPTAINS_ORDERS_LABEL,
   CHART_LOCKED_LABEL,
   CHART_LOCKED_PLATE,
   CHART_NO_PROGRESS_LINE,
-  GOAL,
   PREMISE_BEATS,
-  WHOS_WHO_ENTRIES,
-  WHOS_WHO_LABEL,
 } from '../content/narrator';
 
 interface Props {
   playerName: string;
   progress: Progress;
-  /** Unused here — reserved for #32 (the skippable first-launch Prologue). */
-  lifetimeDeliveries: number;
   onSailIn: (id: IslandId) => void;
 }
 
@@ -70,18 +66,7 @@ function CaptainsOrdersPanel() {
             </p>
           ))}
         </div>
-        <p className="captains-orders-goal paper-card paper-card--parchment">{GOAL}</p>
-        <div className="captains-orders-whoswho">
-          <h3>{WHOS_WHO_LABEL}</h3>
-          <dl>
-            {WHOS_WHO_ENTRIES.map((entry) => (
-              <div key={entry.name} className="captains-orders-who">
-                <dt>{entry.name}</dt>
-                <dd>{entry.text}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        <GoalAndWhosWho />
       </div>
     </details>
   );

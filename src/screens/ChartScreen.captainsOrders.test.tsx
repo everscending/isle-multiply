@@ -16,9 +16,10 @@ const noop = () => {};
 // React escapes text-node apostrophes as `&#x27;`; decode so assertions can
 // compare against the plain-apostrophe strings the content files declare.
 const html = () =>
-  renderToString(
-    <ChartScreen playerName="Sam" progress={initProgress()} lifetimeDeliveries={0} onSailIn={noop} />,
-  ).replace(/&#x27;/g, "'");
+  renderToString(<ChartScreen playerName="Sam" progress={initProgress()} onSailIn={noop} />).replace(
+    /&#x27;/g,
+    "'",
+  );
 
 describe("Captain's Orders panel (ticket #31)", () => {
   it('renders the toggle as a native disclosure, closed by default', () => {

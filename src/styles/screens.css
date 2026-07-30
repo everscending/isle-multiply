@@ -2,14 +2,22 @@
 
 /* ============ shared sea backdrop (flat two-tone scallops) ============ */
 
-.title-waves,
-.chart-waves {
+.title-waves {
   position: absolute;
   inset: 0;
   background-color: var(--sea-1);
   background-image: radial-gradient(circle at 50% 0, var(--sea-2) 18px, transparent 19px);
   background-size: 90px 70px;
   opacity: 0.35;
+  pointer-events: none;
+}
+
+.chart-map-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   pointer-events: none;
 }
 
@@ -147,6 +155,11 @@
   border-radius: 40px;
   cursor: pointer;
   transition: transform 0.12s ease;
+}
+
+.chart-island-thumb {
+  display: block;
+  object-fit: contain;
 }
 
 .chart-island-btn:not(:disabled):hover,

@@ -5,6 +5,7 @@ import { POSITIONS } from './chartLayout';
 import { GoalAndWhosWho } from './GoalAndWhosWho';
 import {
   CAPTAINS_ORDERS_LABEL,
+  chartMasteryTallyLine,
   chartNextStopLine,
   chartRungsProgressLine,
   CHART_LOCKED_LABEL,
@@ -120,7 +121,7 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
           <strong>{playerName}&rsquo;s Chart</strong>
           <span>
             {masteredCount > 0
-              ? `${masteredCount} of ${REACHABLE_SKILLS.length} skills woken`
+              ? chartMasteryTallyLine(masteredCount, REACHABLE_SKILLS.length)
               : progress.clock === 0
                 ? CHART_NO_PROGRESS_LINE
                 : chartRungsProgressLine(totalRungs.earned, totalRungs.total)}

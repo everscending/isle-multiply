@@ -118,6 +118,22 @@ describe('recordResult', () => {
     expect(progress.skills['arrays'].status).toBe('ready');
   });
 
+  it('withholds the unlocked event for skills with no reachable island (null island, unreleased island), but still flips their status to ready', () => {
+    let p = initProgress();
+    // area-model (island: null) needs both prereqs satisfied; division (Cove, released: false)
+    // needs only split. Satisfying both ahead of time lets one refreshUnlocks pass cover both.
+    // skip-counting/square-facts are pre-unlocked so arrays->mastered doesn't also fire their
+    // (legitimate) unlocked events and muddy this test's assertions.
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    p = withSkill(p, 'skip-counting', { status: 'practicing' });
+    p = withSkill(p, 'square-facts', { status: 'practicing' });
+    p = withSkill(p, 'split', { status: 'practicing', tier: 0, window: [true, true, true] });
+    const { progress, events } = recordResult(p, 'split', true);
+    expect(events).toEqual([{ type: 'tier-up', skill: 'split', tier: 1 }]);
+    expect(progress.skills['division'].status).toBe('ready');
+    expect(progress.skills['area-model'].status).toBe('ready');
+  });
+
   it('recheck-armed: reaching NEEDED-of-WINDOW at the top tier arms a spaced re-check instead of tiering up further', () => {
     const { perCall } = play('equal-groups', armRecheck);
     expect(perCall[11].events).toEqual([{ type: 'recheck-armed', skill: 'equal-groups' }]);

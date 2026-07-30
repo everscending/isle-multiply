@@ -10,7 +10,7 @@
 //    graph back ("supplies from an earlier island").
 //  - Mastered skills stay in spiral review; 2 consecutive review misses demote.
 
-import { SKILLS, type SkillId } from './skills';
+import { REACHABLE_SKILLS, SKILLS, type SkillId } from './skills';
 
 export type SkillStatus = 'locked' | 'ready' | 'practicing' | 'mastered';
 
@@ -76,8 +76,12 @@ function refreshUnlocks(p: Progress, events: MasteryEvent[]): void {
   for (const def of Object.values(SKILLS)) {
     const s = p.skills[def.id];
     if (s.status === 'locked' && def.prereqs.every((id) => prereqSatisfied(p.skills[id]))) {
+      // Status still flips — the prerequisite graph stays intact and
+      // drop-back can still pin this skill. Only the ANNOUNCEMENT is gated.
       s.status = 'ready';
-      events.push({ type: 'unlocked', skill: def.id });
+      if (REACHABLE_SKILLS.includes(def.id)) {
+        events.push({ type: 'unlocked', skill: def.id });
+      }
     }
   }
 }

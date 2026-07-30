@@ -102,3 +102,8 @@ interface MechanicProps {
   tools land; that keeps one contract rather than two.
 - A mechanic that cannot render its problem in transformed form cannot host its tool. That is
   a constraint on mechanic design, restated from ADR-0007 and now enforced by the signature.
+
+**Placement update (ticket #25):** the Chart's rack instance was removed — its `activeTool`
+was local `useState` never consumed by anything, so selecting a tool there had no gameplay
+effect. This ADR's ruling on rack state (derived, never stored) is unchanged; only where the
+rack is *rendered* moved, to `IslandScreen` alone.

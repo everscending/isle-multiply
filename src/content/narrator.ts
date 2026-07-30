@@ -131,6 +131,10 @@ export const CHART_INTRO_DECREE = TALLYMAN.decree;
 export const CHART_INTRO_ASIDE = SKIP.lore[0];
 export const CHART_INTRO_SIGNATURE = `— ${SKIP.name}`;
 
+/** A locked island's plate/aria-label — the reveal should still be a reveal. */
+export const CHART_LOCKED_PLATE = '? ? ?';
+export const CHART_LOCKED_LABEL = 'A sleeping island, hidden in fog';
+
 /** e.g. "— Skip" — the chapter's own signature, not a screen literal. */
 export function bottleAttribution(chapter: BottleChapter): string {
   return `— ${chapter.signature}`;

@@ -28,7 +28,9 @@ thing derives from it as a pure function:
 | Problem difficulty | `skills[id].tier` |
 | Which problem comes next | `nextSkill(progress, island.skills)` |
 | The Harbor Arrival growth report | `MasteryEvent[]` emitted by the last run |
-| Tools on the rack / fogged islands | prerequisite graph position |
+| Which islands appear on the Chart at all | `IslandDef.released` |
+| Which visible islands are fogged (locked) | prerequisite graph position |
+| Tools on the rack | prerequisite graph position |
 
 There is no score, no coin balance, no streak counter — deliberately. Nothing
 exists that could be earned without moving the model.
@@ -332,7 +334,9 @@ Three screens, switched by a discriminated union in `useGame`:
 - **TitleScreen** — name picker or continue. No auth, no login.
 - **ChartScreen** — the boat's chart. It is simultaneously the map, the level
   select, and the progress display; islands light gold when every skill in them
-  is mastered, and the 5th island sits fogged. The mastery artifact and the
+  is mastered. Fairshare Cove is hidden from the Chart entirely until
+  `IslandDef.released` flips (ticket #25) — its implementation stays fully
+  wired underneath, just unreachable via the UI. The mastery artifact and the
   navigation furniture are the same object, on purpose.
 - **IslandScreen** — the shared island shell (order card, delivery-run dots,
   play area, parrot, answer chips) plus the Harbor Arrival overlay.
@@ -598,7 +602,7 @@ differently.
   for the assessment ruling, which leaves the engine unchanged.
 - **Toll Gate showdowns** remain a STORY.md idea with no spec and no ticket.
 - **`division` distractors are weak** (`makeChoices(q, 1, 2)` yields near-misses
-  only) and the area-model island is a stretch goal behind fog.
+  only) and `area-model` is a stretch goal with no island at all.
 
 **Deliberate omissions (v1 non-goals, not oversights):** accounts and auth,
 multiplayer, parent/teacher dashboards, native mobile, any backend, an open

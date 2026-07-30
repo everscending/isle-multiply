@@ -49,6 +49,9 @@ export interface IslandDef {
   skills: SkillId[];
   customer: string;
   tagline: string;
+  /** false = charted but not yet sailable. Hidden from the Chart entirely — the island's
+   *  own implementation stays fully wired — flip to true to release, no other change needed. */
+  released: boolean;
 }
 
 export const ISLANDS: Record<IslandId, IslandDef> = {
@@ -58,6 +61,7 @@ export const ISLANDS: Record<IslandId, IslandDef> = {
     skills: ['equal-groups', 'arrays'],
     customer: 'Pip the Otter',
     tagline: 'Pack the crates. Stack the decks.',
+    released: true,
   },
   reef: {
     id: 'reef',
@@ -65,6 +69,7 @@ export const ISLANDS: Record<IslandId, IslandDef> = {
     skills: ['skip-counting', 'square-facts'],
     customer: 'Rada the Heron',
     tagline: 'Hop the posts to the drumbeat.',
+    released: true,
   },
   mills: {
     id: 'mills',
@@ -72,6 +77,7 @@ export const ISLANDS: Record<IslandId, IslandDef> = {
     skills: ['mirror', 'split'],
     customer: 'Bruna the Beaver',
     tagline: 'Saw big orders into easy pieces.',
+    released: true,
   },
   cove: {
     id: 'cove',
@@ -79,7 +85,16 @@ export const ISLANDS: Record<IslandId, IslandDef> = {
     skills: ['division'],
     customer: 'Cassia the Crab',
     tagline: 'Deal every shipment out fairly.',
+    released: false,
   },
 };
 
 export const ISLAND_ORDER: IslandId[] = ['harbor', 'reef', 'mills', 'cove'];
+
+/** Skills that count toward the Chart's "N of ?" header — anything with no island
+ *  (`area-model`) or an unreleased one (`division`, via Cove) is excluded, so the
+ *  denominator never promises progress the player can't currently reach. */
+export const REACHABLE_SKILLS: SkillId[] = (Object.keys(SKILLS) as SkillId[]).filter((id) => {
+  const island = SKILLS[id].island;
+  return island !== null && ISLANDS[island].released;
+});

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { ChartScreen } from './ChartScreen';
-import { ISLAND_ORDER } from '../engine/skills';
+import { ISLANDS, ISLAND_ORDER } from '../engine/skills';
 import { initProgress } from '../engine/mastery';
 
 const fromRoot = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url));
@@ -38,12 +38,17 @@ describe('ChartScreen art', () => {
     expect(existsSync(fromRoot('public/img/chart-map-bg@2x.png')), 'missing @2x PNG — run npm run assets').toBe(true);
   });
 
-  it('loads a distinct island-thumb image per real island, 1x and @2x via srcSet', () => {
+  it('loads a distinct island-thumb image per released island, 1x and @2x via srcSet', () => {
     const markup = renderToString(<ChartScreen {...baseProps} />);
-    for (const id of ISLAND_ORDER) {
+    for (const id of ISLAND_ORDER.filter((id) => ISLANDS[id].released)) {
       expect(markup).toContain(`src="/img/island-thumb-${id}.png"`);
       expect(markup).toContain(`srcSet="/img/island-thumb-${id}.png 1x, /img/island-thumb-${id}@2x.png 2x"`);
     }
+  });
+
+  it('does not render Fairshare Cove\'s thumb while it is hidden from the Chart (ticket #25)', () => {
+    const markup = renderToString(<ChartScreen {...baseProps} />);
+    expect(markup).not.toContain('island-thumb-cove');
   });
 
   it('every island-thumb PNG exists in public/img, 1x and @2x — a 404 thumbnail must be rejected', () => {

@@ -129,7 +129,10 @@ world, not on a text list.
 3. **The crew member joins** — the island's customer hops onto the boat and stays there.
    The tool rack gets a face, per STORY.md.
 4. **The tool lands on the rack** — glow use ②, then settles.
-5. A letter from the next island washes up, and that island's fog thins to a silhouette.
+5. A letter from the next island washes up, and that island's fog thins to a silhouette —
+   unless the next island is unreleased (ticket #25), in which case it isn't on the Chart
+   to thin at all; `IslandDef.released` gates whether an island appears there before this
+   step can apply to it.
 
 **Rules:**
 
@@ -209,7 +212,9 @@ the mastery artifact from PLANNING Step 3, made real rather than decorative.
 
 ### 6.1 The rack
 
-Runs along the bottom of the island shell, and appears on the Chart.
+Runs along the bottom of the island shell. It no longer appears on the Chart — the chart
+instance was deferred (ticket #25) because nothing there consumed a selected tool; the
+functional rack lives on `IslandScreen` only.
 
 - **Earned** tools are full-colour and tappable.
 - **Unearned** tools show as an empty peg with a faint silhouette. This is deliberate — the

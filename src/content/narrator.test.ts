@@ -9,6 +9,8 @@ import {
   growthReport,
   arrivalSummary,
   deliveryProgressLabel,
+  chartRungsProgressLine,
+  islandRungsLabel,
   CHART_BUTTON,
   RETRY_BUTTON,
   ORDERS_CLEARED_TITLE,
@@ -246,6 +248,21 @@ describe('CHART_NO_PROGRESS_LINE', () => {
   });
 });
 
+describe('chartRungsProgressLine (ticket #34)', () => {
+  it('states the true rung tally rather than "0 skills"', () => {
+    expect(chartRungsProgressLine(2, 20)).toContain('2 of 20');
+    expect(chartRungsProgressLine(2, 20)).not.toMatch(/0 (of|skills)/);
+  });
+});
+
+describe('islandRungsLabel (ticket #34)', () => {
+  it('renders "earned of total"', () => {
+    expect(islandRungsLabel(2, 8)).toBe('2 of 8');
+    expect(islandRungsLabel(0, 6)).toBe('0 of 6');
+    expect(islandRungsLabel(6, 6)).toBe('6 of 6');
+  });
+});
+
 describe('PREMISE_BEATS', () => {
   it('re-exports characters.ts PREMISE verbatim', () => {
     expect(PREMISE_BEATS).toEqual(PREMISE);
@@ -441,6 +458,8 @@ describe('the ~25-word voice rule (a general rule, not a fixed example list)', (
       GOAL,
       deliveryProgressLabel(3, 5),
       arrivalSummary(4, 5, ISLANDS.harbor.name),
+      chartRungsProgressLine(2, 20),
+      islandRungsLabel(2, 8),
     ]) {
       expect(wordCount(s)).toBeLessThanOrEqual(WORD_LIMIT);
     }

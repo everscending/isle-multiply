@@ -85,6 +85,31 @@ export function isIslandOpen(p: Progress, id: IslandId): boolean {
   return island.released && island.skills.some((s) => p.skills[s].status !== 'locked');
 }
 
+/**
+ * How much of an island's climb is done, in rungs: a skill's ladder is
+ * `def.tiers + 1` discrete steps (each tier, then the spaced re-check that
+ * follows the top one), summed across the island's skills. Used by the
+ * Chart (ticket #34) instead of "skills mastered" — that metric reads 0 of 2
+ * for the first twenty-nine problems on Harbor of Groups, which is the bug
+ * this exists to fix, not a fact worth surfacing.
+ */
+export function islandProgress(p: Progress, id: IslandId): { earned: number; total: number } {
+  let earned = 0;
+  let total = 0;
+  for (const skillId of ISLANDS[id].skills) {
+    const def = SKILLS[skillId];
+    const s = p.skills[skillId];
+    const rungs = def.tiers + 1;
+    total += rungs;
+    if (s.status === 'mastered') {
+      earned += rungs;
+    } else if (s.status === 'practicing') {
+      earned += s.recheckAt !== null ? def.tiers : s.tier;
+    }
+  }
+  return { earned, total };
+}
+
 function refreshUnlocks(p: Progress, events: MasteryEvent[]): void {
   for (const def of Object.values(SKILLS)) {
     const s = p.skills[def.id];

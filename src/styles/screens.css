@@ -220,6 +220,46 @@
   box-shadow: 4px 4px 0 rgba(58, 46, 42, 0.22);
 }
 
+/* Per-island rung meter (ticket #34) — the same "row of marks = countable
+   progress" vocabulary as .delivery-dots, scaled down to sit under a Chart
+   plate. Earned rungs read lime, same as a completed delivery; gold is
+   reserved for mastery-glow alone, never tinted here even at a full meter. */
+.chart-progress {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.chart-progress--dim {
+  opacity: 0.85;
+}
+
+.chart-progress-meter {
+  display: flex;
+  gap: 4px;
+}
+
+.chart-progress-rung {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  background: var(--paper);
+  display: inline-block;
+}
+
+.chart-progress-rung--earned {
+  background: var(--lime);
+}
+
+.chart-progress-label {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
 .chart-sail {
   position: absolute;
   top: -66px;

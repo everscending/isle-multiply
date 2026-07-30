@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   initProgress,
   isIslandOpen,
+  islandProgress,
   nextSkill,
   recordResult,
   weakestActiveSkill,
@@ -111,6 +112,54 @@ describe('weakestActiveSkill', () => {
     const p = initProgress();
     // 'arrays' is locked in a fresh Progress (its prereq isn't satisfied yet).
     expect(weakestActiveSkill(p, ['arrays'])).toBeNull();
+  });
+});
+
+/**
+ * Ticket #34: the Chart needs "how much of this harbor is left" — a rung per
+ * tier climbed plus one for the spaced re-check, summed across an island's
+ * skills. Deliberately not "skills mastered": that metric reads 0 of 2 for
+ * the first twenty-nine problems on Harbor of Groups, which is the bug.
+ */
+describe('islandProgress', () => {
+  it('is 0 earned on a fresh save, total is the sum of (tiers + 1) across the island’s skills', () => {
+    const p = initProgress();
+    // harbor: equal-groups (2 tiers) + arrays (2 tiers) = (2+1) + (2+1) = 6.
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 0, total: 6 });
+  });
+
+  it('counts a practicing skill’s current tier as its earned rungs', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 1, total: 6 });
+  });
+
+  it('counts a recheck-armed skill (top tier cleared) as tiers rungs, not tier', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'practicing', tier: 1, recheckAt: 5 });
+    // equal-groups has 2 tiers, so top-tier-cleared-and-waiting is 2 rungs, not 1.
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 2, total: 6 });
+  });
+
+  it('counts a mastered skill as the full tiers + 1 rungs', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 3, total: 6 });
+  });
+
+  it('sums rungs across every skill on the island', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'practicing', tier: 1 });
+    expect(islandProgress(p, 'harbor')).toEqual({ earned: 4, total: 6 });
+  });
+
+  it('earned equals total once every skill on the island is mastered', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    const result = islandProgress(p, 'harbor');
+    expect(result.earned).toBe(result.total);
   });
 });
 

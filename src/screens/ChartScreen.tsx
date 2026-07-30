@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { ISLANDS, ISLAND_ORDER, REACHABLE_SKILLS, SKILLS, type IslandId } from '../engine/skills';
-import { isIslandOpen, weakestActiveSkill, type Progress } from '../engine/mastery';
+import { islandProgress, isIslandOpen, weakestActiveSkill, type Progress } from '../engine/mastery';
 import { POSITIONS } from './chartLayout';
 import { GoalAndWhosWho } from './GoalAndWhosWho';
 import {
   CAPTAINS_ORDERS_LABEL,
   chartNextStopLine,
+  chartRungsProgressLine,
   CHART_LOCKED_LABEL,
   CHART_LOCKED_PLATE,
   CHART_NO_PROGRESS_LINE,
+  islandRungsLabel,
   PREMISE_BEATS,
 } from '../content/narrator';
 
@@ -38,6 +40,24 @@ function pickDefaultIsland(p: Progress): IslandId {
   const openSkills = open.flatMap((id) => ISLANDS[id].skills);
   const skill = weakestActiveSkill(p, openSkills);
   return skill ? (SKILLS[skill].island ?? open[0]) : open[0];
+}
+
+/** A per-island rung meter (ticket #34): each mark is a tier climbed, or the
+ *  spaced re-check past the top one — the same "row of marks = countable
+ *  progress" vocabulary as the delivery dots (`IslandScreen.tsx`), not a
+ *  continuous bar. Only rendered for open islands; a fogged island gets no
+ *  meter at all, so a rung count never leaks how big an unseen island is. */
+function IslandProgressMeter({ earned, total, dim, label }: { earned: number; total: number; dim: boolean; label: string }) {
+  return (
+    <div className={`chart-progress ${dim ? 'chart-progress--dim' : ''}`}>
+      <div className="chart-progress-meter">
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} className={`chart-progress-rung ${i < earned ? 'chart-progress-rung--earned' : ''}`} />
+        ))}
+      </div>
+      <span className="chart-progress-label">{label}</span>
+    </div>
+  );
 }
 
 /** A real island's Chart node — generated art (assets/INVENTORY.md,
@@ -87,6 +107,15 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
 
   const masteredCount = REACHABLE_SKILLS.filter((s) => progress.skills[s].status === 'mastered').length;
 
+  const releasedIslands = ISLAND_ORDER.filter((id) => ISLANDS[id].released);
+  const totalRungs = releasedIslands.reduce(
+    (acc, id) => {
+      const { earned, total } = islandProgress(progress, id);
+      return { earned: acc.earned + earned, total: acc.total + total };
+    },
+    { earned: 0, total: 0 },
+  );
+
   return (
     <div className="chart-screen">
       <img
@@ -104,24 +133,31 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
         <div className="paper-card paper-card--parchment chart-title tilt-l">
           <strong>{playerName}&rsquo;s Chart</strong>
           <span>
-            {masteredCount === 0 ? CHART_NO_PROGRESS_LINE : `${masteredCount} of ${REACHABLE_SKILLS.length} skills woken`}
+            {masteredCount > 0
+              ? `${masteredCount} of ${REACHABLE_SKILLS.length} skills woken`
+              : progress.clock === 0
+                ? CHART_NO_PROGRESS_LINE
+                : chartRungsProgressLine(totalRungs.earned, totalRungs.total)}
           </span>
           {masteredCount > 0 && <span>{chartNextStopLine(ISLANDS[defaultIslandId].name)}</span>}
         </div>
       </header>
 
-      {ISLAND_ORDER.filter((id) => ISLANDS[id].released).map((id) => {
+      {releasedIslands.map((id) => {
         const open = isIslandOpen(progress, id);
         const awake = isAwake(progress, id);
         const pos = POSITIONS[id];
         const island = ISLANDS[id];
         const plate = open ? island.name : CHART_LOCKED_PLATE;
-        const label = open ? island.name : CHART_LOCKED_LABEL;
+        const isSelected = selected === id;
+        const { earned, total } = islandProgress(progress, id);
+        const rungsLabel = islandRungsLabel(earned, total);
+        const label = open ? `${island.name}, ${rungsLabel}` : CHART_LOCKED_LABEL;
         return (
           <div
             key={id}
             className={`chart-island ${open ? '' : 'chart-island--fogged'} ${
-              selected === id ? 'chart-island--selected' : ''
+              isSelected ? 'chart-island--selected' : ''
             }`}
             style={{ left: pos.x, top: pos.y }}
           >
@@ -133,10 +169,13 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
             >
               <IslandThumb id={id} />
             </button>
-            <div className={`chart-island-plate paper-card ${selected === id ? '' : 'chart-island-plate--dim'}`}>
+            <div className={`chart-island-plate paper-card ${isSelected ? '' : 'chart-island-plate--dim'}`}>
               {plate}
             </div>
-            {selected === id && open && (
+            {open && (
+              <IslandProgressMeter earned={earned} total={total} dim={!isSelected} label={rungsLabel} />
+            )}
+            {isSelected && open && (
               <button className="btn-chunk btn-chunk--teal chart-sail pop-in" onClick={() => onSailIn(id)}>
                 SAIL IN
               </button>

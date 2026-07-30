@@ -175,6 +175,20 @@ export function deliveryProgressLabel(current: number, total: number): string {
   return `Delivery ${current} of ${total}`;
 }
 
+/** ticket #34: the Chart header once the player is underway but hasn't
+ *  mastered a skill yet — `CHART_NO_PROGRESS_LINE` is only true at
+ *  `clock === 0`; a kid several runs into Harbor of Groups has real rungs
+ *  climbed and the header should say so instead of reading as stalled. */
+export function chartRungsProgressLine(earned: number, total: number): string {
+  return `${earned} of ${total} rungs climbed so far.`;
+}
+
+/** An island's rung tally, shown on its Chart plate and folded into its
+ *  aria-label (ticket #34) — e.g. "2 of 8". */
+export function islandRungsLabel(earned: number, total: number): string {
+  return `${earned} of ${total}`;
+}
+
 export function arrivalSummary(delivered: number, total: number, islandName: string): string {
   return `${delivered} of ${total} first-try deliveries at ${islandName}`;
 }

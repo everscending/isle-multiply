@@ -16,6 +16,11 @@ back to Claude Code to background-remove/crop/resize and drop into the pipeline
 Keeping this block identical across every generation is what makes assets from
 different sessions look like one artist made them.
 
+The one sanctioned exception is a backdrop whose job is to be *empty* — the
+block's "layered collage" plus four saturated colours will fill open space with
+coloured bands. `chart-map-bg` and `title-screen-bg` therefore inline a
+narrowed copy of the block; see §7 for the full reasoning.
+
 **Consistency tips:** generate all parrot poses in ONE session/thread (or use the
 first accepted parrot as an image reference for the rest); ask for "plain solid
 light background" so background removal is trivial; regenerate rather than
@@ -173,8 +178,24 @@ learned the hard way — two references were tried and both wrecked the frame:
 
 Both are fatal on a full-bleed stage. A style reference teaches composition as
 much as palette, and what this asset needs — empty middle, nothing at the edges
-— is the one thing no other asset in the pack demonstrates. Unreferenced, the
-style block alone holds the palette well enough.
+— is the one thing no other asset in the pack demonstrates.
+
+**This entry also does not use `[style block]`,** for the same underlying
+reason. The shared block asks for `layered construction-paper collage` in a
+`saturated tropical palette of bright turquoise, hot coral, sunny golden
+yellow, and lush lime green`, with `bold dark brown outlines`. Ideogram
+satisfies that by filling whatever space is unoccupied with layered coloured
+bands — so an open sky is precisely what the block forbids. Three attempts to
+talk it out of that from the prompt body failed, and negative phrasing ("no
+stripes, no coral or orange in the sky") made it reliably worse: naming an
+element summons it.
+
+`chart-map-bg` hit this first and solved it the same way — it inlines a
+hand-edited block that drops the brown outlines and cuts the palette to
+turquoise alone. That is the sanctioned pattern for a backdrop whose job is to
+be empty: **subject assets keep the shared block; empty backdrops narrow the
+palette to the two or three colours they actually contain.** Everything else in
+the block stays word-for-word, so the paper-cutout family resemblance holds.
 
 They stay separate assets. Folding the lettering into the backdrop would
 re-roll the letterforms — the highest-variance part of any generation — every
@@ -183,16 +204,18 @@ give up the live `drop-shadow(5px 5px 0 var(--ink))` and `.tilt-l` treatment
 the wordmark gets as a cutout.
 
 **title-screen-bg** (1280×800, the fixed stage size)
-> [style block] + An almost entirely empty scene: flat pale blue sky left
-> completely empty across the upper center and filling the top two thirds of
-> the picture, calm flat turquoise water filling the bottom third beneath one
-> low straight horizon line, a small golden paper sun in the top left corner,
-> three tiny fogged blue-grey island silhouettes far off on the horizon near
-> the left and right edges, a few small flat darker blue crescent ripples
-> lying on the water, the lower left and lower right corners kept as bare
-> open water, no plants, no trees, no leaves, no foliage, no clouds, no
-> frame, no border, no wooden edges, no dark bars, no characters, no boats,
-> no text, the picture runs all the way to every edge
+> Vibrant flat paper-cutout illustration for a children's game, layered
+> construction-paper collage style, hard offset paper, a calm palette of pale
+> sky blue and bright turquoise only, clean shapes, cheerful, no gradients,
+> no photorealism, no text, plain solid background
+> A minimal open seascape built from two big flat shapes: the top half one
+> plain unbroken sheet of pale sky blue, completely empty across the upper
+> center, carrying a single small golden paper sun near the top left; the
+> bottom third flat turquoise water meeting the sky along a straight horizon
+> line low in the frame, a few small darker blue crescent ripples resting on
+> it, and the lower left and lower right corners kept as plain open water;
+> tiny fogged blue-grey island silhouettes sitting down on the horizon at the
+> far left and far right, wide 16:10 composition
 
 The empty upper center is where the wordmark and tagline land, and the bare
 lower corners are where the parrot (bottom right) and boat (bottom left) are

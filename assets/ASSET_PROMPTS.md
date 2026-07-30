@@ -232,7 +232,7 @@ The two corner islands sit behind the boat (bottom left) and the parrot
 and compact. If a regeneration returns islands tall enough to crowd either
 cutout, re-roll rather than accept.
 
-**logo-wordmark** (generated at 3:1, cropped to 800×300 — see note below)
+**logo-wordmark** (900×300, generated at 3:1 — see note below)
 > Vibrant flat paper-cutout illustration for a children's game, layered
 > construction-paper collage style, bold dark brown outlines, hard offset
 > paper shadows, a warm palette of hot coral, sunny golden yellow, cream and
@@ -243,18 +243,25 @@ cutout, re-roll rather than accept.
 > golden yellow and cream — and every single letter carrying a thick warm
 > dark brown paper outline right around its edge so the whole word stays
 > crisp and legible when it is placed on a pale blue sky, the letters on
-> separate paper layers with hard offset shadows, the letters cut from paper
-> and resting loose directly on one flat solid black surface that fills the
-> entire picture behind them and comes right up to the edge of every letter,
-> wide composition, the whole word small and confined to the
-> middle half of the picture width so that a wide band of empty background
-> at least a quarter of the picture wide runs down the left side and another
-> down the right side, no letters touching or near the edges
+> separate paper layers with hard offset shadows, on a plain solid black
+> background, a very wide letterbox composition, the words set small and
+> centered so
+> they occupy only the middle third of the total width, with the entire
+> outer third of the picture on the left and the entire outer third on the
+> right left as empty black field, the word floating as a small island of
+> colour in the centre of a very large black rectangle, no letters touching
+> or near the edges
 
-Note: 800×300 isn't a supported Ideogram ratio, so `generate-assets.mjs`
-requests the nearest one (3:1) and then crops the result down to 800×300
-with `fit: "cover"`, trimming the left/right edges. The wide side margins
-above give that crop room to trim without slicing into the letterforms.
+Note: this asset is sized **900×300 — exactly 3:1 — on purpose.** It used to
+be 800×300, which is 2.667:1, and `nearestAspectRatio` resolved that to
+Ideogram's `3x1`; the `fit: "cover"` resize then trimmed 11% of the width to
+get back to 2.667:1 and repeatedly sliced the first and last letters clean
+off. Four separate re-rolls came back cut, and no amount of "leave wide
+margins" wording survived the crop, because Ideogram fills the frame it is
+given. At exactly 3:1 the resize is a pure scale and crops nothing.
+
+If this ever needs different dimensions, keep them on one of the ratios in
+`scripts/lib/aspectRatio.mjs`, or the crop comes back.
 
 
 ---

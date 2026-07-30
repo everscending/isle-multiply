@@ -26,9 +26,12 @@
 //   HINT_H / TALLY_H: this mechanic's hint and tally text are fixed-format
 //   (single-digit rows/per), so there's no "worst case" to sweep — one
 //   measurement is the real, constant value.
-//   FOOTER_H: swept every SKIP.staging parrot line (content/characters.ts);
-//   all render under `.island-footer`'s 190px min-height, so the min-height
-//   genuinely governs and 190 is exact, not a measurement.
+//   FOOTER_H: swept every SKIP line across all phases (content/characters.ts)
+//   — the parrot bubble is silent during `staging` as of ticket #26, but
+//   still renders during asking/teaching/celebrating/revealed, which is what
+//   this sweep covers now. All of it renders under `.island-footer`'s 190px
+//   min-height, so the min-height genuinely governs and 190 is exact, not a
+//   measurement.
 //
 // This module has no DOM access and can't remeasure at render time — a
 // given (rows, per) order is reachable on any island regardless of which
@@ -43,7 +46,11 @@ const RACK_H = 96; // .tool-peg { height: 68px } + .tool-rack { padding: 10px 22
                     // `.tool-rack--island`'s own 88px min-height, which never governs
 const SAFETY_MARGIN = 12; // cross-browser font-rendering cushion
 
-const HINT_H = 46; // measured 44px
+const HINT_H = 56; // measured 55px — `.harbor-hint` grew (ticket #26: largest,
+                    // highest-contrast text on screen during staging); its
+                    // ink outline is a box-shadow ring, not a `border`,
+                    // precisely so this stays this small (see the comment
+                    // on `.harbor-hint` in screens.css)
 const TALLY_H = 78; // measured 75px
 // `.harbor-play`'s own gap is 22px (screens.css), but that's too much to
 // afford twice over (hint→rows, rows→tally) in array mode — screens.css's

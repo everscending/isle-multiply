@@ -48,7 +48,11 @@ export function orderLine(problem: Problem, island: IslandDef): string {
 export function parrotLine(phase: Phase, problem: Problem): string {
   switch (phase) {
     case 'staging':
-      return line(SKIP.staging, seedFrom(problem, 'staging'));
+      // Silent during staging (ticket #26): the mechanic's own hint already
+      // carries the instruction there, and the parrot's flavor line was
+      // competing with it for the same read. The parrot's voice returns for
+      // teaching/celebrating/revealed, where it has something to add.
+      return '';
     case 'asking':
       return problem.skill === 'skip-counting'
         ? line(SKIP.askingSkipCount, seedFrom(problem, 'asking'))

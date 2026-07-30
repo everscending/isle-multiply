@@ -45,12 +45,28 @@ interface Props {
   onBackToChart: () => void;
 }
 
+// The Tallyman memo is a gull-drop, not a fixture (ticket #26): it lands once
+// on island entry, holds long enough to read, then leaves — rather than
+// sitting parked under the order card for the whole run.
+const MEMO_HOLD_MS = 3200;
+// Must match `.memo-card--leaving`'s `gull-drop-out` duration (screens.css) —
+// this is what gates the class staying on long enough for that animation to
+// finish before the card unmounts.
+const MEMO_EXIT_MS = 450;
+
+type MemoPhase = 'in' | 'out' | 'gone';
+
 export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart }: Props) {
   const island = ISLANDS[run.islandId];
   const problem = run.problem;
   const [phase, setPhase] = useState<Phase>('staging');
   const [wrongOnce, setWrongOnce] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
+  // Lazy-initialized so a fresh mount (including SSR) already shows the memo
+  // on the run's first stop, without waiting on an effect to land.
+  const [memoPhase, setMemoPhase] = useState<MemoPhase>(() =>
+    run.stopIndex === 0 && run.tallymanMemo ? 'in' : 'gone',
+  );
 
   // New stop → reset the local lifecycle.
   useEffect(() => {
@@ -58,6 +74,27 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
     setWrongOnce(false);
     setPicked(null);
   }, [run.stopIndex, run.islandId]);
+
+  // The memo only ever appears on the run's first stop (UX_SPEC §7 — "same
+  // island, same memo" is chosen once on entry); every later stop, it's gone.
+  useEffect(() => {
+    if (run.stopIndex !== 0 || !run.tallymanMemo) {
+      setMemoPhase('gone');
+      return;
+    }
+    setMemoPhase('in');
+    const toOut = setTimeout(() => setMemoPhase('out'), MEMO_HOLD_MS);
+    const toGone = setTimeout(() => setMemoPhase('gone'), MEMO_HOLD_MS + MEMO_EXIT_MS);
+    return () => {
+      clearTimeout(toOut);
+      clearTimeout(toGone);
+    };
+  }, [run.stopIndex, run.islandId, run.tallymanMemo]);
+
+  // Silent during staging (narrator.ts) — the mechanic's own hint carries the
+  // instruction there, so an empty bubble renders nothing rather than an
+  // empty speech balloon.
+  const parrotText = parrotLine(phase, problem);
 
   const choose = (n: number) => {
     if (phase !== 'asking') return;
@@ -103,8 +140,12 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
             <strong className="order-text">{orderLine(problem, island)}</strong>
           </div>
 
-          {run.tallymanMemo && (
-            <div className="memo-card notice-card paper-card paper-card--parchment tilt-l">
+          {run.tallymanMemo && memoPhase !== 'gone' && (
+            <div
+              className={`memo-card notice-card paper-card paper-card--parchment tilt-l ${
+                memoPhase === 'out' ? 'memo-card--leaving' : 'memo-card--dropping'
+              }`}
+            >
               <span className="notice-label">{TALLYMAN_LABEL}</span>
               <p className="notice-text">{run.tallymanMemo}</p>
             </div>
@@ -142,7 +183,7 @@ export function IslandScreen({ run, onStopComplete, onKeepSailing, onBackToChart
             width={150}
             className={phase === 'celebrating' ? 'wiggle' : ''}
           />
-          <div className="parrot-bubble paper-card">{parrotLine(phase, problem)}</div>
+          {parrotText && <div className="parrot-bubble paper-card">{parrotText}</div>}
         </div>
 
         {(phase === 'asking' || phase === 'celebrating' || phase === 'revealed') && (

@@ -85,12 +85,26 @@ describe("parseAssetPrompts against the real prompt pack", () => {
     "utf8",
   );
 
-  it("parses every documented island backdrop with no leftover placeholder or note text", () => {
+  it("parses every documented backdrop with no leftover placeholder or note text", () => {
     const { prompts } = parseAssetPrompts(real);
-    for (const name of ["island-harbor-bg", "island-reef-bg", "island-mills-bg", "island-cove-bg"]) {
+    for (const name of [
+      "island-harbor-bg",
+      "island-reef-bg",
+      "island-mills-bg",
+      "island-cove-bg",
+      "title-screen-bg",
+    ]) {
       expect(prompts[name]).toBeDefined();
       expect(prompts[name]).not.toContain("[style block]");
       expect(prompts[name]).not.toMatch(/\n/);
     }
+  });
+
+  it("keeps the title screen backdrop's upper center and lower corners empty", () => {
+    // The wordmark lands in the upper center and the parrot and boat in the
+    // bottom corners; detail generated there turns those cutouts into stickers.
+    const { prompts } = parseAssetPrompts(real);
+    expect(prompts["title-screen-bg"]).toMatch(/completely empty across the upper center/);
+    expect(prompts["title-screen-bg"]).toMatch(/lower left and lower right corners kept/);
   });
 });

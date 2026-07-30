@@ -79,7 +79,8 @@ reserved for the 3 mastery moments only.
 | meter-growth | 320×64 | todo | Harbor Arrival skill meter |
 | fog-patch | 480×360 | todo | Soft fog overlay for unrevealed islands |
 | rotate-prompt | 400×400 | todo | "Turn your device" portrait screen |
+| title-screen-bg | 1280×800 | todo/gen | Title screen backdrop (HERO). Sits under `logo-wordmark`, in place of the CSS `.title-waves` plate — which the Prologue still uses |
 | logo-wordmark | 800×300 | todo/gen | "Isle Multiply" title art (HERO) |
 
-**Count: ~45 assets** (some with variants). Wednesday build ships on `svg` +
+**Count: ~46 assets** (some with variants). Wednesday build ships on `svg` +
 code-drawn; `gen` items are drop-in upgrades — same filename, better pixels.

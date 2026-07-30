@@ -52,4 +52,9 @@ describe("parseInventoryDimensions against the real inventory", () => {
     expect(dims["island-mills-bg"]).toEqual({ width: 1280, height: 800 });
     expect(dims["island-cove-bg"]).toEqual({ width: 1280, height: 800 });
   });
+
+  it("sizes the title screen backdrop to the fixed 1280×800 stage", () => {
+    const dims = parseInventoryDimensions(real);
+    expect(dims["title-screen-bg"]).toEqual({ width: 1280, height: 800 });
+  });
 });

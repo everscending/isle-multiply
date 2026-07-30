@@ -151,6 +151,37 @@ awake variant to generate here (see ticket #24).
 
 ## 7. Title art
 
+The two assets here stack: `title-screen-bg` fills the stage, `logo-wordmark`
+sits on top of it at 640px wide, dead center. Generate the backdrop with the
+finished wordmark as the style reference so the two agree:
+
+```
+node scripts/generate-assets.mjs title-screen-bg --ref public/img/logo-wordmark.png
+```
+
+They stay separate assets. Folding the lettering into the backdrop would
+re-roll the letterforms — the highest-variance part of any generation — every
+time the sea needs a tweak, demote the page's `<h1>` to a decorative image, and
+give up the live `drop-shadow(5px 5px 0 var(--ink))` and `.tilt-l` treatment
+the wordmark gets as a cutout.
+
+**title-screen-bg** (1280×800, the fixed stage size)
+> [style block] + A wide open tropical sea and sky seen from just above the
+> water: the horizon a low straight line across the lower third, bright
+> turquoise water below it in layered crescent paper wave scallops that get
+> bigger toward the bottom edge, and above it a broad calm expanse of pale
+> sky left completely empty across the upper center, a warm golden paper sun
+> low in the top left corner, three small fogged island silhouettes in flat
+> muted blue-grey paper sitting tiny and far away on the horizon toward the
+> left and right edges only, the lower left and lower right corners kept
+> plain open water with nothing in them, wide 16:10 composition, no
+> characters, no boats, no text
+
+The empty upper center is where the wordmark and tagline land, and the bare
+lower corners are where the parrot (bottom right) and boat (bottom left) are
+composited — see `screens.css`. Detail in either place turns those cutouts
+into stickers.
+
 **logo-wordmark** (generated at 3:1, cropped to 800×300 — see note below)
 > [style block] + Whimsical hand-cut paper letters spelling "ISLE MULTIPLY"
 > in chunky rounded letterforms, turquoise and coral letters with golden

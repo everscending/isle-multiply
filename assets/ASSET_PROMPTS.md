@@ -263,6 +263,22 @@ given. At exactly 3:1 the resize is a pure scale and crops nothing.
 If this ever needs different dimensions, keep them on one of the ratios in
 `scripts/lib/aspectRatio.mjs`, or the crop comes back.
 
+**Judging a roll.** Ideogram's spelling is a lottery, so expect to re-roll —
+but two of the three ways a roll fails are measurable from the alpha channel,
+not the eye, and both fooled a visual check at least once:
+
+1. **Clipping** — the alpha bounding box must leave a margin on all four
+   sides. Zero margin means ink runs off the edge.
+2. **A panel behind the letters** — Ideogram likes to draw a card behind the
+   word, and chroma-key only removes near-black, so a green, brown or blue
+   one survives. Letters leave gaps; a panel fills its own bounding box. If
+   opaque pixels are more than about 65% of the bounding box area, there is a
+   panel. An inset panel passes the margin test, so this check is the one
+   that catches it.
+
+Only spelling needs eyes. Three consecutive rolls came back with panels at
+78%, 86% and 98% fill before one landed at 62%.
+
 
 ---
 

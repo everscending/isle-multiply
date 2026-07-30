@@ -334,6 +334,8 @@
   animation: gull-drop-in 0.45s ease-out both;
 }
 
+/* Duration must match MEMO_EXIT_MS (IslandScreen.tsx) — that's what gates
+   the class staying mounted long enough for this animation to finish. */
 .memo-card--leaving {
   animation: gull-drop-out 0.45s ease-in both;
 }

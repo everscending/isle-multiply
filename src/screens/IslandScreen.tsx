@@ -49,6 +49,9 @@ interface Props {
 // on island entry, holds long enough to read, then leaves — rather than
 // sitting parked under the order card for the whole run.
 const MEMO_HOLD_MS = 3200;
+// Must match `.memo-card--leaving`'s `gull-drop-out` duration (screens.css) —
+// this is what gates the class staying on long enough for that animation to
+// finish before the card unmounts.
 const MEMO_EXIT_MS = 450;
 
 type MemoPhase = 'in' | 'out' | 'gone';

@@ -4,6 +4,7 @@ import {
   isIslandOpen,
   nextSkill,
   recordResult,
+  weakestActiveSkill,
   type MasteryEvent,
   type Progress,
   type SkillState,
@@ -81,6 +82,35 @@ describe('nextSkill', () => {
     p = withSkill(p, 'arrays', { status: 'practicing', tier: 0 });
     const result = nextSkill(p, ['equal-groups', 'arrays'], null, constant(0.9));
     expect(result).toBe('arrays');
+  });
+});
+
+/** Ticket #29: the Chart uses this to default the boat to where work is
+ *  actually waiting, across every open island — not just one. */
+describe('weakestActiveSkill', () => {
+  it('picks the weakest active skill by lowest tier, across skills spanning more than one island', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    p = withSkill(p, 'arrays', { status: 'mastered' });
+    p = withSkill(p, 'skip-counting', { status: 'mastered' });
+    p = withSkill(p, 'square-facts', { status: 'practicing', tier: 0 }); // reef, weak
+    p = withSkill(p, 'mirror', { status: 'ready', tier: 0 }); // mills, also tier 0 — tie
+    const skills: SkillId[] = ['equal-groups', 'arrays', 'skip-counting', 'square-facts', 'mirror'];
+    // A tie on tier/wins goes to whichever appears first in the input order.
+    expect(weakestActiveSkill(p, skills)).toBe('square-facts');
+  });
+
+  it('never rolls spiral review — a mastered skill elsewhere is not "active"', () => {
+    let p = initProgress();
+    p = withSkill(p, 'equal-groups', { status: 'mastered' });
+    // Only a mastered skill is in play; nothing is ready/practicing.
+    expect(weakestActiveSkill(p, ['equal-groups'])).toBeNull();
+  });
+
+  it('returns null when nothing in the given skills is active', () => {
+    const p = initProgress();
+    // 'arrays' is locked in a fresh Progress (its prereq isn't satisfied yet).
+    expect(weakestActiveSkill(p, ['arrays'])).toBeNull();
   });
 });
 

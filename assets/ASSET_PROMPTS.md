@@ -241,8 +241,8 @@ cutout, re-roll rather than accept.
 > Whimsical hand-cut paper letters spelling "ISLE MULTIPLY" in chunky rounded
 > letterforms, every letter filled in warm colours only — hot coral, sunny
 > golden yellow and cream — and every single letter carrying a thick warm
-> dark brown paper outline right around its edge so the whole word stays
-> crisp and legible when it is placed on a pale blue sky, the letters on
+> dark brown paper outline right around its edge, that dark brown edge being
+> the outermost part of every letter, the letters on
 > separate paper layers with hard offset shadows, on a plain solid black
 > background, a very wide letterbox composition, the words set small and
 > centered so
@@ -275,9 +275,25 @@ not the eye, and both fooled a visual check at least once:
    opaque pixels are more than about 65% of the bounding box area, there is a
    panel. An inset panel passes the margin test, so this check is the one
    that catches it.
+3. **A pale halo around the letters** — a light sticker-style ring drawn
+   outside the brown outline. Walk each row, take the first opaque pixel at
+   every ink boundary, and measure its luminance: the dark brown outline
+   should be outermost, so most boundary pixels should be dark. Below about
+   70% dark, there is a halo. This one is easy to miss by eye against a pale
+   backdrop — it reads as a soft glow rather than a defect — and it survived
+   several rounds of visual review before being measured.
 
 Only spelling needs eyes. Three consecutive rolls came back with panels at
-78%, 86% and 98% fill before one landed at 62%.
+78%, 86% and 98% fill before one landed at 62%; the halo scored 0.04 dark
+edges where a good roll scores 0.97.
+
+**Do not name a colour you do not want in the image.** The halo was
+self-inflicted: the prompt used to explain that the letters must stay legible
+"when placed on a pale blue sky", and Ideogram duly painted a pale blue ring
+around every letter. Removing that clause fixed it on the next roll. The
+prompt now states what the letters are — brown edge outermost — and says
+nothing about what they will sit on. Same lesson as the sky bands and the
+background panels: describing context or absence gets it drawn.
 
 
 ---

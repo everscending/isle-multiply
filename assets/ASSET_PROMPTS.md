@@ -152,12 +152,29 @@ awake variant to generate here (see ticket #24).
 ## 7. Title art
 
 The two assets here stack: `title-screen-bg` fills the stage, `logo-wordmark`
-sits on top of it at 640px wide, dead center. Generate the backdrop with the
-finished wordmark as the style reference so the two agree:
+sits on top of it at 640px wide, dead center. Generate the backdrop with **no
+style reference at all**:
 
 ```
-node scripts/generate-assets.mjs title-screen-bg --ref public/img/logo-wordmark.png
+node scripts/generate-assets.mjs title-screen-bg
 ```
+
+That is the opposite of the advice everywhere else in this pack, and it was
+learned the hard way — two references were tried and both wrecked the frame:
+
+- `--ref logo-wordmark.png` (the obvious choice, since the wordmark sits on
+  top of this image) put **dark letterbox bars across the top and bottom**.
+  That asset is lettering on a solid black background, and Ideogram copied the
+  black in as framing.
+- `--ref island-harbor-bg.png` (a same-class backdrop) produced a **wooden
+  picture frame around the whole image**, plus foliage in all four corners.
+  The harbor scene brackets its edges with palm trunks, and the model read
+  that edge treatment as "this image has a border".
+
+Both are fatal on a full-bleed stage. A style reference teaches composition as
+much as palette, and what this asset needs — empty middle, nothing at the edges
+— is the one thing no other asset in the pack demonstrates. Unreferenced, the
+style block alone holds the palette well enough.
 
 They stay separate assets. Folding the lettering into the backdrop would
 re-roll the letterforms — the highest-variance part of any generation — every
@@ -166,16 +183,16 @@ give up the live `drop-shadow(5px 5px 0 var(--ink))` and `.tilt-l` treatment
 the wordmark gets as a cutout.
 
 **title-screen-bg** (1280×800, the fixed stage size)
-> [style block] + A wide open tropical sea and sky seen from just above the
-> water: the horizon a low straight line across the lower third, bright
-> turquoise water below it in layered crescent paper wave scallops that get
-> bigger toward the bottom edge, and above it a broad calm expanse of pale
-> sky left completely empty across the upper center, a warm golden paper sun
-> low in the top left corner, three small fogged island silhouettes in flat
-> muted blue-grey paper sitting tiny and far away on the horizon toward the
-> left and right edges only, the lower left and lower right corners kept
-> plain open water with nothing in them, wide 16:10 composition, no
-> characters, no boats, no text
+> [style block] + An almost entirely empty scene: flat pale blue sky left
+> completely empty across the upper center and filling the top two thirds of
+> the picture, calm flat turquoise water filling the bottom third beneath one
+> low straight horizon line, a small golden paper sun in the top left corner,
+> three tiny fogged blue-grey island silhouettes far off on the horizon near
+> the left and right edges, a few small flat darker blue crescent ripples
+> lying on the water, the lower left and lower right corners kept as bare
+> open water, no plants, no trees, no leaves, no foliage, no clouds, no
+> frame, no border, no wooden edges, no dark bars, no characters, no boats,
+> no text, the picture runs all the way to every edge
 
 The empty upper center is where the wordmark and tagline land, and the bare
 lower corners are where the parrot (bottom right) and boat (bottom left) are

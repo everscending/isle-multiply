@@ -31,3 +31,5 @@ app emits an event today.
   is worth demonstrating in the interview by opening the file.
 - If a load-test number is ever wanted, the honest way to get one is k6 against a real ingest
   stub — a separate exercise, not a client buffer.
+- Post-v1 backend features that would consume this design (shared world state, telemetry
+  ingest, cross-device resume) are tracked as proposals in [ROADMAP.md](../../ROADMAP.md).

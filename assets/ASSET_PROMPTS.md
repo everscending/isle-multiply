@@ -223,14 +223,21 @@ composited — see `screens.css`. Detail in either place turns those cutouts
 into stickers.
 
 **logo-wordmark** (generated at 3:1, cropped to 800×300 — see note below)
-> [style block] + Whimsical hand-cut paper letters spelling "ISLE MULTIPLY"
-> in chunky rounded letterforms, turquoise and coral letters with golden
-> yellow accents on separate paper layers with hard offset shadows, a tiny
-> paper island with a palm tree replacing the dot or nestled in the
-> letters, on a solid black background, wide composition, lettering
-> confined to the center 70% of the frame with generous empty background
-> margin on the left and right sides, no letters touching or near the
-> edges
+> Vibrant flat paper-cutout illustration for a children's game, layered
+> construction-paper collage style, bold dark brown outlines, hard offset
+> paper shadows, a warm palette of hot coral, sunny golden yellow, cream and
+> lush lime green, clean shapes, cheerful and eye-catching, no gradients, no
+> photorealism, plain solid background
+> Whimsical hand-cut paper letters spelling "ISLE MULTIPLY" in chunky rounded
+> letterforms, every letter filled in warm colours only — hot coral, sunny
+> golden yellow and cream — and every single letter carrying a thick warm
+> dark brown paper outline right around its edge so the whole word stays
+> crisp and legible when it is placed on a pale blue sky, the letters on
+> separate paper layers with hard offset shadows, a tiny golden sand island
+> with a green palm tree nestled in the letters, on a solid black
+> background, wide composition, lettering confined to the center 70% of the
+> frame with generous empty background margin on the left and right sides,
+> no letters touching or near the edges
 
 Note: 800×300 isn't a supported Ideogram ratio, so `generate-assets.mjs`
 requests the nearest one (3:1) and then crops the result down to 800×300

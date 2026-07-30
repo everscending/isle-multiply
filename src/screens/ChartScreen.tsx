@@ -2,12 +2,21 @@ import { useState } from 'react';
 import { ISLANDS, ISLAND_ORDER, REACHABLE_SKILLS, type IslandId } from '../engine/skills';
 import type { Progress } from '../engine/mastery';
 import { POSITIONS } from './chartLayout';
-import { CHART_LOCKED_LABEL, CHART_LOCKED_PLATE, CHART_NO_PROGRESS_LINE } from '../content/narrator';
+import {
+  CAPTAINS_ORDERS_LABEL,
+  CHART_LOCKED_LABEL,
+  CHART_LOCKED_PLATE,
+  CHART_NO_PROGRESS_LINE,
+  GOAL,
+  PREMISE_BEATS,
+  WHOS_WHO_ENTRIES,
+  WHOS_WHO_LABEL,
+} from '../content/narrator';
 
 interface Props {
   playerName: string;
   progress: Progress;
-  /** Unused here — reserved for #31 (Captain's Orders panel) and #32 (Prologue). */
+  /** Unused here — reserved for #32 (the skippable first-launch Prologue). */
   lifetimeDeliveries: number;
   onSailIn: (id: IslandId) => void;
 }
@@ -42,6 +51,42 @@ function IslandThumb({ id }: { id: IslandId }) {
   );
 }
 
+/** The premise/goal/who's-who as a persistent reference (ticket #31) — a
+ * native <details> disclosure rather than React state, so it needs no
+ * dismiss handling and stays open across re-renders until the player
+ * collapses it themselves. */
+function CaptainsOrdersPanel() {
+  return (
+    <details className="captains-orders">
+      <summary className="captains-orders-summary paper-card paper-card--parchment tilt-l">
+        {CAPTAINS_ORDERS_LABEL}
+      </summary>
+      <div className="captains-orders-panel paper-card">
+        <div className="captains-orders-premise">
+          {PREMISE_BEATS.map((beat, i) => (
+            <p key={i} className="captains-orders-beat">
+              {beat.speaker && <strong>{beat.speaker}: </strong>}
+              {beat.text}
+            </p>
+          ))}
+        </div>
+        <p className="captains-orders-goal paper-card paper-card--parchment">{GOAL}</p>
+        <div className="captains-orders-whoswho">
+          <h3>{WHOS_WHO_LABEL}</h3>
+          <dl>
+            {WHOS_WHO_ENTRIES.map((entry) => (
+              <div key={entry.name} className="captains-orders-who">
+                <dt>{entry.name}</dt>
+                <dd>{entry.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </div>
+    </details>
+  );
+}
+
 export function ChartScreen({ playerName, progress, onSailIn }: Props) {
   const firstOpen = ISLAND_ORDER.filter((id) => isOpen(progress, id)).pop() ?? 'harbor';
   const [selected, setSelected] = useState<IslandId>(firstOpen);
@@ -58,6 +103,8 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
         width={1280}
         height={800}
       />
+
+      <CaptainsOrdersPanel />
 
       <header className="chart-header">
         <div className="paper-card paper-card--parchment chart-title tilt-l">

@@ -136,6 +136,12 @@ export const PREMISE_BEATS: readonly PremiseBeat[] = PREMISE;
 export const GOAL = GOAL_LINE;
 export const WHOS_WHO_ENTRIES: readonly WhoIsEntry[] = WHOS_WHO;
 
+/** #31: the persistent Chart panel that renders the three constants above.
+ *  A `<summary>` disclosure toggle, not a `<button>` — named `_LABEL` to
+ *  match, unlike the `_BUTTON` constants above that back real buttons. */
+export const CAPTAINS_ORDERS_LABEL = "Captain's Orders";
+export const WHOS_WHO_LABEL = "Who's Who";
+
 /** Shown on the Chart before the player's first delivery — canon-correct
  *  replacement for the retired "islands fell asleep" premise (STORY.md §1). */
 export const CHART_NO_PROGRESS_LINE =

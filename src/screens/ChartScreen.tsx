@@ -5,6 +5,7 @@ import { POSITIONS } from './chartLayout';
 import { GoalAndWhosWho } from './GoalAndWhosWho';
 import {
   CAPTAINS_ORDERS_LABEL,
+  chartMasteryTallyLine,
   chartNextStopLine,
   CHART_LOCKED_LABEL,
   CHART_LOCKED_PLATE,
@@ -104,7 +105,9 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
         <div className="paper-card paper-card--parchment chart-title tilt-l">
           <strong>{playerName}&rsquo;s Chart</strong>
           <span>
-            {masteredCount === 0 ? CHART_NO_PROGRESS_LINE : `${masteredCount} of ${REACHABLE_SKILLS.length} skills woken`}
+            {masteredCount === 0
+              ? CHART_NO_PROGRESS_LINE
+              : chartMasteryTallyLine(masteredCount, REACHABLE_SKILLS.length)}
           </span>
           {masteredCount > 0 && <span>{chartNextStopLine(ISLANDS[defaultIslandId].name)}</span>}
         </div>

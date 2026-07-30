@@ -40,7 +40,7 @@ describe('Fairshare Cove hidden while unreleased (ticket #25)', () => {
     const progress = initProgress();
     progress.skills['equal-groups'].status = 'mastered';
     const markup = html(progress);
-    expect(markup).toContain(`1 of ${REACHABLE_SKILLS.length} skills woken`);
+    expect(markup).toContain(`1 of ${REACHABLE_SKILLS.length} skills charted`);
     expect(REACHABLE_SKILLS.length).toBe(6);
   });
 });

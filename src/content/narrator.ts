@@ -166,6 +166,13 @@ export function chartNextStopLine(islandName: string): string {
   return `Next stop: ${islandName}`;
 }
 
+/** The Chart header's mastery tally. "Charted" ties the line to the screen
+ *  itself and to the mapmaking fiction, leaving "awake/asleep" reserved for
+ *  islands (`isAwake` in ChartScreen.tsx) rather than overloading it here. */
+export function chartMasteryTallyLine(mastered: number, total: number): string {
+  return `${mastered} of ${total} skills charted`;
+}
+
 /** e.g. "— Skip" — the chapter's own signature, not a screen literal. */
 export function bottleAttribution(chapter: BottleChapter): string {
   return `— ${chapter.signature}`;

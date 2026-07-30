@@ -29,7 +29,6 @@ export default function App() {
       {game.screen.kind === 'island' && game.run && game.save && (
         <IslandScreen
           run={game.run}
-          progress={game.save.progress}
           onStopComplete={game.completeStop}
           onKeepSailing={game.keepSailing}
           onBackToChart={game.backToChart}

@@ -19,7 +19,13 @@ export function TitleScreen({ save, onStart, onContinue, onReset }: Props) {
       <img src="/img/boat-player@2x.png" alt="" className="title-boat" width={300} />
 
       <h1 className="title-logo tilt-l">
-        Isle <span>Multiply</span>
+        <img
+          src="/img/logo-wordmark.png"
+          srcSet="/img/logo-wordmark.png 1x, /img/logo-wordmark@2x.png 2x"
+          alt="Isle Multiply"
+          width={640}
+          height={240}
+        />
       </h1>
       <p className="title-tag">{TITLE_TAGLINE}</p>
 

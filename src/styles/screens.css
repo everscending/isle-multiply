@@ -35,17 +35,15 @@
 
 .title-logo {
   position: relative;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 96px;
-  line-height: 1;
-  color: var(--paper);
-  text-shadow: 5px 5px 0 var(--ink);
-  letter-spacing: 1px;
+  margin: 0;
+  line-height: 0;
 }
 
-.title-logo span {
-  color: var(--gold);
+.title-logo img {
+  display: block;
+  width: 640px;
+  height: auto;
+  filter: drop-shadow(5px 5px 0 var(--ink));
 }
 
 .title-tag {

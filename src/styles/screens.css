@@ -358,12 +358,20 @@
 }
 
 .parrot-corner {
+  /* `.island-backdrop` is `position: absolute` with no z-index — a
+     "positioned" element that paints above ordinary static content
+     regardless of DOM order (see the note on `.island-backdrop` in
+     IslandBackdrop.tsx). Promoting the whole corner (not just the img or
+     just the bubble) keeps both children on top of it together in every
+     phase, including the ones with no animation class of their own. */
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 10px;
 }
 
 .parrot-bubble {
+  position: relative;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 21px;
@@ -371,6 +379,30 @@
   max-width: 330px;
   margin-bottom: 34px;
   border-radius: 18px;
+}
+
+/* Speech-bubble tail pointing at the parrot's beak — an ink triangle for the
+   border, with a slightly smaller paper triangle inset over it so the fill
+   reads as hollow, matching .paper-card's own 4px-border look. */
+.parrot-bubble::before,
+.parrot-bubble::after {
+  content: '';
+  position: absolute;
+  border-style: solid;
+  border-width: 10px 18px 10px 0;
+  border-color: transparent var(--ink) transparent transparent;
+}
+
+.parrot-bubble::before {
+  left: -18px;
+  top: 24px;
+}
+
+.parrot-bubble::after {
+  left: -12px;
+  top: 27px;
+  border-width: 7px 13px 7px 0;
+  border-color: transparent var(--paper) transparent transparent;
 }
 
 .answer-chips {

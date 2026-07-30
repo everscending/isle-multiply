@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# API keys / secrets
+.env
+.env.*
+
 # Claude Code: personal overrides never committed, only the shared surface
 # in .claude/settings.json is.
 .claude/settings.local.json

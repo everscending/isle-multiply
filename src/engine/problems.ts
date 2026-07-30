@@ -69,9 +69,12 @@ const FACTOR_TIERS: [number, number][] = [
 ];
 
 /**
- * Maps a skill's tier to a FACTOR_TIERS band. A 2-tier skill uses bands 0 and 2
- * (skipping the middle) so cutting a skill's tier count never caps it below its
- * old top factor — see ticket #35.
+ * Maps a skill's tier to a FACTOR_TIERS band, for skills whose band selection is
+ * just "spread evenly across FACTOR_TIERS" (equal-groups, arrays). At 2 tiers
+ * that lands on bands 0 and 2 (skipping the middle) so cutting a skill's tier
+ * count never caps it below its old top factor — see ticket #35. The Mirror is
+ * also 2-tier but has its own intentional offset (skips band 0, not the
+ * middle) and deliberately does not use this helper.
  */
 function tierBand(skill: SkillId, tier: number): number {
   return SKILLS[skill].tiers <= 2 ? tier * 2 : tier;

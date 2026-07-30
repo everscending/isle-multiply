@@ -23,7 +23,7 @@ export function TitleScreen({ save, onStart, onContinue, onReset }: Props) {
         height={800}
       />
       <img src="/img/parrot-idle@2x.png" alt="" className="title-parrot bob" width={230} />
-      <img src="/img/boat-player@2x.png" alt="" className="title-boat" width={300} />
+      <img src="/img/boat-player@2x.png" alt="" className="title-boat bob" width={300} />
 
       <h1 className="title-logo tilt-l">
         <img

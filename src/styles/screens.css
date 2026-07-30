@@ -70,21 +70,24 @@
   font-size: 26px;
 }
 
-/* Both are positioned against title-screen-bg's water band, which runs from
-   the horizon at y~410 down to the beach at y~690 in stage pixels. The boat
-   has to float: at the old bottom: 60px its hull ran to y=740 and sat on the
-   sand. Re-check these if the backdrop is ever regenerated with a different
-   horizon. */
+/* Both clear the open-water gap in title-screen-bg. Measured against the
+   backdrop, the first non-water pixels are at y=568 under the boat (a reed
+   tuft) and y=514 under the parrot (the sandbar sits higher on that side,
+   which is why the parrot ends up further up). Re-measure both if the
+   backdrop is ever regenerated. */
 .title-parrot {
   position: absolute;
   right: 130px;
-  bottom: 120px;
+  bottom: 300px;
 }
 
 .title-boat {
   position: absolute;
   left: 110px;
-  bottom: 164px;
+  bottom: 245px;
+  /* Half of bob's 2.4s period, so the boat and the parrot are never at the
+     top of their arc together — in lockstep they read as one moving object. */
+  animation-delay: -1.2s;
 }
 
 .title-actions {

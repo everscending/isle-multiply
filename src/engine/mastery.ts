@@ -187,6 +187,27 @@ export function recordResult(
   return { progress: p, events };
 }
 
+/** A skill is ACTIVE — eligible to be served — once it's unlocked and not
+ *  resting on a spaced re-check gap. */
+function activeSkillsIn(p: Progress, skillIds: SkillId[]): SkillId[] {
+  return skillIds.filter((id) => {
+    const s = p.skills[id];
+    if (s.status === 'ready') return true;
+    if (s.status !== 'practicing') return false;
+    // Re-check armed but gap not elapsed: rest this skill so the re-check is spaced.
+    return !(s.recheckAt !== null && p.clock < s.recheckAt);
+  });
+}
+
+/** Weakest first: lowest tier, then fewest window wins. */
+function weakestFirst(p: Progress, skillIds: SkillId[]): SkillId[] {
+  return [...skillIds].sort((a, b) => {
+    const sa = p.skills[a];
+    const sb = p.skills[b];
+    return sa.tier - sb.tier || sa.window.filter(Boolean).length - sb.window.filter(Boolean).length;
+  });
+}
+
 /**
  * Pick the next skill to serve on an island.
  * A pin (from a drop-back) always wins, even for a skill outside this
@@ -210,22 +231,25 @@ export function nextSkill(
     return mastered[Math.floor(rng() * mastered.length)];
   }
 
-  const active = islandSkills.filter((id) => {
-    const s = p.skills[id];
-    if (s.status === 'ready') return true;
-    if (s.status !== 'practicing') return false;
-    // Re-check armed but gap not elapsed: rest this skill so the re-check is spaced.
-    return !(s.recheckAt !== null && p.clock < s.recheckAt);
-  });
+  const active = activeSkillsIn(p, islandSkills);
   if (active.length === 0) {
     // Everything resting or mastered here — serve the first island skill anyway.
     return islandSkills[0];
   }
-  // Weakest first: lowest tier, then fewest window wins.
-  active.sort((a, b) => {
-    const sa = p.skills[a];
-    const sb = p.skills[b];
-    return sa.tier - sb.tier || sa.window.filter(Boolean).length - sb.window.filter(Boolean).length;
-  });
-  return active[0];
+  return weakestFirst(p, active)[0];
+}
+
+/**
+ * The weakest currently-active skill across a set of skills spanning any
+ * number of islands — the same weakest-first rule `nextSkill` uses to pick a
+ * problem, minus its spiral-review dice roll (a UI default isn't an actual
+ * problem being served, so there's nothing to roll for). Used by the Chart
+ * to default the boat to the island holding real waiting work, not the
+ * farthest-unlocked one (ticket #29). Returns null if nothing in `skillIds`
+ * is active (everything mastered or resting on a spaced re-check) — the
+ * caller decides the fallback.
+ */
+export function weakestActiveSkill(p: Progress, skillIds: SkillId[]): SkillId | null {
+  const active = activeSkillsIn(p, skillIds);
+  return active.length === 0 ? null : weakestFirst(p, active)[0];
 }

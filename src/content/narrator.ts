@@ -160,6 +160,12 @@ export const CHART_NO_PROGRESS_LINE =
 export const CHART_LOCKED_PLATE = '? ? ?';
 export const CHART_LOCKED_LABEL = 'A sleeping island, hidden in fog';
 
+/** ticket #29: the Chart's header names where the boat is actually headed,
+ *  alongside the mastery tally — a tally alone isn't something a child can act on. */
+export function chartNextStopLine(islandName: string): string {
+  return `Next stop: ${islandName}`;
+}
+
 /** e.g. "— Skip" — the chapter's own signature, not a screen literal. */
 export function bottleAttribution(chapter: BottleChapter): string {
   return `— ${chapter.signature}`;

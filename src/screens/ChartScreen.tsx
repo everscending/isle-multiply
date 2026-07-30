@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { ISLANDS, ISLAND_ORDER, REACHABLE_SKILLS, type IslandId } from '../engine/skills';
-import { isIslandOpen, type Progress } from '../engine/mastery';
+import { ISLANDS, ISLAND_ORDER, REACHABLE_SKILLS, SKILLS, type IslandId } from '../engine/skills';
+import { isIslandOpen, weakestActiveSkill, type Progress } from '../engine/mastery';
 import { POSITIONS } from './chartLayout';
 import { GoalAndWhosWho } from './GoalAndWhosWho';
 import {
   CAPTAINS_ORDERS_LABEL,
+  chartNextStopLine,
   CHART_LOCKED_LABEL,
   CHART_LOCKED_PLATE,
   CHART_NO_PROGRESS_LINE,
@@ -23,6 +24,20 @@ interface Props {
 function isAwake(p: Progress, id: IslandId): boolean {
   const island = ISLANDS[id];
   return island.released && island.skills.every((s) => p.skills[s].status === 'mastered');
+}
+
+/** The island holding the weakest active skill across every open island —
+ *  the engine's own `weakestActiveSkill` (mastery.ts), so the boat starts
+ *  where the engine is really headed instead of at whichever island is
+ *  farthest in `ISLAND_ORDER` (ticket #29). Falls back to the earliest open
+ *  island when nothing is currently active (everything mastered or resting
+ *  on a spaced re-check). */
+function pickDefaultIsland(p: Progress): IslandId {
+  const open = ISLAND_ORDER.filter((id) => isIslandOpen(p, id));
+  if (open.length === 0) return 'harbor';
+  const openSkills = open.flatMap((id) => ISLANDS[id].skills);
+  const skill = weakestActiveSkill(p, openSkills);
+  return skill ? (SKILLS[skill].island ?? open[0]) : open[0];
 }
 
 /** A real island's Chart node — generated art (assets/INVENTORY.md,
@@ -67,8 +82,8 @@ function CaptainsOrdersPanel() {
 }
 
 export function ChartScreen({ playerName, progress, onSailIn }: Props) {
-  const firstOpen = ISLAND_ORDER.filter((id) => isIslandOpen(progress, id)).pop() ?? 'harbor';
-  const [selected, setSelected] = useState<IslandId>(firstOpen);
+  const defaultIslandId = pickDefaultIsland(progress);
+  const [selected, setSelected] = useState<IslandId>(defaultIslandId);
 
   const masteredCount = REACHABLE_SKILLS.filter((s) => progress.skills[s].status === 'mastered').length;
 
@@ -91,6 +106,7 @@ export function ChartScreen({ playerName, progress, onSailIn }: Props) {
           <span>
             {masteredCount === 0 ? CHART_NO_PROGRESS_LINE : `${masteredCount} of ${REACHABLE_SKILLS.length} skills woken`}
           </span>
+          {masteredCount > 0 && <span>{chartNextStopLine(ISLANDS[defaultIslandId].name)}</span>}
         </div>
       </header>
 

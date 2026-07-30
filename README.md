@@ -3,6 +3,12 @@
 A K-5 math game for Nerdy (Gauntlet Week 4): grades 4-5 multiplicative reasoning
 as an island trade-route adventure. React + TypeScript + Vite; no backend (v1).
 
+**Product stance:** rewards follow demonstrated mastery, never time, streaks, or
+grind. There is no score, no coin balance, no streak counter — the game state
+**is** the mastery model, not a wrapper around it. See
+[ARCHITECTURE.md §1](ARCHITECTURE.md#1-the-thesis) for the full argument against
+the loosely-coupled economy-plus-learning-model shape most competitors use.
+
 ## What we've built
 
 **Target user:** Kids roughly grades 4-5 (ages ~9-11), playing solo, iPad-first,
@@ -13,15 +19,20 @@ parent dashboard in v1.
 - **Two screens total:** the **World Map / Chart** (a boat's chart — doubles as
   the progress display, not a separate menu) and the **Island play screen**
   (one screen per skill, each with its own minigame).
-- **Delivery run** is the session unit: one leg of the route, 3-4 stops, ends
-  at the next harbor. Each run opens with 2-3 spiral-review problems
-  ("checking cargo from earlier islands") before new material.
+- **Delivery run** is the session unit: one leg of the route, exactly 4 stops,
+  ends at the next harbor. Spiral review isn't a block at the start — roughly
+  **1 in 4 problems, at random, throughout the run** is a mastered skill
+  ("checking cargo from earlier islands"), so review hides inside deliveries
+  instead of gating them.
 - **Mastery engine** (~100 lines of TS, the actual product core): per-skill
-  state over a prerequisite graph. A skill is **mastered** at 4-of-last-5
-  correct at its tier, confirmed later by one spaced re-check. Struggling on a
-  skill quietly **drops the kid back** to the prerequisite tier — no shame
-  framing. Mastered skills stay in rotation (**spiral review**) and can be
-  **demoted** if missed twice.
+  state over a prerequisite graph. A skill **tiers up** on 4-of-last-5 correct
+  at its current tier; passing the top tier arms a **spaced re-check** a few
+  problems later (not immediately — that's the difference between "just
+  chained it" and "kept it"). Two consecutive misses **tiers the skill back
+  down** one level; missing twice at tier 0 instead **drops the kid back** to
+  the weakest unmastered prerequisite — no shame framing either way. Mastered
+  skills stay in rotation (**spiral review**) and are **demoted** to
+  practicing (same tier) after two review misses.
 - **Tiers** are difficulty bands *inside* one skill — independent of a skill's
   `status` (locked → ready → practicing → mastered), which tracks progress
   *through* those bands. Crate Packing's factor range widens from `[2, 5]` at
@@ -48,14 +59,16 @@ parent dashboard in v1.
 | Fairshare Cove *(hidden — built, not yet released)* | Division as missing factor | Deals a shipment equally among customers; solves "6 × ? = 24" via the dealt rows |
 | *(no island)* | Area model | Stretch goal — not yet built |
 
-**How progression works:** Mastering an island's skill **wakes it** (lights,
-music, harbor traffic return) and hands over that island's tool, permanently
-usable afterward. A letter then arrives from the next island, whose fog thins
-to a silhouette — pulling the kid onward. The Chart shows all *released*
-islands' state at a glance: lit/awake = mastered, fogged = not yet reached.
-Fairshare Cove is currently held back behind a release flag and doesn't
-appear on the Chart at all. First run is a cold open (no title/tutorial);
-returning kids see their lit islands and boat parked at the next stop.
+**How progression works:** An island **wakes** (lights, mastery glow) only
+once *every* skill on it is mastered — Harbor of Groups needs both Crate
+Packing and Deck Stacking, not just one — and hands over that island's tool,
+permanently usable afterward. There's no letter and no thinning fog: an
+unlock surfaces as a line in the Harbor Arrival growth report, and a locked
+island renders as a `? ? ?` plate on the Chart until it's reachable. Every
+launch opens on a Title screen; a new captain picks a name and steps through
+a skippable narrative Prologue before their first run, while a returning
+captain taps Continue and lands straight on the Chart with their lit islands
+and boat parked at the next stop.
 
 **Current build status:** three sailable v1 islands (Harbor, Reef, Mills) +
 Chart screen + mastery engine + harbor-arrival (session-end) summary are
@@ -88,4 +101,46 @@ into `dev` or `build`, because it would overwrite dropped-in artwork.
 See `assets/INVENTORY.md` for the full asset list and `assets/ASSET_PROMPTS.md`
 for the hero-art generation prompt pack.
 
-_Full README (product stance, mastery model, scaling story) lands with the build._
+## Scaling to 1M interactions/minute
+
+v1 has no backend by design: `engine/` (mastery, problems, skills) has zero
+React dependency, so the exact same `recordResult` function that runs in the
+browser on every tap is the function a server-side worker would run to fold
+an event log — no rewrite, just a different caller. That property is what
+makes the scaling story below a config change rather than a redesign.
+
+1M interactions/min is **~16,700 events/sec**. The learning loop itself never
+needs the network — mastery decisions are synchronous, client-side, single-
+digit-microsecond function calls — so scaling is a *telemetry* problem, not a
+*request/response* one:
+
+- Clients batch attempt events locally and flush on **≤10 events or 60
+  seconds, whichever comes first** (plus an immediate flush on
+  `visibilitychange`, so backgrounding a tab never stray-loses more than a
+  few seconds). At real K-5 pace that's ~5 events/flush, not the full 10.
+- A stateless ingest tier validates and writes to a log **partitioned by
+  `learnerId`** — the one non-obvious constraint: mastery is a sequential
+  state machine, so one learner's events must be processed in order, but
+  there's no cross-learner aggregate on the write path, so there's no hot key
+  and no distributed transaction anywhere in the design.
+- Consumers replay the log through `recordResult`, folding it into a
+  single-key learner-state store (`PK = learnerId`); the raw stream also
+  lands in a warehouse for item-difficulty and ladder-tuning analysis.
+- At ~16,700 events/sec (~120 bytes/event) that batching turns into ~3,300
+  requests/sec — a ~5× cut in request *count*, not total bytes; the firehose
+  is still ~2 MB/s either way — and a queue plus a handful of autoscaled
+  workers covers it, not a fleet.
+
+**This is designed, not built.** No event is emitted by the app today — see
+[ADR-0006](docs/adr/0006-telemetry-is-designed-not-built.md) for why a stub
+buffer writing to a no-op sink would prove less than the design already does,
+and it can't be load-tested anyway. The client-authoritative model is also an
+honest trade, not a blind spot: a kid's `Progress` object could be tampered
+with client-side, which is fine for a no-stakes practice game and is exactly
+why the switch to server-side-replay-as-authoritative is a config change, not
+an engine rewrite. Full reasoning, the batching arithmetic, and the target
+architecture diagram live in
+[ARCHITECTURE.md §10](ARCHITECTURE.md#10-scaling-to-1m-interactionsminute);
+candidate post-v1 backend features (shared world state, telemetry ingest,
+cross-device resume) that would actually use this shape are tracked in
+[ROADMAP.md](ROADMAP.md).

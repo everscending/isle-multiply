@@ -578,6 +578,10 @@ Honest state of the build. Three categories, kept apart on purpose: **decided bu
 not built** (an ADR settles it, the code hasn't caught up), **undecided**, and
 **deliberately omitted**.
 
+Post-v1 backend features that would build on §10's shape — shared world state,
+telemetry ingest, cross-device resume — are proposals only; see
+[ROADMAP.md](ROADMAP.md).
+
 ### Decided, not yet built
 
 These have ADRs; the work is scheduled, not open. A reader should not "fix" them

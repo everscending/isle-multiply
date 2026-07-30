@@ -32,6 +32,27 @@ describe("requestGeneration", () => {
     expect(options.body.get("aspect_ratio")).toBe("16x10");
   });
 
+  it("attaches styleReferenceImages as style_reference_images parts", async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ data: [{ url: "https://ideogram.ai/generated/abc.png" }] }),
+    );
+
+    await requestGeneration(
+      {
+        prompt: "a cheeky parrot",
+        aspectRatio: "16x10",
+        apiKey: "secret-key",
+        styleReferenceImages: [Buffer.from([1, 2, 3]), Buffer.from([4, 5, 6])],
+      },
+      fetchImpl,
+    );
+
+    const [, options] = fetchImpl.mock.calls[0];
+    const refs = options.body.getAll("style_reference_images");
+    expect(refs).toHaveLength(2);
+    expect(refs[0]).toBeInstanceOf(Blob);
+  });
+
   it("throws with the status code when the request fails", async () => {
     const fetchImpl = vi.fn(async () => jsonResponse({ error: "bad request" }, { ok: false, status: 422 }));
 

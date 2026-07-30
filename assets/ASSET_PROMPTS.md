@@ -92,28 +92,28 @@ CSS treatment carries the awake/asleep distinction, so there's no separate
 awake variant to generate here (see ticket #24).
 
 **island-thumb-harbor** — Harbor of Groups
-> [style block] + A small tropical island floating on bright turquoise water,
+> [style block] + A small tropical island floating with nothing around it,
 > seen from a slight angle: a short wooden dock jutting from its shore, a
 > couple of stacked cargo crates, one palm tree with lime green fronds, a
 > small coral pennant flag on a stick at the peak, compact single-island
 > composition, full island visible, centered
 
 **island-thumb-reef** — Rhythm Reef
-> [style block] + A small tropical island floating on bright turquoise water,
+> [style block] + A small tropical island floating with nothing around it,
 > seen from a slight angle: a ring of wooden posts rising from the shallows
 > at its edge, a patch of coral in hot pink and orange, one palm tree with
 > lime green fronds, a small coral pennant flag on a stick at the peak,
 > compact single-island composition, full island visible, centered
 
 **island-thumb-mills** — Splitwood Mills
-> [style block] + A small tropical island floating on bright turquoise water,
+> [style block] + A small tropical island floating with nothing around it,
 > seen from a slight angle: a tiny wooden watermill with a turning wheel, a
 > small stack of timber planks, one pine tree in deep green, a small coral
 > pennant flag on a stick at the peak, compact single-island composition,
 > full island visible, centered
 
 **island-thumb-cove** — Fairshare Cove
-> [style block] + A small tropical island floating on bright turquoise water,
+> [style block] + A small tropical island floating with nothing around it,
 > seen from a slight angle: one striped coral-and-gold market stall, a small
 > wooden boat pulled onto its beach, one palm tree with lime green fronds, a
 > small coral pennant flag on a stick at the peak, compact single-island
@@ -141,16 +141,31 @@ awake variant to generate here (see ticket #24).
 > friendly eyes, one claw raised in greeting, wearing a tiny golden paper
 > visor, full body, centered
 
-## 6. Title art
+## 6. Gameplay objects
 
-**logo-wordmark**
+**boat-player** (replaces existing placeholder)
+> [style block] + A small jaunty wooden courier sailboat seen from a
+> three-quarter angle, cream paper sail with a bold coral stripe, warm
+> honey-brown hull, a tiny turquoise pennant flag at the top of the mast,
+> full boat visible, facing slightly right, centered
+
+## 7. Title art
+
+**logo-wordmark** (generated at 3:1, cropped to 800×300 — see note below)
 > [style block] + Whimsical hand-cut paper letters spelling "ISLE MULTIPLY"
 > in chunky rounded letterforms, turquoise and coral letters with golden
 > yellow accents on separate paper layers with hard offset shadows, a tiny
 > paper island with a palm tree replacing the dot or nestled in the
-> letters, wide composition
-> *(Note: text generation is unreliable — Ideogram handles lettering best.
-> If results are poor, skip it; the vector wordmark will do fine.)*
+> letters, on a solid black background, wide composition, lettering
+> confined to the center 70% of the frame with generous empty background
+> margin on the left and right sides, no letters touching or near the
+> edges
+
+Note: 800×300 isn't a supported Ideogram ratio, so `generate-assets.mjs`
+requests the nearest one (3:1) and then crops the result down to 800×300
+with `fit: "cover"`, trimming the left/right edges. The wide side margins
+above give that crop room to trim without slicing into the letterforms.
+
 
 ---
 

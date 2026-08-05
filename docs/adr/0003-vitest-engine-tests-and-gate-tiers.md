@@ -11,10 +11,10 @@ build — `tsc -b && vite build` — which already fails the deploy on a type er
 
 ## Tier → command map
 
-The bootstrap epic writes this into `.orchestrator.yml` and a repo-resident
+The bootstrap epic writes this into `.loom.yml` and a repo-resident
 `scripts/gate.sh <tier>` that CI and the wave both invoke. Recorded here so the
 ticket-writer can assign tiers without another round trip. **The orchestrator never writes
-`.orchestrator.yml`** — it is human-owned config.
+`.loom.yml`** — it is human-owned config.
 
 ```yaml
 gates:

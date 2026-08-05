@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-// Deliberately narrow: only understands the pinned .orchestrator.yml shape
+// Deliberately narrow: only understands the pinned .loom.yml shape
 // (a top-level `gates:` map of `tier: ["cmd", ...]` flow-sequence lines).
 // Not a general YAML parser.
 export function parseGates(yamlText) {

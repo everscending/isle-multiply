@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # scripts/gate.sh <tier> — the repo's single definition of done.
 #
-# Reads the tier's command list from .orchestrator.yml (in the current
+# Reads the tier's command list from .loom.yml (in the current
 # working directory) and runs each command in order, stopping at the first
 # non-zero exit. CI and any orchestrated wave both invoke this; neither
 # reimplements the tier -> command map.
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CONFIG_FILE="$(pwd)/.orchestrator.yml"
+CONFIG_FILE="$(pwd)/.loom.yml"
 TIER="${1:-}"
 
 usage() {
   echo "usage: scripts/gate.sh <tier>" >&2
-  echo "  tier must be one of the keys under 'gates:' in .orchestrator.yml (e.g. docs, logic, api, ui)" >&2
+  echo "  tier must be one of the keys under 'gates:' in .loom.yml (e.g. docs, logic, api, ui)" >&2
 }
 
 if [[ -z "$TIER" ]]; then

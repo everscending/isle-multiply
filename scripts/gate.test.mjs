@@ -12,7 +12,7 @@ function runGate(cwd, args) {
 }
 
 function writeFixture(dir, { gatesYaml, scripts }) {
-  writeFileSync(join(dir, ".orchestrator.yml"), gatesYaml);
+  writeFileSync(join(dir, ".loom.yml"), gatesYaml);
   writeFileSync(join(dir, "package.json"), JSON.stringify({ name: "fixture", scripts }, null, 2));
 }
 

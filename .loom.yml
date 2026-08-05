@@ -1,4 +1,4 @@
-# Human-owned config for /orchestrate. The orchestrator never writes this file.
+# Human-owned config for /loom. The loom never writes this file.
 #
 # gates: tier -> command map is verbatim from
 # docs/adr/0003-vitest-engine-tests-and-gate-tiers.md — do not re-derive it,
